@@ -1,6 +1,6 @@
 """Send feedback (product-design.md §21): the links carry the version and system, never anything from the folder."""
 
-from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from fastapi.testclient import TestClient
@@ -52,11 +52,7 @@ def test_the_links_fill_in_the_version_and_system_and_nothing_else(monkeypatch, 
     assert parse_qs(issue.query) == {"template": ["feedback.yml"], "version": [__version__],
                                      "os": ["macOS 15.4 (arm64)"]}
     assert "+" not in issue.query  # spaces as %20, which every form reads as spaces
-    mail = urlsplit(f["email_url"])
-    assert mail.scheme == "mailto" and mail.path == feedback.EMAIL
-    fields = {k: unquote(v) for k, v in (p.split("=", 1) for p in mail.query.split("&"))}
-    assert fields["subject"] == "OpenMyMemo feedback"
-    assert fields["body"].endswith(f"OpenMyMemo {__version__} · macOS 15.4 (arm64) · Mac app\n")
+    assert f["email"] is None and f["email_url"] is None  # ShareMyMemo: GitHub Issues only
     assert f["about"] == f"OpenMyMemo {__version__} · macOS 15.4 (arm64) · Mac app"
     assert "Bluebird" not in str(f)
 
@@ -69,16 +65,16 @@ def test_the_panel_gets_the_links_behind_its_guard(vault):
     api = TestClient(create_api(vault, 8787), base_url="http://127.0.0.1:8787")
     assert api.get("/api/feedback").status_code == 403
     r = api.get("/api/feedback?app=true", headers=H).json()
-    assert r["issue_url"].startswith(feedback.ISSUE_FORM) and r["email"] == feedback.EMAIL
+    assert r["issue_url"].startswith(feedback.ISSUE_FORM) and r["email"] is None
     assert r["version"] == __version__ and r["system"] == feedback.system()
 
 
-def test_openmymemo_feedback_prints_both_ways_and_opens_only_when_asked(monkeypatch, vault):
+def test_openmymemo_feedback_prints_github_and_opens_only_when_asked(monkeypatch, vault):
     opened: list[str] = []
     monkeypatch.setattr("webbrowser.open", opened.append)
     r = CliRunner().invoke(app, ["--vault", str(vault.root), "feedback"])
     assert r.exit_code == 0 and opened == []
-    assert feedback.links()["issue_url"] in r.stdout and feedback.EMAIL in r.stdout
+    assert feedback.links()["issue_url"] in r.stdout and "By email" not in r.stdout
     assert "don't include your memories" in r.stdout
     r = CliRunner().invoke(app, ["--vault", str(vault.root), "feedback", "--open"])
     assert r.exit_code == 0 and opened == [feedback.links()["issue_url"]]

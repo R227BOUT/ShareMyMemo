@@ -1,6 +1,7 @@
-"""Send feedback (product-design.md §21): a GitHub issue form or an email, with this computer's OpenMyMemo version
-and system filled in. Nothing is sent from here: both open where the person reads what they send before they send
-it, and nothing from the memory folder is ever added."""
+# Modified by ShareMyMemo (2026): feedback goes to ShareMyMemo GitHub Issues only, not the upstream author's mailbox.
+"""Send feedback: a GitHub issue form on the ShareMyMemo repository, with this computer's version and system
+filled in. Nothing is sent from here: the form opens where the person reads what they send before they send it,
+and nothing from the memory folder is ever added."""
 
 from __future__ import annotations
 
@@ -11,7 +12,7 @@ from urllib.parse import quote, urlencode
 from . import __version__
 
 ISSUE_FORM = "https://github.com/R227BOUT/ShareMyMemo/issues/new"
-EMAIL = "leo@mymemo.ai"  # the contact in PRIVACY.md
+EMAIL = None  # ShareMyMemo does not route feedback to the upstream author's personal email
 
 
 def system() -> str:
@@ -40,14 +41,11 @@ def app_name() -> str | None:
 
 
 def links(*, app: bool = False) -> dict:
-    """Where to send feedback: the issue form (public) and an email (private), each with the version and system
-    filled in, and ``app`` saying it came from the Mac or Windows app."""
+    """Where to send feedback: the GitHub issue form (public) with the version and system filled in, and ``app``
+    saying it came from the Mac or Windows app. Email fields are None on ShareMyMemo."""
     shell = app_name() if app else None
     about = f"OpenMyMemo {__version__} · {system()}" + (f" · {shell}" if shell else "")
     issue = f"{ISSUE_FORM}?" + urlencode({"template": "feedback.yml", "version": __version__, "os": system()},
                                          quote_via=quote)
-    email = f"mailto:{EMAIL}?" + "&".join(
-        f"{k}={quote(v, safe='')}" for k, v in (("subject", "OpenMyMemo feedback"), ("body", f"\n\n—\n{about}\n"))
-    )
-    return {"issue_url": issue, "email": EMAIL, "email_url": email, "about": about,
+    return {"issue_url": issue, "email": None, "email_url": None, "about": about,
             "version": __version__, "system": system()}

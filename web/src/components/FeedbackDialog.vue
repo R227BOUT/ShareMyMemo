@@ -7,8 +7,8 @@ import AppIcon from "./AppIcon.vue";
 import ModalDialog from "./ModalDialog.vue";
 
 /**
- * Send feedback (product-design.md §21): a GitHub issue (public) or an email (private), each opened with the
- * version and system filled in. Nothing is sent from here, and nothing from the memory folder is added.
+ * Send feedback: a GitHub issue on ShareMyMemo with the version and system filled in (an email option is
+ * shown only if a backend ever supplies one). Nothing is sent from here, and nothing from the memory folder is added.
  */
 const emit = defineEmits<{ close: [] }>();
 const links = ref<FeedbackLinks | null>(null);
@@ -39,7 +39,7 @@ onMounted(async () => {
             </span>
             <AppIcon name="arrowRight" :size="14" class="text-muted" />
           </a>
-          <a :href="links.email_url" class="flex items-center gap-3 px-4.5 py-3.5" data-test="fb-email">
+          <a v-if="links.email && links.email_url" :href="links.email_url" class="flex items-center gap-3 px-4.5 py-3.5" data-test="fb-email">
             <span class="min-w-0 flex-1 space-y-0.5">
               <span class="block font-semibold">{{ t("fb.email") }}</span>
               <span class="block text-[13px] text-muted">{{ t("fb.emailHelp", { email: links.email }) }}</span>

@@ -720,9 +720,10 @@ export interface SafetyScore {
 /** Where to send feedback (product-design.md §21), with the version and system filled in; nothing is sent. */
 export interface FeedbackLinks {
   issue_url: string;
-  email: string;
-  email_url: string;
-  /** "OpenMyMemo 0.4.0 · macOS 15.4 (arm64) · Mac app": what the form and the email carry besides the text. */
+  /** ShareMyMemo routes feedback to GitHub Issues only: both email fields are null. */
+  email: string | null;
+  email_url: string | null;
+  /** "OpenMyMemo 0.4.0 · macOS 15.4 (arm64) · Mac app": what the form carries besides the text. */
   about: string;
   version: string;
   system: string;

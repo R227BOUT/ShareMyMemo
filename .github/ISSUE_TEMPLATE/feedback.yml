@@ -4,7 +4,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for telling us. Please **don't paste your memories** or anything else personal from your memory folder; a public issue is visible to everyone. To say it privately instead, write to leo@mymemo.ai.
+        Thanks for telling us. Please **don't paste your memories** or anything else personal from your memory folder; a public issue is visible to everyone. For a security problem, use private security reporting instead of a public issue.
   - type: textarea
     id: feedback
     attributes:

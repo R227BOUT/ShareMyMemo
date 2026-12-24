@@ -6,7 +6,7 @@ OpenMyMemo keeps people's personal memory on their own machine, so we treat secu
 
 Please don't open a public issue, discussion or pull request for a security problem.
 
-Report it privately through GitHub instead: open the [Security tab](https://github.com/MyMemoAI/openmymemo/security) and choose **Report a vulnerability** ([direct link](https://github.com/MyMemoAI/openmymemo/security/advisories/new)). Include the version, your OS, the client involved (Claude Desktop, Claude Code, Codex, Cursor, the panel) and the steps to reproduce.
+Report it privately through GitHub instead: open the [Security tab](https://github.com/R227BOUT/ShareMyMemo/security) and choose **Report a vulnerability** ([direct link](https://github.com/R227BOUT/ShareMyMemo/security/advisories/new)). Include the version, your OS, the client involved (Claude Desktop, Claude Code, Codex, Cursor, the panel) and the steps to reproduce.
 
 We're a small team. We aim to acknowledge a report within a week, keep you updated while we work on a fix, and credit you in the advisory unless you'd rather stay anonymous.
 

@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time. Please **don't paste your memories** or anything else personal from your memory folder; a public issue is visible to everyone. For a security problem, use [private reporting](https://github.com/MyMemoAI/openmymemo/security/advisories/new) instead.
+        Thanks for taking the time. Please **don't paste your memories** or anything else personal from your memory folder; a public issue is visible to everyone. For a security problem, use [private reporting](https://github.com/R227BOUT/ShareMyMemo/security/advisories/new) instead.
   - type: textarea
     id: what
     attributes:

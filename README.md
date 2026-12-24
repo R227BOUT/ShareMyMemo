@@ -44,7 +44,7 @@ There are two ways in. Both use the same memory folder, the same panel and the s
 
 For everyone: no terminal, no config files, no Python to install.
 
-1. Download the disk image for your Mac from the [latest release](https://github.com/MyMemoAI/openmymemo/releases/latest): `OpenMyMemo-<version>-arm64.dmg` for Apple silicon (M1 and later) or `OpenMyMemo-<version>-x86_64.dmg` for an Intel Mac, macOS 12 or later. (Apple menu → About This Mac shows which: "Chip: Apple …" or "Processor: … Intel …".)
+1. Download the disk image for your Mac from the [ShareMyMemo releases](https://github.com/R227BOUT/ShareMyMemo/releases) page (not published yet while ShareMyMemo is in Phase 0 development): `ShareMyMemo-<version>-arm64.dmg` for Apple silicon (M1 and later) or `ShareMyMemo-<version>-x86_64.dmg` for an Intel Mac, macOS 12 or later. (Apple menu → About This Mac shows which: "Chip: Apple …" or "Processor: … Intel …".)
 2. Open it and drag OpenMyMemo to Applications. (Opened straight from the disk image, it offers to move itself there.)
 3. Open OpenMyMemo from Applications. Release builds are signed and notarized and open like any app. A build without a Developer ID signature (one you built, or a fork's) needs one extra step the first time: on macOS 15 and later, try to open it, then go to System Settings → Privacy & Security and click **Open Anyway**; on earlier versions, right-click the app and choose **Open**.
 4. The first start downloads Python and the libraries OpenMyMemo runs on, about 25 MB and usually under a minute, into `~/Library/Application Support/io.github.r227bout.sharemymemo/`. It happens once; after that the app starts in a couple of seconds, also offline.
@@ -58,7 +58,7 @@ The app also installs an `openmymemo` command, which the AI apps it connects run
 
 The same app for Windows 10 and 11 (64-bit, x64).
 
-1. Download `OpenMyMemo-<version>-x64-setup.exe` from the [latest release](https://github.com/MyMemoAI/openmymemo/releases/latest) and run it. It installs for your user only and doesn't ask for an administrator. It isn't signed yet, so Windows SmartScreen may say it protected your PC: click **More info**, then **Run anyway**.
+1. Download `ShareMyMemo-<version>-x64-setup.exe` from the [ShareMyMemo releases](https://github.com/R227BOUT/ShareMyMemo/releases) page (not published yet while ShareMyMemo is in Phase 0 development) and run it. It installs for your user only and doesn't ask for an administrator. It isn't signed yet, so Windows SmartScreen may say it protected your PC: click **More info**, then **Run anyway**.
 2. The first start downloads Python and the libraries OpenMyMemo runs on, about 25 MB and usually under a minute, into `%LOCALAPPDATA%\ai.mymemo.openmymemo\`. After that the app starts in a couple of seconds, also offline.
 3. The same guide connects your AI apps and brings over the memory other assistants have. Your memories live in `%USERPROFILE%\OpenMyMemo`.
 

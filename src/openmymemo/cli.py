@@ -186,14 +186,13 @@ def brief_cmd(ctx: typer.Context,
 @app.command("feedback")
 def feedback_cmd(open_form: Annotated[bool, typer.Option("--open", help="Open the GitHub form in the browser.")]
                  = False) -> None:
-    """Tell us what works, what doesn't and what you'd like: on GitHub, or by email."""
+    """Tell us what works, what doesn't and what you'd like, on GitHub."""
     from . import feedback
 
     f = feedback.links()
     typer.echo("Tell us what works, what doesn't and what you'd like. Please don't include your memories.")
     typer.echo(f"  On GitHub (public): {f['issue_url']}")
-    typer.echo(f"  By email (private): {f['email']}")
-    typer.echo(f"The GitHub form has {f['about']} filled in; an email doesn't need it, but it helps.")
+    typer.echo(f"The GitHub form has {f['about']} filled in.")
     if open_form:
         import webbrowser
 

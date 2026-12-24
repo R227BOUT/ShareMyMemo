@@ -1223,7 +1223,7 @@ mod tests {
         // Another local server, the web, mail, and the AI apps' install links leave the app.
         assert_eq!(at("http://127.0.0.1:8790/"), Link::Open);
         assert_eq!(at("https://docs.cursor.com/context/mcp"), Link::Open);
-        assert_eq!(at("mailto:security@mymemo.ai"), Link::Open);
+        assert_eq!(at("mailto:security@example.com"), Link::Open);
         for install in [
             "cursor://anysphere.cursor-deeplink/mcp/install?name=openmymemo&config=e30=",
             "vscode:mcp/install?%7B%22name%22%3A%22openmymemo%22%7D",
