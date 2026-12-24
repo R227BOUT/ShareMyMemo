@@ -1,0 +1,18 @@
+# Normalize text files to LF in the working tree on every OS, so Vite builds and the committed
+# src/openmymemo/static assets are byte-identical to what Linux CI produces.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.icns binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.exe binary
+*.dll binary
+*.msi binary
+*.zip binary
+*.gz binary
