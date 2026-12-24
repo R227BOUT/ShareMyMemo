@@ -20,6 +20,8 @@
 - **非官方声明（Non-affiliation）**：ShareMyMemo 是独立维护的社区版本，与 MyMemoAI 官方无隶属或背书关系。所有核心记忆读写与检索均在本机完成。
 - **记忆目录兼容**：默认记忆文件夹仍为 `~/OpenMyMemo`（Windows 为 `C://Users//<用户名>//OpenMyMemo`），纯文本 Markdown 格式与上游完全一致，因此你在上游版积累的现有记忆可直接沿用、也可与兼容工具共享。
 
+- **macOS 首次打开说明**：ShareMyMemo 为 Apple Silicon（`arm64`）与 Intel（`x86_64`）分别原生构建，当前版本采用 ad hoc 签名（未做 Apple 公证）。首次打开如被 Gatekeeper 拦截，请在 **系统设置 → 隐私与安全性 → 安全性** 中点击 **仍要打开**（或按住 Control 点应用图标选「打开」）放行一次即可。 macOS 上的自动化测试、双架构编译校验与后端真实启动冒烟测试均在 GitHub 原生 macOS runner 上执行；实体 Mac 的桌面交互与客户端连接反馈欢迎提交 Issue。
+
 > 说明：以下英文正文主体保留自上游 v0.5.1 README，供产品设计、记忆格式、权限与安全机制参考；其中的下载链接在首个 ShareMyMemo Release 发布后会替换为本仓库地址与中文上手教程。
 
 ---

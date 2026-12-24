@@ -25,6 +25,8 @@ jobs:
       - run: uv run --frozen --python 3.13 ruff check src tests scripts
       - name: Tests on Python 3.11
         run: uv run --frozen --python 3.11 pytest
+      - name: Panel server smoke test (Python 3.11)
+        run: uv run --frozen --python 3.11 python scripts/smoke_server.py
       - name: Tests on Python 3.13
         run: uv run --frozen --python 3.13 pytest
 
@@ -37,6 +39,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: uv run --frozen pytest
+      - run: uv run --frozen python scripts/smoke_server.py  # real backend HTTP smoke on macOS runners
       - run: python3 scripts/stage_desktop.py  # the bundled core and uv, which the Tauri build checks for
       - run: cargo test --locked
         working-directory: desktop/src-tauri
@@ -51,6 +54,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: uv run --frozen pytest
+      - run: uv run --frozen python scripts/smoke_server.py  # real backend HTTP smoke on macOS runners
       - uses: actions/cache@v6
         with:
           path: ~/.cache/openmymemo-models
@@ -86,6 +90,9 @@ jobs:
             uv run --frozen python scripts/annotate_failures.py report.xml || true
           fi
           exit "$status"
+      - name: Panel server smoke test (Windows)
+        env:/n          PYTHONUTF8: "1"
+        run: uv run --frozen python scripts/smoke_server.py
 
   windows-app:
     # The Windows app: its tests and the launcher's, then the installer (unsigned), kept for a week to try out.
