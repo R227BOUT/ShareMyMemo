@@ -19,8 +19,8 @@ use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
-pub const BUNDLE_ID: &str = "ai.mymemo.openmymemo";
-pub const APP_NAME: &str = "OpenMyMemo.app";
+pub const BUNDLE_ID: &str = "io.github.r227bout.sharemymemo";
+pub const APP_NAME: &str = "ShareMyMemo.app";
 
 /// The .app bundle an executable belongs to: …/OpenMyMemo.app/Contents/MacOS/openmymemo-desktop.
 pub fn bundle_of(exe: &Path) -> Option<PathBuf> {
@@ -62,7 +62,7 @@ impl Launcher<'_> {
         let uv_env: Vec<String> = self.uv_env.iter().map(|(k, v)| format!("{k}={}", quote(v))).collect();
         format!(
             r#"#!/bin/sh
-# The openmymemo command, written by OpenMyMemo.app {version} each time it starts (desktop/src-tauri/src/launcher.rs).
+# The openmymemo command, written by ShareMyMemo.app {version} each time it starts (desktop/src-tauri/src/launcher.rs).
 # AI apps run it as their MCP server, so it never prints to stdout itself: stdout is the MCP stream.
 unset PYTHONHOME PYTHONPATH VIRTUAL_ENV
 export OPENMYMEMO_COMMAND={path}
@@ -97,7 +97,7 @@ fi
 # Last, the copy that wrote this file, even on a disk image, while it is still there.
 if [ -z "$app" ] && [ -n "$recorded" ] && usable "$recorded"; then app=$recorded; fi
 if [ -z "$app" ]; then
-  echo "OpenMyMemo isn't set up on this Mac: open the OpenMyMemo app once (https://github.com/MyMemoAI/openmymemo/releases), then try again." >&2
+  echo "ShareMyMemo isn't set up on this Mac: open the ShareMyMemo app once (https://github.com/R227BOUT/ShareMyMemo/releases), then try again." >&2
   exit 1
 fi
 # The build's own environment folder: its version and pyproject.toml's modification time (core.rs build_env).
@@ -368,7 +368,7 @@ mod tests {
         assert_eq!(out.status.code(), Some(1));
         assert!(out.stdout.is_empty());
         let err = String::from_utf8(out.stderr).unwrap();
-        assert!(err.contains("open the OpenMyMemo app once"), "{err}");
+        assert!(err.contains("open the ShareMyMemo app once"), "{err}");
     }
 
     #[test]

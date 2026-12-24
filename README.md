@@ -1,15 +1,28 @@
-# OpenMyMemo
+# ShareMyMemo
 
-Your AI memory as a plain folder on your own computer. See exactly what models remember about you; let Claude, Codex, Cursor or any MCP app share it, so what you tell one the others know too, and see every change they make, with one click to undo. If an account gets banned, a vendor shuts down or you switch models, your memory comes with you.
+> 面向国内用户的多 AI 本地共享记忆库：中英双语界面、国内网络加速、原生适配 WorkBuddy / 豆包工作 / ZCode / Qoder 等国产 AI 客户端。
+> A local-first shared AI memory folder for multiple AI apps — built for China networks, domestic MCP clients, and a native Chinese/English interface.
 
 <!-- mcp-name: io.github.MyMemoAI/openmymemo -->
+<!-- ShareMyMemo is an Apache-2.0 fork/community edition of MyMemoAI/openmymemo. The mcp-name marker above and the Python package name `openmymemo` are kept unchanged for format/protocol compatibility; ShareMyMemo is not an official MyMemoAI release. -->
 
-> v0.5.1. What changed in each release: [CHANGELOG.md](https://github.com/MyMemoAI/openmymemo/blob/main/CHANGELOG.md). Product design and status: [docs/product-design.md](https://github.com/MyMemoAI/openmymemo/blob/main/docs/product-design.md). The folder format, for any tool that wants to read or write it: [docs/MEMORY_FORMAT.md](https://github.com/MyMemoAI/openmymemo/blob/main/docs/MEMORY_FORMAT.md).
+> v0.5.2. Based on [OpenMyMemo](https://github.com/MyMemoAI/openmymemo) `v0.5.1`. Changelog: [CHANGELOG.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/CHANGELOG.md). Folder format: [docs/MEMORY_FORMAT.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/docs/MEMORY_FORMAT.md). Upstream changelog: [upstream CHANGELOG](https://github.com/MyMemoAI/openmymemo/blob/main/CHANGELOG.md).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MyMemoAI/openmymemo/main/docs/images/panel-memories-dark.png">
-  <img alt="The OpenMyMemo panel: memories grouped by topic, each showing where it came from, and a note that AI apps made changes to review" src="https://raw.githubusercontent.com/MyMemoAI/openmymemo/main/docs/images/panel-memories-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/R227BOUT/ShareMyMemo/main/docs/images/panel-memories-dark.png">
+  <img alt="ShareMyMemo panel: memories grouped by topic, with review and undo for AI changes" src="https://raw.githubusercontent.com/R227BOUT/ShareMyMemo/main/docs/images/panel-memories-light.png">
 </picture>
+
+## 与上游的关系与当前状态（Upstream & Status）
+
+- **当前阶段：开发中（Phase 0 建仓基线）**。ShareMyMemo 正在将国内汉化补丁版验证过的能力升级为源码原生实现：原生中英双语切换、国内 PyPI / Python 镜像加速、WorkBuddy / 豆包工作 / ZCode / Qoder 等国产客户端默认卡片，以及交互与界面改进。正式安装包请从本仓库的 [Releases](https://github.com/R227BOUT/ShareMyMemo/releases) 获取（首个内测版发布前请勿将上游安装包当作 ShareMyMemo 使用）。
+- **上游来源（Attribution）**：本项目基于原作者 **Leo / MyMemo** 的开源项目 [https://github.com/MyMemoAI/openmymemo](https://github.com/MyMemoAI/openmymemo) 二次开发，基线版本 **v0.5.1**（commit `ba82be39c4dda60faf3d2ee95f17b1474776c3fd`），遵循 **Apache License 2.0**（见根目录 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)）。
+- **非官方声明（Non-affiliation）**：ShareMyMemo 是独立维护的社区版本，与 MyMemoAI 官方无隶属或背书关系。所有核心记忆读写与检索均在本机完成。
+- **记忆目录兼容**：默认记忆文件夹仍为 `~/OpenMyMemo`（Windows 为 `C://Users//<用户名>//OpenMyMemo`），纯文本 Markdown 格式与上游完全一致，因此你在上游版积累的现有记忆可直接沿用、也可与兼容工具共享。
+
+> 说明：以下英文正文主体保留自上游 v0.5.1 README，供产品设计、记忆格式、权限与安全机制参考；其中的下载链接在首个 ShareMyMemo Release 发布后会替换为本仓库地址与中文上手教程。
+
+---
 
 ## Why I built this
 
@@ -32,7 +45,7 @@ For everyone: no terminal, no config files, no Python to install.
 1. Download the disk image for your Mac from the [latest release](https://github.com/MyMemoAI/openmymemo/releases/latest): `OpenMyMemo-<version>-arm64.dmg` for Apple silicon (M1 and later) or `OpenMyMemo-<version>-x86_64.dmg` for an Intel Mac, macOS 12 or later. (Apple menu → About This Mac shows which: "Chip: Apple …" or "Processor: … Intel …".)
 2. Open it and drag OpenMyMemo to Applications. (Opened straight from the disk image, it offers to move itself there.)
 3. Open OpenMyMemo from Applications. Release builds are signed and notarized and open like any app. A build without a Developer ID signature (one you built, or a fork's) needs one extra step the first time: on macOS 15 and later, try to open it, then go to System Settings → Privacy & Security and click **Open Anyway**; on earlier versions, right-click the app and choose **Open**.
-4. The first start downloads Python and the libraries OpenMyMemo runs on, about 25 MB and usually under a minute, into `~/Library/Application Support/ai.mymemo.openmymemo/`. It happens once; after that the app starts in a couple of seconds, also offline.
+4. The first start downloads Python and the libraries OpenMyMemo runs on, about 25 MB and usually under a minute, into `~/Library/Application Support/io.github.r227bout.sharemymemo/`. It happens once; after that the app starts in a couple of seconds, also offline.
 5. A short guide connects the AI apps on your Mac with one click each and brings over the memory ChatGPT, Claude or Gemini already have. Your memories live in `~/OpenMyMemo`.
 
 The app shows the panel in its own window and puts the number of changes to review in the menu bar. It notifies you when an AI app changes something. It can also send yesterday's brief at a time you choose, a reminder when changes have waited more than 3 days, and a note when there's a new safety issue, such as a password in a memory. Each kind has its own switch in Settings → General, and notifications carry counts and app names, never what a memory says. It looks for a new version once a day and asks before installing it (Settings → General turns that off; "Check for Updates…" in the OpenMyMemo menu checks at once). An update replaces the app and restarts it; your memory folder isn't touched. Versions up to 0.2.9 can't update themselves: download the new disk image once more and drag it to Applications.
@@ -176,7 +189,7 @@ openmymemo assistant test                                        # one tiny requ
 openmymemo assistant status | off
 ```
 
-**MyMemo's hosted model** is the choice for no keys and no model to run: choose "MyMemo" in Settings → Assistant (or `openmymemo assistant signin`) and sign in with a MyMemo account. It runs Claude Haiku 5.5 through MyMemo's service, on the OpenMyMemo Assistant plan: $5 a month, which includes $5 of Claude Haiku 5.5 use a month. As a limited-time launch offer it includes double that, $10 a month, until MyMemo ends the offer. Settings → Assistant shows a meter of this month's use, and `openmymemo assistant plan` shows it as a bar (`[██████░░░░] 62%  $6.20 of $10.00 used this month`) and says while an offer is on. When the month's included use runs out, OpenMyMemo goes back to its rules until it resets. Nothing goes to MyMemo until you choose it and sign in; MyMemo and Anthropic process the text of each request to answer it, and MyMemo's service keeps none of that text ([PRIVACY.md](https://github.com/MyMemoAI/openmymemo/blob/main/PRIVACY.md#mymemos-hosted-model)).
+**MyMemo's hosted model** is the choice for no keys and no model to run: choose "MyMemo" in Settings → Assistant (or `openmymemo assistant signin`) and sign in with a MyMemo account. It runs Claude Haiku 5.5 through MyMemo's service, on the OpenMyMemo Assistant plan: $5 a month, which includes $5 of Claude Haiku 5.5 use a month. As a limited-time launch offer it includes double that, $10 a month, until MyMemo ends the offer. Settings → Assistant shows a meter of this month's use, and `openmymemo assistant plan` shows it as a bar (`[██████░░░░] 62%  $6.20 of $10.00 used this month`) and says while an offer is on. When the month's included use runs out, OpenMyMemo goes back to its rules until it resets. Nothing goes to MyMemo until you choose it and sign in; MyMemo and Anthropic process the text of each request to answer it, and MyMemo's service keeps none of that text ([PRIVACY.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/PRIVACY.md#mymemos-hosted-model)).
 
 With it on, imports are split into memories by the model (the preview flags any line it left out), and "Sort into topics" gets the model's suggestions. AI apps' searches and `openmymemo recall` get related words and translations added and the best matches put first. It also:
 
@@ -251,11 +264,11 @@ Upgrading from v0.1: open the folder once with v0.2. The files get their frontma
 
 The server listens on 127.0.0.1 only. The panel API checks `Host`, `Origin` and a header that cross-site pages can't add; `/mcp` requires a connector token. The `health` and `finance` topics are hidden from every AI by default, and AI changes to private topics always wait for you, whatever the approval switch or an app's write mode says.
 
-Found a vulnerability? Please report it privately as described in [SECURITY.md](https://github.com/MyMemoAI/openmymemo/blob/main/SECURITY.md).
+Found a vulnerability? Please report it privately as described in [SECURITY.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/SECURITY.md).
 
 ## Privacy Policy
 
-Your memory stays on your computer: MyMemo doesn't receive it unless you turn on MyMemo Memory sync, and OpenMyMemo has no account, telemetry or analytics. AI apps you connect read the topics you allow (never `health` or `finance` unless you say so) and send what they read to their own model provider under their own policies. OpenMyMemo goes online only to download Python and its libraries when it is installed or first started, for the Mac and Windows apps' daily look for a new version (which sends nothing about you and can be turned off), and for OpenMyMemo Cloud, which does nothing until you sign in and link this computer; then the memories web apps read pass through the MyMemo service in transit. MyMemo Memory sync, a separate consent on a linked computer, keeps a copy of your memories in MyMemo (private topics only if you pick them) until you delete it. The optional OpenMyMemo Assistant sends memory text to the model you choose, and only when you turn it on: a model on your own computer keeps it there, and MyMemo's hosted model passes it through MyMemo to Anthropic's Claude models, with MyMemo keeping none of the text. Search by meaning on this computer downloads its model from Hugging Face when you turn it on, and sends nothing. The full policy, including what is stored where: [PRIVACY.md](https://github.com/MyMemoAI/openmymemo/blob/main/PRIVACY.md).
+Your memory stays on your computer: MyMemo doesn't receive it unless you turn on MyMemo Memory sync, and OpenMyMemo has no account, telemetry or analytics. AI apps you connect read the topics you allow (never `health` or `finance` unless you say so) and send what they read to their own model provider under their own policies. OpenMyMemo goes online only to download Python and its libraries when it is installed or first started, for the Mac and Windows apps' daily look for a new version (which sends nothing about you and can be turned off), and for OpenMyMemo Cloud, which does nothing until you sign in and link this computer; then the memories web apps read pass through the MyMemo service in transit. MyMemo Memory sync, a separate consent on a linked computer, keeps a copy of your memories in MyMemo (private topics only if you pick them) until you delete it. The optional OpenMyMemo Assistant sends memory text to the model you choose, and only when you turn it on: a model on your own computer keeps it there, and MyMemo's hosted model passes it through MyMemo to Anthropic's Claude models, with MyMemo keeping none of the text. Search by meaning on this computer downloads its model from Hugging Face when you turn it on, and sends nothing. The full policy, including what is stored where: [PRIVACY.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/PRIVACY.md).
 
 ## Development
 
@@ -272,7 +285,7 @@ Panel development: run `openmymemo serve --no-open`, then `pnpm dev` in `web/` (
 
 ### Mac app
 
-`desktop/` is a [Tauri](https://tauri.app) shell around the same panel. It bundles `uv` and this package; on first launch uv downloads Python and the dependencies into `~/Library/Application Support/ai.mymemo.openmymemo/`, then the app runs `openmymemo serve`. If a server for the same folder already runs (Claude Desktop's extension, or `openmymemo serve`), the app uses it. Needs Rust (`rustup`) and Node.
+`desktop/` is a [Tauri](https://tauri.app) shell around the same panel. It bundles `uv` and this package; on first launch uv downloads Python and the dependencies into `~/Library/Application Support/io.github.r227bout.sharemymemo/`, then the app runs `openmymemo serve`. If a server for the same folder already runs (Claude Desktop's extension, or `openmymemo serve`), the app uses it. Needs Rust (`rustup`) and Node.
 
 ```bash
 cd web && pnpm build                   # the panel the app shows
@@ -283,14 +296,14 @@ CI=true pnpm tauri build --bundles app,dmg  # → desktop/src-tauri/target/relea
 
 Release builds sign their update files with the updater key in the repository secrets (`.github/workflows/release.yml`); without the key, add `--config '{"bundle":{"createUpdaterArtifacts":false}}'` to `pnpm tauri build`. On Windows, the same commands build an installer (`pnpm tauri build --bundles nsis`, needs Python and the Visual Studio C++ build tools that Rust uses); `scripts/stage_desktop.py` also builds `desktop/launcher`, the `openmymemo.exe` the app installs for AI apps, since Windows has no `sh` for the Mac app's launcher script.
 
-Local builds are signed ad hoc, so macOS asks once before opening them (see [The Mac app](#the-mac-app)); the release workflow signs and notarizes when the Apple Developer secrets are set (`.github/workflows/release.yml` lists them). `CI=true` makes Tauri skip the Finder scripting that lays out the disk image window, which otherwise asks for permission to control Finder. On every start the app writes the `openmymemo` launcher AI apps run to `~/Library/Application Support/ai.mymemo.openmymemo/bin/`; it keeps working when the app is moved. The server's log is in `~/Library/Logs/ai.mymemo.openmymemo/core.log`.
+Local builds are signed ad hoc, so macOS asks once before opening them (see [The Mac app](#the-mac-app)); the release workflow signs and notarizes when the Apple Developer secrets are set (`.github/workflows/release.yml` lists them). `CI=true` makes Tauri skip the Finder scripting that lays out the disk image window, which otherwise asks for permission to control Finder. On every start the app writes the `openmymemo` launcher AI apps run to `~/Library/Application Support/io.github.r227bout.sharemymemo/bin/`; it keeps working when the app is moved. The server's log is in `~/Library/Logs/ai.mymemo.openmymemo/core.log`.
 
 ## Help and contributing
 
-- **Something not working?** Run `openmymemo doctor`. It checks the memory folder, uv, the panel and each AI app, and says what to fix, without printing your memories. If that doesn't solve it, [open an issue](https://github.com/MyMemoAI/openmymemo/issues/new/choose) and paste its output.
+- **Something not working?** Run `openmymemo doctor`. It checks the memory folder, uv, the panel and each AI app, and says what to fix, without printing your memories. If that doesn't solve it, [open an issue](https://github.com/R227BOUT/ShareMyMemo/issues/new/choose) and paste its output.
 - **Ideas and questions** are welcome as issues too. Bigger changes start as a proposal.
 - **Feedback:** "Send feedback" at the bottom of the panel (in the Mac and Windows app: Settings → Help, or Help → Send Feedback… in the Mac menu bar), or `openmymemo feedback`. It opens a GitHub issue (public) or an email (private) with your version and system filled in; please don't include your memories.
-- **Contributing:** see [CONTRIBUTING.md](https://github.com/MyMemoAI/openmymemo/blob/main/CONTRIBUTING.md) for how to set up, test and send a pull request.
+- **Contributing:** see [CONTRIBUTING.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/CONTRIBUTING.md) for how to set up, test and send a pull request.
 - **Where OpenMyMemo is published and listed:** [docs/distribution.md](https://github.com/MyMemoAI/openmymemo/blob/main/docs/distribution.md).
 
 ## Relationship to MyMemo

@@ -1,7 +1,7 @@
 //! The `openmymemo` command AI apps run on Windows (product-design.md §15.2): the Windows counterpart of
 //! the `sh` launcher the Mac app writes (desktop/src-tauri/src/launcher.rs).
 //!
-//! The app copies this program to `%LOCALAPPDATA%\ai.mymemo.openmymemo\bin\openmymemo.exe` on every start,
+//! The app copies this program to `%LOCALAPPDATA%\<bundle-identifier>\bin\openmymemo.exe` on every start,
 //! next to `openmymemo.launch`, which it writes too, and hands its path to the server as
 //! OPENMYMEMO_COMMAND, so the MCP configs the panel writes point here, never into the app's install folder.
 //!

@@ -10,7 +10,7 @@ from urllib.parse import quote, urlencode
 
 from . import __version__
 
-ISSUE_FORM = "https://github.com/MyMemoAI/openmymemo/issues/new"
+ISSUE_FORM = "https://github.com/R227BOUT/ShareMyMemo/issues/new"
 EMAIL = "leo@mymemo.ai"  # the contact in PRIVACY.md
 
 

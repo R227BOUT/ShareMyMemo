@@ -498,7 +498,7 @@ fn notify_new(app: &AppHandle, port: u16, seen: &mut HashSet<String>, first: boo
         (0, w) => format!("{who} proposed {w} changes. They wait for you."),
         (a, w) => format!("{who} made {a} changes; {w} more wait for you."),
     };
-    let _ = app.notification().builder().title("OpenMyMemo").body(body).show();
+    let _ = app.notification().builder().title("ShareMyMemo").body(body).show();
 }
 
 /// The query for /api/notices from the switches; None when they're all off.
@@ -540,7 +540,7 @@ fn update_badge(app: &AppHandle, counts: &Counts) {
     let tray = shared.tray.lock().unwrap().clone();
     if let Some(tray) = tray {
         let _ = tray.set_title(if n > 0 { Some(n.to_string()) } else { None });
-        let _ = tray.set_tooltip(Some(format!("OpenMyMemo · {}", to_review_label(counts))));
+        let _ = tray.set_tooltip(Some(format!("ShareMyMemo · {}", to_review_label(counts))));
     }
     let item = shared.review_item.lock().unwrap().clone();
     if let Some(item) = item {
@@ -585,8 +585,8 @@ fn offer_move(app: &AppHandle) -> bool {
         dialog(title, message).kind(MessageDialogKind::Warning).blocking_show();
     };
     if !ask(
-        "Move OpenMyMemo to Applications?",
-        "OpenMyMemo is running from its disk image. Move it to your Applications folder so it keeps working, and your AI apps can find it, after the disk image is gone.",
+        "Move ShareMyMemo to Applications?",
+        "ShareMyMemo is running from its disk image. Move it to your Applications folder so it keeps working, and your AI apps can find it, after the disk image is gone.",
         "Move to Applications",
         "Not now",
     ) {
@@ -600,8 +600,8 @@ fn offer_move(app: &AppHandle) -> bool {
         let theirs = install::version_of(&dst).map(|v| format!(" {v}")).unwrap_or_default();
         let ours = app.package_info().version.to_string();
         if !ask(
-            "Replace OpenMyMemo in Applications?",
-            &format!("Applications already has OpenMyMemo{theirs}. Replace it with this copy ({ours})? If it is running, it quits first. Your memory folder isn't touched."),
+            "Replace ShareMyMemo in Applications?",
+            &format!("Applications already has ShareMyMemo{theirs}. Replace it with this copy ({ours})? If it is running, it quits first. Your memory folder isn't touched."),
             "Replace",
             "Cancel",
         ) {
@@ -621,7 +621,7 @@ fn offer_move(app: &AppHandle) -> bool {
             true
         }
         Err(e) => {
-            tell("OpenMyMemo couldn't be moved", &format!("{e}\n\nYou can drag OpenMyMemo to Applications in the Finder instead."));
+            tell("ShareMyMemo couldn't be moved", &format!("{e}\n\nYou can drag ShareMyMemo to Applications in the Finder instead."));
             false
         }
     }
@@ -737,23 +737,23 @@ fn ask_install(app: &AppHandle) {
     }
     let notes = updates::summary(update.body.as_deref().unwrap_or(""), 700);
     let message = format!(
-        "You have {}.{}\n\nInstall it now? OpenMyMemo restarts; your memory folder and the AI apps you connected aren't touched.",
+        "You have {}.{}\n\nInstall it now? ShareMyMemo restarts; your memory folder and the AI apps you connected aren't touched.",
         update.current_version,
         if notes.is_empty() { String::new() } else { format!(" What's new:\n\n{notes}") }
     );
     use tauri_plugin_dialog::{MessageDialogButtons, MessageDialogKind};
-    let yes = dialog_on_window(app, &format!("OpenMyMemo {} is available", update.version), &message)
+    let yes = dialog_on_window(app, &format!("ShareMyMemo {} is available", update.version), &message)
         .buttons(MessageDialogButtons::OkCancelCustom("Install and Restart".into(), "Later".into()))
         .blocking_show();
     if yes {
         set_update_item(app, "Downloading the update…", false);
         let problem = updates::install(app, &update);
         eprintln!("OpenMyMemo: the update didn't install: {problem}");
-        set_update_item(app, &format!("Install OpenMyMemo {}…", update.version), true);
+        set_update_item(app, &format!("Install ShareMyMemo {}…", update.version), true);
         let open = dialog_on_window(
             app,
-            "OpenMyMemo couldn't be updated",
-            &format!("{problem}\n\nYou can download OpenMyMemo {} from its release page instead.", update.version),
+            "ShareMyMemo couldn't be updated",
+            &format!("{problem}\n\nYou can download ShareMyMemo {} from its release page instead.", update.version),
         )
         .kind(MessageDialogKind::Warning)
         .buttons(MessageDialogButtons::OkCancelCustom("Open Release Page".into(), "Close".into()))
@@ -784,7 +784,7 @@ fn check_updates_loop(app: AppHandle, automatic: bool) {
             match updates::check(&app) {
                 updates::Check::Available(update) => {
                     let new = offered.insert(update.version.clone());
-                    set_update_item(&app, &format!("Install OpenMyMemo {}…", update.version), true);
+                    set_update_item(&app, &format!("Install ShareMyMemo {}…", update.version), true);
                     let found = update.version.clone();
                     *shared.update.lock().unwrap() = Some(*update);
                     let window_open = main_window(&app).is_some_and(|w| w.is_visible().unwrap_or(false));
@@ -794,21 +794,21 @@ fn check_updates_loop(app: AppHandle, automatic: bool) {
                         let _ = app
                             .notification()
                             .builder()
-                            .title(format!("OpenMyMemo {found} is available"))
-                            .body(format!("Install it from OpenMyMemo's menu in {MENU_PLACE}."))
+                            .title(format!("ShareMyMemo {found} is available"))
+                            .body(format!("Install it from ShareMyMemo's menu in {MENU_PLACE}."))
                             .show();
                     }
                 }
                 updates::Check::Current => {
                     if asked {
-                        dialog_on_window(&app, "OpenMyMemo is up to date", &format!("{version} is the latest version."))
+                        dialog_on_window(&app, "ShareMyMemo is up to date", &format!("{version} is the latest version."))
                             .blocking_show();
                     }
                 }
                 updates::Check::Failed(e) => {
                     eprintln!("OpenMyMemo: couldn't check for updates: {e}");
                     if asked {
-                        dialog_on_window(&app, "OpenMyMemo couldn't check for updates", &format!("{e}\n\nCheck your internet connection and try again."))
+                        dialog_on_window(&app, "ShareMyMemo couldn't check for updates", &format!("{e}\n\nCheck your internet connection and try again."))
                             .kind(MessageDialogKind::Warning)
                             .blocking_show();
                     }
@@ -837,7 +837,7 @@ fn app_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     let item = |id: &str, label: &str, accel: &str| {
         MenuItemBuilder::with_id(id, label).accelerator(accel).build(app)
     };
-    let app_sub = SubmenuBuilder::new(app, "OpenMyMemo")
+    let app_sub = SubmenuBuilder::new(app, "ShareMyMemo")
         .about(None)
         .item(&MenuItemBuilder::with_id("update", "Check for Updates…").build(app)?)
         .separator()
@@ -876,7 +876,7 @@ fn app_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     let window = SubmenuBuilder::new(app, "Window").minimize().maximize().separator().bring_all_to_front().build()?;
     let help = SubmenuBuilder::new(app, "Help")
         .text("feedback", "Send Feedback…")
-        .text("help", "OpenMyMemo on GitHub")
+        .text("help", "ShareMyMemo on GitHub")
         .build()?;
     MenuBuilder::new(app).items(&[&app_sub, &file, &edit, &view, &window, &help]).build()
 }
@@ -890,7 +890,7 @@ fn on_menu(app: &AppHandle, id: &str) {
             }
         }
         "help" => {
-            if let Ok(url) = Url::parse("https://github.com/MyMemoAI/openmymemo") {
+            if let Ok(url) = Url::parse("https://github.com/R227BOUT/ShareMyMemo") {
                 open_outside(&url);
             }
         }
@@ -906,12 +906,12 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     let review = MenuItemBuilder::with_id("review", "Nothing to review").enabled(false).build(app)?;
     let update = MenuItemBuilder::with_id("update", "Check for Updates…").build(app)?;
     let menu = MenuBuilder::new(app)
-        .text("open", "Open OpenMyMemo")
+        .text("open", "Open ShareMyMemo")
         .item(&review)
         .separator()
         .item(&update)
         .separator()
-        .text("quit", "Quit OpenMyMemo")
+        .text("quit", "Quit ShareMyMemo")
         .build()?;
     // A template image on a Mac, which the menu bar tints; the app icon in the Windows notification area.
     #[cfg(not(windows))]
@@ -921,7 +921,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     let tray = TrayIconBuilder::with_id("main")
         .icon(icon)
         .icon_as_template(cfg!(not(windows)))
-        .tooltip("OpenMyMemo")
+        .tooltip("ShareMyMemo")
         .menu(&menu)
         .show_menu_on_left_click(true)
         .on_menu_event(|app, event| on_menu(app, event.id().as_ref()))
@@ -1005,7 +1005,7 @@ fn build_window(app: &AppHandle, visible: bool) -> tauri::Result<WebviewWindow> 
     let shared = app.state::<Arc<Shared>>().inner().clone();
     let theme = shared.settings.lock().unwrap().appearance.theme();
     let builder = tauri::WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-        .title("OpenMyMemo")
+        .title("ShareMyMemo")
         // Applied as the window is created, before it shows, so a chosen appearance doesn't flash.
         .theme(theme)
         .inner_size(1280.0, 860.0)
@@ -1247,7 +1247,7 @@ mod tests {
             assert_eq!(at(blocked), Link::Block, "{blocked}");
         }
         // New windows open nothing in the app; only links that may leave it are handed to macOS.
-        assert!(opens_outside(&Url::parse("https://github.com/MyMemoAI/openmymemo").unwrap()));
+        assert!(opens_outside(&Url::parse("https://github.com/R227BOUT/ShareMyMemo").unwrap()));
         assert!(!opens_outside(&Url::parse("about:blank").unwrap()));
         assert!(!opens_outside(&Url::parse("file:///Users").unwrap()));
     }

@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "OpenMyMemo",
-  "version": "0.5.1",
-  "identifier": "ai.mymemo.openmymemo",
+  "productName": "ShareMyMemo",
+  "version": "0.5.2",
+  "identifier": "io.github.r227bout.sharemymemo",
   "build": {
     "frontendDist": "../splash",
     "beforeDevCommand": "python3 ../scripts/stage_desktop.py",
@@ -19,8 +19,8 @@
     "active": true,
     "targets": ["app", "dmg"],
     "category": "Productivity",
-    "shortDescription": "Your AI memory, on your own computer",
-    "longDescription": "OpenMyMemo keeps what AI assistants know about you in a folder of Markdown files on your Mac. Claude, Codex, Cursor and other apps read it and write what they learn; you see every change and can undo it.",
+    "shortDescription": "Your AI memory, shared across your AI apps",
+    "longDescription": "ShareMyMemo keeps what AI assistants know about you in a folder of Markdown files on your computer. Built on OpenMyMemo (Apache-2.0), with Chinese/English support and domestic app presets.",
     "copyright": "© 2026 MyMemo. Apache-2.0.",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
     "resources": { "core/": "core/" },
@@ -33,8 +33,8 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDkwMzQ5M0UzODM2MjY0QTgKUldTb1pHS0Q0NU0wa0ZKTStwTVY3YUxHOGZhVnFTY2x3MlI1ZFE1TkxXcjkzNzBaeGNHbW1XUXQK",
-      "endpoints": ["https://github.com/MyMemoAI/openmymemo/releases/latest/download/latest.json"],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEFEODM4MkUzRjNCQTgxRDAKUldUUWdicno0NEtEcmVVSzAyUWhLbHdaOTk0U3RwZnE4bnhXZDkrUFc5SVVacWUvd1JPTlhHQ1EK",
+      "endpoints": ["https://github.com/R227BOUT/ShareMyMemo/releases/latest/download/latest.json"],
       "windows": { "installMode": "passive" }
     }
   }

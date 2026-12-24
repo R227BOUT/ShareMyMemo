@@ -2,6 +2,13 @@
 
 What changed in each release, for people who use OpenMyMemo. Every release is also on [GitHub](https://github.com/MyMemoAI/openmymemo/releases).
 
+## 0.5.2 — Unreleased (ShareMyMemo Phase 0)
+
+- Fork baseline from upstream OpenMyMemo v0.5.1 (`ba82be39`), retaining full git history and Apache-2.0 `LICENSE`, adding `NOTICE` and upstream attribution in `README.md`.
+- Desktop identity is now product name `ShareMyMemo`, bundle identifier `io.github.r227bout.sharemymemo` (Windows NSIS and macOS `.app` share this identity; default vault folder `~/OpenMyMemo` is unchanged so existing memories are shared). The Rust launcher (`BUNDLE_ID`, `APP_NAME`), window title, tray, menus, dialogs, in-panel GitHub link and feedback issue URL now point to ShareMyMemo.
+- Auto-update uses ShareMyMemo's own updater public key and `https://github.com/R227BOUT/ShareMyMemo/releases/latest/download/latest.json` instead of upstream's, so updates never overwrite this fork with an upstream build. Versioning starts at `0.5.2` (semver above `0.5.1`).
+- `release.yml` publishes only desktop installers, updater files, `latest.json` and `SHA256SUMS.txt` to GitHub Releases; upstream's PyPI (`openmymemo`) and MCP Registry (`io.github.MyMemoAI`) publish jobs are removed so tags never fail trying to publish into MyMemoAI's namespaces.
+
 ## 0.5.1 — 2026-11-30
 
 - **MyMemo Memory sync on Windows no longer stops by itself.** Windows briefly refuses a file while another part of OpenMyMemo is replacing it. Sync used to take that moment as an error: it could stop sending your changes while still showing as connected, or read your sync settings as off. It now waits a moment and tries again, and if a sync session does stop on an error, OpenMyMemo connects again and a new session takes over.

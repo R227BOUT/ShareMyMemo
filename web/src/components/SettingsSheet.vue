@@ -20,7 +20,7 @@ const app = ref<AppSettings | null>(null);
 const vault = computed(() => app.value?.vault ?? store.state?.vault ?? "");
 const APPEARANCES: Appearance[] = ["system", "light", "dark"];
 const NOTICES: NoticeKind[] = ["brief", "waiting", "safety"];
-const GITHUB = "https://github.com/MyMemoAI/openmymemo";
+const GITHUB = "https://github.com/R227BOUT/ShareMyMemo";
 
 onMounted(async () => {
   app.value = await shell.settings();

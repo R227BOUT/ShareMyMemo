@@ -35,8 +35,8 @@ def published(tmp_path: Path, files: list[str]) -> list[str]:
     return [a for a in (tmp_path / "args").read_text().splitlines() if a.startswith("dist/")]
 
 
-RELEASE = ["OpenMyMemo-0.3.0-arm64.dmg", "OpenMyMemo-0.3.0-x86_64.dmg", "OpenMyMemo-0.3.0-x64-setup.exe",
-           "openmymemo-0.3.0.mcpb", "openmymemo-0.3.0-py3-none-any.whl", "openmymemo-0.3.0.tar.gz"]
+RELEASE = ["ShareMyMemo-0.3.0-arm64.dmg", "ShareMyMemo-0.3.0-x86_64.dmg", "ShareMyMemo-0.3.0-x64-setup.exe",
+           "SHA256SUMS.txt"]
 
 
 def test_without_the_updater_key_only_the_release_files_are_uploaded(tmp_path):
@@ -44,6 +44,6 @@ def test_without_the_updater_key_only_the_release_files_are_uploaded(tmp_path):
 
 
 def test_with_the_updater_key_the_update_files_and_manifest_are_uploaded_too(tmp_path):
-    signed = ["OpenMyMemo-0.3.0-arm64.app.tar.gz", "OpenMyMemo-0.3.0-x86_64.app.tar.gz", "latest.json"]
-    uploaded = published(tmp_path, [*RELEASE, *signed, "OpenMyMemo-0.3.0-arm64.app.tar.gz.sig"])
+    signed = ["ShareMyMemo-0.3.0-arm64.app.tar.gz", "ShareMyMemo-0.3.0-x86_64.app.tar.gz", "latest.json"]
+    uploaded = published(tmp_path, [*RELEASE, *signed, "ShareMyMemo-0.3.0-arm64.app.tar.gz.sig"])
     assert sorted(uploaded) == sorted(f"dist/{n}" for n in [*RELEASE, *signed]), "no .sig: they're in latest.json"

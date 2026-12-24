@@ -6,7 +6,7 @@
   },
   "bundle": {
     "targets": ["nsis"],
-    "longDescription": "OpenMyMemo keeps what AI assistants know about you in a folder of Markdown files on your computer. Claude, Codex, Cursor and other apps read it and write what they learn; you see every change and can undo it.",
+    "longDescription": "ShareMyMemo keeps what AI assistants know about you in a folder of Markdown files on your computer. Built on OpenMyMemo (Apache-2.0).",
     "externalBin": ["binaries/uv", "binaries/openmymemo-launcher"],
     "windows": {
       "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },

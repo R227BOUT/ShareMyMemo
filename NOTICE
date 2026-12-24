@@ -1,0 +1,34 @@
+ShareMyMemo
+Copyright (c) 2026 ShareMyMemo contributors
+Licensed under the Apache License, Version 2.0 (the "License").
+
+Upstream Attribution / 上游来源说明
+-----------------------------------
+This product includes software derived from OpenMyMemo:
+  Repository : https://github.com/MyMemoAI/openmymemo
+  Baseline   : v0.5.1 (commit ba82be39c4dda60faf3d2ee95f17b1474776c3fd)
+  Author     : Leo / MyMemo (MyMemoAI)
+  License    : Apache License 2.0 (see LICENSE)
+
+Modifications in ShareMyMemo (see individual source file headers and CHANGELOG.md):
+  1. Rebranded desktop product name (ShareMyMemo), bundle identifier, launcher lookup
+     constants (BUNDLE_ID, APP_NAME), UI strings, updater endpoint and updater public key.
+  2. Version bumped to 0.5.2 across packaging manifests; release workflow publishes desktop
+     artifacts and SHA256SUMS.txt only (PyPI and MCP Registry publish jobs removed).
+  3. Subsequent releases add native zh-CN/en internationalization, China package mirrors,
+     domestic MCP client presets and panel UX improvements (tracked in CHANGELOG.md).
+
+Non-affiliation & Trademark Notice
+----------------------------------
+ShareMyMemo is an independent community edition. It is not an official release of MyMemoAI
+and is not endorsed by or affiliated with MyMemoAI or the original author. The names
+"OpenMyMemo" and "MyMemo" remain trademarks/identifiers of their respective owners and are
+used here solely to identify the upstream source of the open-source code. No rights are
+granted to use the upstream project's logos or brand marks to imply official endorsement.
+
+Compatibility Note
+------------------
+The Python package/module name `openmymemo` (and the MCP server entry key `openmymemo`) are
+kept unchanged so that existing MCP client configurations, CLI entry points, plugins and the
+documented memory folder format continue to interoperate. This naming compatibility does not
+change the ShareMyMemo product identity or its independent update channel.

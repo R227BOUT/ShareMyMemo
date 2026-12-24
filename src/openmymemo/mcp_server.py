@@ -91,7 +91,7 @@ def build_server(vault: Vault, *, stdio_connector: str | None = None, panel_url:
 
         queue = queue_enabled()
     srv = MCPServer("OpenMyMemo", title="OpenMyMemo", instructions=INSTRUCTIONS, version=__version__,
-                    website_url="https://github.com/MyMemoAI/openmymemo")
+                    website_url="https://github.com/R227BOUT/ShareMyMemo")
 
     def who(ctx: Context | None) -> Connector:
         if relayed is not None:

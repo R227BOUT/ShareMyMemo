@@ -85,7 +85,7 @@ def test_the_privacy_policy_is_where_directories_look_for_it():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert re.search(r"^## Privacy Policy$", readme, re.M)
     policies = load("integrations/claude-desktop/manifest.json")["privacy_policies"]
-    assert policies == ["https://github.com/MyMemoAI/openmymemo/blob/main/PRIVACY.md"]
+    assert policies == ["https://github.com/R227BOUT/ShareMyMemo/blob/main/PRIVACY.md"]
     assert policies[0] in readme and (ROOT / "PRIVACY.md").is_file()
 
 

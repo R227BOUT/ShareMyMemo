@@ -1077,6 +1077,6 @@ CLIENTS.append(
 # ChatGPT and claude.ai on the web reach only public MCP servers; OpenMyMemo Cloud relays them here (§16).
 CLIENTS.append(
     Client(CLOUD, "OpenMyMemo Cloud", "account",
-           docs="https://github.com/MyMemoAI/openmymemo/blob/main/docs/product-design.md#16-openmymemo-cloud-an-"
+           docs="https://github.com/R227BOUT/ShareMyMemo/blob/main/docs/product-design.md#16-openmymemo-cloud-an-"
                 "optional-connector-for-ai-apps-on-the-web-2026-10-12-design",
            site="https://mymemo.ai", description="Use your memory in ChatGPT and claude.ai on the web"))

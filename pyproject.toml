@@ -1,6 +1,6 @@
 [project]
 name = "openmymemo"
-version = "0.5.1"
+version = "0.5.2"
 description = "Your AI memory as a local folder: any model can read it over MCP, every change needs your approval."
 readme = "README.md"
 license = "Apache-2.0"
@@ -40,11 +40,11 @@ dependencies = [
 openmymemo = "openmymemo.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/MyMemoAI/openmymemo"
-Repository = "https://github.com/MyMemoAI/openmymemo"
-Documentation = "https://github.com/MyMemoAI/openmymemo/blob/main/docs/MEMORY_FORMAT.md"
-Issues = "https://github.com/MyMemoAI/openmymemo/issues"
-Changelog = "https://github.com/MyMemoAI/openmymemo/releases"
+Homepage = "https://github.com/R227BOUT/ShareMyMemo"
+Repository = "https://github.com/R227BOUT/ShareMyMemo"
+Documentation = "https://github.com/R227BOUT/ShareMyMemo/blob/main/docs/MEMORY_FORMAT.md"
+Issues = "https://github.com/R227BOUT/ShareMyMemo/issues"
+Changelog = "https://github.com/R227BOUT/ShareMyMemo/releases"
 
 [project.optional-dependencies]
 semantic = [

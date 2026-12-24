@@ -1,7 +1,7 @@
 name: Release
 
 # Push a tag named after the version (v0.2.2) to publish the Mac and Windows apps, the Claude Desktop extension and the
-# Python package as a GitHub release, the Python package on PyPI, and server.json on the MCP Registry. The version
+# desktop apps as a GitHub release (ShareMyMemo fork: PyPI and MCP Registry publishing are disabled). The version
 # must already be bumped everywhere (tests/test_packaging.py).
 # The release is created once every file is built, so it never lacks the disk image; if a job fails, nothing
 # is published and "Re-run failed jobs" picks up from there.
@@ -123,7 +123,7 @@ jobs:
           ARCH: ${{ matrix.arch }}
         run: |
           bundle=desktop/src-tauri/target/release/bundle
-          app="$bundle/macos/OpenMyMemo.app"
+          app="$bundle/macos/ShareMyMemo.app"
           codesign --verify --deep --strict --verbose=2 "$app"
           codesign -dv "$app" 2>&1 | grep -E '^(Authority|Signature|TeamIdentifier)=' || true
           # The app and the uv it runs must both be built for this disk image's architecture, and only for it.
@@ -134,22 +134,22 @@ jobs:
               exit 1
             fi
           done
-          dmgs=("$bundle"/dmg/OpenMyMemo_"${VERSION}"_*.dmg)
+          dmgs=("$bundle"/dmg/ShareMyMemo_"${VERSION}"_*.dmg)
           if [ "${#dmgs[@]}" -ne 1 ] || [ ! -f "${dmgs[0]}" ]; then
             echo "::error::Expected one disk image, found: ${dmgs[*]}"
             exit 1
           fi
           mkdir -p dist
-          cp "${dmgs[0]}" "dist/OpenMyMemo-${VERSION}-${ARCH}.dmg"
-          hdiutil verify "dist/OpenMyMemo-${VERSION}-${ARCH}.dmg"
+          cp "${dmgs[0]}" "dist/ShareMyMemo-${VERSION}-${ARCH}.dmg"
+          hdiutil verify "dist/ShareMyMemo-${VERSION}-${ARCH}.dmg"
           # The signed update, when the updater key was there.
-          if [ -f "$bundle/macos/OpenMyMemo.app.tar.gz.sig" ]; then
-            cp "$bundle/macos/OpenMyMemo.app.tar.gz" "dist/OpenMyMemo-${VERSION}-${ARCH}.app.tar.gz"
-            cp "$bundle/macos/OpenMyMemo.app.tar.gz.sig" "dist/OpenMyMemo-${VERSION}-${ARCH}.app.tar.gz.sig"
+          if [ -f "$bundle/macos/ShareMyMemo.app.tar.gz.sig" ]; then
+            cp "$bundle/macos/ShareMyMemo.app.tar.gz" "dist/ShareMyMemo-${VERSION}-${ARCH}.app.tar.gz"
+            cp "$bundle/macos/ShareMyMemo.app.tar.gz.sig" "dist/ShareMyMemo-${VERSION}-${ARCH}.app.tar.gz.sig"
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
         with:
-          name: openmymemo-dmg-${{ matrix.arch }}
+          name: sharemymemo-dmg-${{ matrix.arch }}
           path: dist/*
           if-no-files-found: error
 
@@ -207,19 +207,19 @@ jobs:
           pnpm tauri build --bundles nsis "${updates[@]}"
       - name: Name the installer
         run: |
-          installers=(desktop/src-tauri/target/release/bundle/nsis/OpenMyMemo_"${VERSION}"_*-setup.exe)
+          installers=(desktop/src-tauri/target/release/bundle/nsis/ShareMyMemo_"${VERSION}"_*-setup.exe)
           if [ "${#installers[@]}" -ne 1 ] || [ ! -f "${installers[0]}" ]; then
             echo "::error::Expected one installer, found: ${installers[*]}"
             exit 1
           fi
           mkdir -p dist
-          cp "${installers[0]}" "dist/OpenMyMemo-${VERSION}-x64-setup.exe"
+          cp "${installers[0]}" "dist/ShareMyMemo-${VERSION}-x64-setup.exe"
           if [ -f "${installers[0]}.sig" ]; then
-            cp "${installers[0]}.sig" "dist/OpenMyMemo-${VERSION}-x64-setup.exe.sig"
+            cp "${installers[0]}.sig" "dist/ShareMyMemo-${VERSION}-x64-setup.exe.sig"
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
         with:
-          name: openmymemo-windows
+          name: sharemymemo-windows
           path: dist/*
           if-no-files-found: error
 
@@ -245,16 +245,14 @@ jobs:
           fi
       - run: uv sync --frozen
       - run: uv run pytest
-      - run: uv run python scripts/build_mcpb.py
-      - run: uv build
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
-          pattern: openmymemo-dmg-*
+          pattern: sharemymemo-dmg-*
           merge-multiple: true
           path: dist
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
-          name: openmymemo-windows
+          name: sharemymemo-windows
           path: dist
       - name: The update manifest
         run: python3 scripts/update_manifest.py dist "${GITHUB_REF_NAME#v}"
@@ -267,66 +265,6 @@ jobs:
           updates=(dist/*.app.tar.gz)
           shopt -u nullglob
           if [ -f dist/latest.json ]; then updates+=(dist/latest.json); fi
-          gh release create "$GITHUB_REF_NAME" dist/*.dmg dist/*.exe dist/*.mcpb dist/*.whl dist/openmymemo-*.tar.gz \
-            "${updates[@]}" --title "OpenMyMemo ${GITHUB_REF_NAME#v}" --generate-notes
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
-        with:
-          name: openmymemo-python
-          path: |
-            dist/*.whl
-            dist/openmymemo-*.tar.gz
-          if-no-files-found: error
-
-  pypi:
-    # The same wheel and sdist as the GitHub release, uploaded with PyPI's trusted publishing: PyPI accepts this
-    # job's OIDC token, so there is no API token in the secrets. One-time setup on pypi.org: a trusted publisher
-    # for MyMemoAI/openmymemo, workflow release.yml, environment pypi. If it fails after the GitHub release is
-    # out, "Re-run failed jobs" runs only this job. PyPI never takes the same version twice.
-    needs: release
-    runs-on: ubuntu-latest
-    environment:
-      name: pypi
-      url: https://pypi.org/project/openmymemo/
-    permissions:
-      id-token: write
-    steps:
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78  # v7
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
-        with:
-          name: openmymemo-python
-          path: dist
-      - run: uv publish --trusted-publishing always dist/*
-
-  mcp-registry:
-    # Lists this version on the official MCP Registry (registry.modelcontextprotocol.io), which MCP clients and
-    # other directories read. The registry stores only server.json: it checks that the PyPI package of that
-    # version exists and that its README names this server ("mcp-name:" near the top of README.md), so it runs
-    # after PyPI. GitHub OIDC proves the namespace io.github.MyMemoAI, so there is no token in the secrets.
-    needs: pypi
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
-        with:
-          persist-credentials: false
-      - name: Install mcp-publisher
-        env:
-          VERSION: v1.8.1
-          SHA256: a06c9096dcb9727c13555b6be26c7effa707b01f06a4c561ba7a3635443cf2cc
-        run: |
-          curl -fsSL -o mcp-publisher.tar.gz \
-            "https://github.com/modelcontextprotocol/registry/releases/download/$VERSION/mcp-publisher_linux_amd64.tar.gz"
-          echo "$SHA256  mcp-publisher.tar.gz" | sha256sum --check
-          tar xzf mcp-publisher.tar.gz mcp-publisher
-      - run: ./mcp-publisher validate
-      - run: ./mcp-publisher login github-oidc
-      - name: Publish server.json
-        run: |
-          # PyPI can take a minute to serve a version it has just accepted.
-          for wait in 0 30 60 120; do
-            sleep "$wait"
-            if ./mcp-publisher publish; then exit 0; fi
-          done
-          exit 1
+          (cd dist && sha256sum *.dmg *.exe > SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" dist/*.dmg dist/*.exe dist/SHA256SUMS.txt \
+            "${updates[@]}" --title "ShareMyMemo ${GITHUB_REF_NAME#v}" --generate-notes
