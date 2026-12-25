@@ -1301,6 +1301,7 @@ mod tests {
 
     #[test]
     fn uv_env_defaults_to_china_mirrors_and_respects_overrides() {
+        use std::ffi::OsString;
         let none = PathBuf::from("/nonexistent/sharemymemo-test");
         let p = core::Paths {
             uv: none.join("uv"),

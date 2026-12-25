@@ -59,7 +59,7 @@ pub fn uv_env(p: &Paths) -> Vec<(&'static str, OsString)> {
 pub const MIRROR_INDEX: &str = "https://mirrors.aliyun.com/pypi/simple/";
 pub const MIRROR_PYTHON: &str = "https://registry.npmmirror.com/-/binary/python-build-standalone";
 
-fn uv_env_with(p: &Paths, get: impl Fn(&str) -> Option<OsString>) -> Vec<(&'static str, OsString)> {
+pub fn uv_env_with(p: &Paths, get: impl Fn(&str) -> Option<OsString>) -> Vec<(&'static str, OsString)> {
     let mut env: Vec<(&'static str, OsString)> = vec![
         ("UV_PYTHON_INSTALL_DIR", p.support.join("python").into()),
         ("UV_PYTHON_PREFERENCE", "only-managed".into()),
