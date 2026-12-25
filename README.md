@@ -15,7 +15,7 @@
 
 ## 与上游的关系与当前状态（Upstream & Status）
 
-- **当前阶段：开发中（Phase 0 建仓基线）**。ShareMyMemo 正在将国内汉化补丁版验证过的能力升级为源码原生实现：原生中英双语切换、国内 PyPI / Python 镜像加速、WorkBuddy / 豆包工作 / ZCode / Qoder 等国产客户端默认卡片，以及交互与界面改进。正式安装包请从本仓库的 [Releases](https://github.com/R227BOUT/ShareMyMemo/releases) 获取（首个内测版发布前请勿将上游安装包当作 ShareMyMemo 使用）。
+- **当前阶段：Phase 1 开发中，0.5.2 尚未发布安装包（开发版标识）**。ShareMyMemo 正在将国内汉化补丁版验证过的能力升级为源码原生实现，并已完成如下核心改造：原生中英双语切换（界面 + 后端提示 + 默认分组显示名映射）、国内 PyPI / Python 镜像加速（设置页可关）、WorkBuddy / 豆包工作 / ZCode / Qoder / LobsterAI / DuMate 等国产客户端默认卡片、「场景话术 / Playbook」页（内置 4 大类场景可复制提示词），以及手型光标、不乱弹浏览器、归档彻底删除等交互修复。**首个正式安装包将以 `v0.5.2` 标签构建发布，请从本仓库的 [Releases](https://github.com/R227BOUT/ShareMyMemo/releases) 获取**（发布前请勿把上游安装包当作 ShareMyMemo 使用）。
 - **上游来源（Attribution）**：本项目基于原作者 **Leo / MyMemo** 的开源项目 [https://github.com/MyMemoAI/openmymemo](https://github.com/MyMemoAI/openmymemo) 二次开发，基线版本 **v0.5.1**（commit `ba82be39c4dda60faf3d2ee95f17b1474776c3fd`），遵循 **Apache License 2.0**（见根目录 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)）。
 - **非官方声明（Non-affiliation）**：ShareMyMemo 是独立维护的社区版本，与 MyMemoAI 官方无隶属或背书关系。所有核心记忆读写与检索均在本机完成。
 - **记忆目录兼容**：默认记忆文件夹仍为 `~/OpenMyMemo`（Windows 为 `C://Users//<用户名>//OpenMyMemo`），纯文本 Markdown 格式与上游完全一致，因此你在上游版积累的现有记忆可直接沿用、也可与兼容工具共享。
@@ -25,6 +25,32 @@
 > 说明：以下英文正文主体保留自上游 v0.5.1 README，供产品设计、记忆格式、权限与安全机制参考；其中的下载链接在首个 ShareMyMemo Release 发布后会替换为本仓库地址与中文上手教程。
 
 ---
+
+## 国内适配说明（ShareMyMemo 新增）
+
+### 默认接入的国产 AI 客户端
+
+打开面板 **连接 / Connectors** 页，默认就能看到「国内常用 / Popular in China」筛选标签，国产卡片排在前面；点 **一键连接** 即可写入配置（或按卡片提示一键安装/复制配置），无需手改 JSON。
+
+| 客户端 | 默认接入方式 | 说明 |
+| --- | --- | --- |
+| WorkBuddy / WorkBuddy.AI | 本地 MCP 配置文件（一键写入） | 与上游同一记忆库，连接后点「信任」 |
+| 豆包工作（豆包） | HTTP MCP 连接器（写入当前面板实际端口） | 端口不是写死的 8787，面板动态端口会真实写入 |
+| ZCode（智谱） | 写入 `~/.zcode/cli/config.json` 的 `mcp.servers` | 上游无官方插件时的原生配置接入 |
+| Qoder（国际版） | 官方 DeepLink 一键安装 + 手动片段兜底 | 深链失败时卡片内可直接复制 JSON |
+| Qoder CN（国内版） | 配置文件 / 手动片段（待真机实测标记已如实展示） | 国内版路径与 DeepLink 以 Phase 2 真机实测为准 |
+| LobsterAI（网易有道） | 手动添加指引（含完整 JSON 片段与端口） | Phase 2 会做 UI 实测精修 |
+| DuMate（百度） | 手动添加指引（含 JSON 片段） | 沙箱能否访问 127.0.0.1 以 Phase 2 实测为准 |
+| Cherry Studio / Trae / Qwen Code | 上游已支持一键接入，本次提前并标「国内常用」 | 国内用户常用，已归入国内筛选 |
+
+### 网络与离线包
+
+- **国内镜像默认开启**：首次安装/更新 Python 环境时默认走阿里云 PyPI 镜像与 npmmirror 的 Python 运行时镜像；若你已设置 `UV_DEFAULT_INDEX` / `UV_PYTHON_INSTALL_MIRROR` 环境变量，以你的环境变量为准。开关位置：**设置 → 常规 → 从国内镜像下载（China mirrors）**。
+- **标准包与离线包双产物**：从 `v0.5.2` 起，每次正式 Release 同时提供标准包（体积小，首次启动联网拉取 Python 与依赖）和离线包（随包内嵌 CPython 3.12 运行时 + 依赖 wheel 仓库，Windows 离线版还内嵌 WebView2 离线安装器，首次启动可全程不联网）：
+  - Windows：`ShareMyMemo-<version>-x64-setup.exe`（标准） / `ShareMyMemo-<version>-x64-offline-setup.exe`（离线）
+  - macOS：`ShareMyMemo-<version>-arm64.dmg`、`ShareMyMemo-<version>-x86_64.dmg`（标准）以及对应的 `-offline.dmg`（离线）
+  - 离线包体积增量约 78 MB（未压缩：Python 约 60 MB + 41 个依赖 wheel 约 18 MB，另含 WebView2 离线安装器的体积以 Windows 产物实际为准）。离线包不会进入自动更新的 `latest.json`（标准包正常自动更新），所有安装包都会列入 Release 的 `SHA256SUMS.txt` 供核对。
+- **场景话术（Playbook）页**：左栏新增「场景话术 / Playbook」，内置交接班、记忆找回、写文档、纠错与排查等场景的可直接复制提示词，以及一份可粘贴进各 AI「自定义指令」的规矩模板；中英双语随界面语言切换。
 
 ## Why I built this
 
@@ -45,12 +71,12 @@ There are two ways in. Both use the same memory folder, the same panel and the s
 For everyone: no terminal, no config files, no Python to install.
 
 1. Download the disk image for your Mac from the [ShareMyMemo releases](https://github.com/R227BOUT/ShareMyMemo/releases) page (not published yet while ShareMyMemo is in Phase 0 development): `ShareMyMemo-<version>-arm64.dmg` for Apple silicon (M1 and later) or `ShareMyMemo-<version>-x86_64.dmg` for an Intel Mac, macOS 12 or later. (Apple menu → About This Mac shows which: "Chip: Apple …" or "Processor: … Intel …".)
-2. Open it and drag OpenMyMemo to Applications. (Opened straight from the disk image, it offers to move itself there.)
-3. Open OpenMyMemo from Applications. Release builds are signed and notarized and open like any app. A build without a Developer ID signature (one you built, or a fork's) needs one extra step the first time: on macOS 15 and later, try to open it, then go to System Settings → Privacy & Security and click **Open Anyway**; on earlier versions, right-click the app and choose **Open**.
-4. The first start downloads Python and the libraries OpenMyMemo runs on, about 25 MB and usually under a minute, into `~/Library/Application Support/io.github.r227bout.sharemymemo/`. It happens once; after that the app starts in a couple of seconds, also offline.
+2. Open it and drag ShareMyMemo to Applications. (Opened straight from the disk image, it offers to move itself there.)
+3. Open ShareMyMemo from Applications. Upstream release builds are signed and notarized; **ShareMyMemo builds are currently signed ad hoc** (no paid Apple Developer ID), so the first time you open one: on macOS 15 and later, try to open it, then go to System Settings → Privacy & Security and click **Open Anyway**; on earlier versions, right-click the app and choose **Open**.
+4. The first start sets up Python and the libraries OpenMyMemo runs on in `~/Library/Application Support/io.github.r227bout.sharemymemo/`. Standard disk images download them (through the China mirrors by default); `-offline.dmg` builds use the Python runtime and wheels bundled inside the app and need no network. It happens once; after that the app starts in a couple of seconds, also offline.
 5. A short guide connects the AI apps on your Mac with one click each and brings over the memory ChatGPT, Claude or Gemini already have. Your memories live in `~/OpenMyMemo`.
 
-The app shows the panel in its own window and puts the number of changes to review in the menu bar. It notifies you when an AI app changes something. It can also send yesterday's brief at a time you choose, a reminder when changes have waited more than 3 days, and a note when there's a new safety issue, such as a password in a memory. Each kind has its own switch in Settings → General, and notifications carry counts and app names, never what a memory says. It looks for a new version once a day and asks before installing it (Settings → General turns that off; "Check for Updates…" in the OpenMyMemo menu checks at once). An update replaces the app and restarts it; your memory folder isn't touched. Versions up to 0.2.9 can't update themselves: download the new disk image once more and drag it to Applications.
+The app shows the panel in its own window and puts the number of changes to review in the menu bar. It notifies you when an AI app changes something. It can also send yesterday's brief at a time you choose, a reminder when changes have waited more than 3 days, and a note when there's a new safety issue, such as a password in a memory. Each kind has its own switch in Settings → General, and notifications carry counts and app names, never what a memory says. It looks for a new version once a day and asks before installing it (Settings → General turns that off; "Check for Updates…" in the ShareMyMemo menu checks at once). An update replaces the app and restarts it; your memory folder isn't touched. Versions up to 0.2.9 can't update themselves: download the new disk image once more and drag it to Applications.
 
 The app also installs an `openmymemo` command, which the AI apps it connects run (Settings → Advanced shows where). It is the full command line below, so you can use it in Terminal too.
 
@@ -58,15 +84,19 @@ The app also installs an `openmymemo` command, which the AI apps it connects run
 
 The same app for Windows 10 and 11 (64-bit, x64).
 
-1. Download `ShareMyMemo-<version>-x64-setup.exe` from the [ShareMyMemo releases](https://github.com/R227BOUT/ShareMyMemo/releases) page (not published yet while ShareMyMemo is in Phase 0 development) and run it. It installs for your user only and doesn't ask for an administrator. It isn't signed yet, so Windows SmartScreen may say it protected your PC: click **More info**, then **Run anyway**.
-2. The first start downloads Python and the libraries OpenMyMemo runs on, about 25 MB and usually under a minute, into `%LOCALAPPDATA%\ai.mymemo.openmymemo\`. After that the app starts in a couple of seconds, also offline.
+1. Download `ShareMyMemo-<version>-x64-setup.exe` (standard, downloads the Python environment on first start) or `ShareMyMemo-<version>-x64-offline-setup.exe` (offline, carries Python and all dependencies, embeds the WebView2 offline installer) from the [ShareMyMemo releases](https://github.com/R227BOUT/ShareMyMemo/releases) page (not published yet while ShareMyMemo 0.5.2 is in development) and run it. It installs for your user only and doesn't ask for an administrator. It isn't signed yet, so Windows SmartScreen may say it protected your PC: click **More info**, then **Run anyway**.
+2. The first start sets up Python and the libraries OpenMyMemo runs on into `%LOCALAPPDATA%\io.github.r227bout.sharemymemo\` (via China mirrors on standard builds; fully offline from bundled wheels on `-offline-` builds). After that the app starts in a couple of seconds, also offline.
 3. The same guide connects your AI apps and brings over the memory other assistants have. Your memories live in `%USERPROFILE%\OpenMyMemo`.
 
-The app keeps running in the notification area when you close its window; quit it from there. Its `openmymemo` command is `%LOCALAPPDATA%\ai.mymemo.openmymemo\bin\openmymemo.exe`. It updates itself like the Mac app, asking first; to remove it, use Settings → Apps. Your memory folder isn't touched either way.
+The app keeps running in the notification area when you close its window; quit it from there. Its `openmymemo` command is `%LOCALAPPDATA%\io.github.r227bout.sharemymemo\bin\openmymemo.exe`. It updates itself like the Mac app, asking first; to remove it, use Settings → Apps. Your memory folder isn't touched either way.
 
 ### The command line
 
-For developers, and anyone who prefers a terminal. Nothing is fenced in: everything the app does is a command, and the folder format ([docs/MEMORY_FORMAT.md](https://github.com/MyMemoAI/openmymemo/blob/main/docs/MEMORY_FORMAT.md)) is the interface. Requires [uv](https://docs.astral.sh/uv/):
+For developers, and anyone who prefers a terminal. Nothing is fenced in: everything the app does is a command, and the folder format ([docs/MEMORY_FORMAT.md](https://github.com/MyMemoAI/openmymemo/blob/main/docs/MEMORY_FORMAT.md)) is the interface. Requires [uv](https://docs.astral.sh/uv/). **Note for ShareMyMemo users:** ShareMyMemo does not publish to PyPI (to avoid occupying MyMemoAI's namespace); `uv tool install openmymemo` below installs the upstream English package from PyPI. To install ShareMyMemo's command line with this fork's bilingual panel and China mirrors, use:/n/n```bash
+uv tool install git+https://github.com/R227BOUT/ShareMyMemo.git
+```
+
+Upstream's PyPI commands (kept for reference):
 
 ```bash
 uv tool install openmymemo                   # from PyPI; `uv tool upgrade openmymemo` updates it
@@ -296,9 +326,20 @@ pnpm tauri dev                         # run it; OPENMYMEMO_HOME=/tmp/omm-demo t
 CI=true pnpm tauri build --bundles app,dmg  # → desktop/src-tauri/target/release/bundle/
 ```
 
-Release builds sign their update files with the updater key in the repository secrets (`.github/workflows/release.yml`); without the key, add `--config '{"bundle":{"createUpdaterArtifacts":false}}'` to `pnpm tauri build`. On Windows, the same commands build an installer (`pnpm tauri build --bundles nsis`, needs Python and the Visual Studio C++ build tools that Rust uses); `scripts/stage_desktop.py` also builds `desktop/launcher`, the `openmymemo.exe` the app installs for AI apps, since Windows has no `sh` for the Mac app's launcher script.
+Release builds sign their update files with the updater key in the repository secrets (`.github/workflows/release.yml`); without the key, add `--config '{"bundle":{"createUpdaterArtifacts":false}}'` to `pnpm tauri build`.
 
-Local builds are signed ad hoc, so macOS asks once before opening them (see [The Mac app](#the-mac-app)); the release workflow signs and notarizes when the Apple Developer secrets are set (`.github/workflows/release.yml` lists them). `CI=true` makes Tauri skip the Finder scripting that lays out the disk image window, which otherwise asks for permission to control Finder. On every start the app writes the `openmymemo` launcher AI apps run to `~/Library/Application Support/io.github.r227bout.sharemymemo/bin/`; it keeps working when the app is moved. The server's log is in `~/Library/Logs/ai.mymemo.openmymemo/core.log`.
+To build an offline variant locally, stage the runtime and wheelhouse first and then add `offline/` to `bundle.resources`:
+
+```bash
+python3 scripts/stage_offline.py       # needs Python 3.9+ and uv on PATH; writes desktop/src-tauri/offline/
+cd desktop
+pnpm tauri build --bundles app,dmg --config '{"bundle":{"resources":{"core/":"core/","offline/":"offline/"},"createUpdaterArtifacts":false}}'   # macOS
+pnpm tauri build --bundles nsis --config '{"bundle":{"resources":{"core/":"core/","offline/":"offline/"},"createUpdaterArtifacts":false,"windows":{"webviewInstallMode":{"type":"offlineInstaller","silent":true}}}}'  # Windows
+```
+
+Note: the offline bundle folders (`offline/`, `.offline-stage/`) are gitignored. `release.yml` builds standard and offline variants side by side (`mac`, `mac-offline`, `windows`, `windows-offline`) and publishes them together; `latest.json` only lists the standard builds. On Windows, the same commands build an installer (`pnpm tauri build --bundles nsis`, needs Python and the Visual Studio C++ build tools that Rust uses); `scripts/stage_desktop.py` also builds `desktop/launcher`, the `openmymemo.exe` the app installs for AI apps, since Windows has no `sh` for the Mac app's launcher script.
+
+Local builds are signed ad hoc, so macOS asks once before opening them (see [The Mac app](#the-mac-app)); the release workflow signs and notarizes when the Apple Developer secrets are set (`.github/workflows/release.yml` lists them). `CI=true` makes Tauri skip the Finder scripting that lays out the disk image window, which otherwise asks for permission to control Finder. On every start the app writes the `openmymemo` launcher AI apps run to `~/Library/Application Support/io.github.r227bout.sharemymemo/bin/`; it keeps working when the app is moved. The server's log is in `~/Library/Logs/io.github.r227bout.sharemymemo/core.log`.
 
 ## Help and contributing
 
