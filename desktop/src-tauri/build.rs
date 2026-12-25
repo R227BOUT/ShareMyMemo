@@ -11,6 +11,7 @@ fn main() {
             "set_notice",
             "set_brief_time",
             "set_check_updates",
+            "set_china_mirrors",
             "check_for_updates",
             "choose_vault",
             "retry_start",
