@@ -5,6 +5,7 @@ import { api, type AppCatalog, type AppStatus, type Connector, type ConnectorCre
 import { relTime, t } from "../i18n";
 import { copy, refresh, store, toast } from "../store";
 import AppIcon from "./AppIcon.vue";
+import { SHOW_UPSTREAM_CLOUD } from "../config";
 import CloudRow from "./CloudRow.vue";
 import ModalDialog from "./ModalDialog.vue";
 import ConnectNote from "./ConnectNote.vue";
@@ -90,7 +91,7 @@ const apps = computed(() => {
   return filter.value === "domestic" ? domestic : filter.value === "overseas" ? overseas : [...domestic, ...overseas];
 });
 /** OpenMyMemo Cloud, when this installation's catalog has it. */
-const cloud = computed(() => (props.compact ? null : catalog.value?.apps.find((a) => a.method === "account") ?? null));
+const cloud = computed(() => (!SHOW_UPSTREAM_CLOUD || props.compact ? null : catalog.value?.apps.find((a) => a.method === "account") ?? null));
 const other = computed(() => catalog.value?.apps.find((a) => a.id === OTHER) ?? null);
 const here = (a: AppStatus) => a.installed || a.connected || a.has_connector;
 const nearby = computed(() => apps.value.filter(here));

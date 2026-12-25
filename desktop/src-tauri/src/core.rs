@@ -135,13 +135,13 @@ fn run_step(cmd: &mut Command, p: &Paths, log: &File, started: Instant) -> Resul
             Err(e) => {
                 stop_child();
                 let _ = child.kill();
-                return Err(Problem::new("OpenMyMemo couldn't set up", e.to_string()));
+                return Err(Problem::new("ShareMyMemo couldn't set up", e.to_string()));
             }
         }
         if started.elapsed() > START_TIMEOUT {
             stop_child();
             let _ = child.wait();
-            return Err(Problem::new("OpenMyMemo couldn't set up", "Setting up from the offline bundle took too long."));
+            return Err(Problem::new("ShareMyMemo couldn't set up", "Setting up from the offline bundle took too long."));
         }
         std::thread::sleep(Duration::from_millis(250));
     };
@@ -149,7 +149,7 @@ fn run_step(cmd: &mut Command, p: &Paths, log: &File, started: Instant) -> Resul
     if done.success() {
         return Ok(());
     }
-    Err(Problem::new("OpenMyMemo couldn't set up", read_from(&p.log, from)))
+    Err(Problem::new("ShareMyMemo couldn't set up", read_from(&p.log, from)))
 }
 
 /// ShareMyMemo (2026): copy a folder tree (the bundled Python runtime), keeping symlinks on macOS.
@@ -196,21 +196,21 @@ fn install_offline(
         let staging = p.support.join("python-runtime.part");
         let _ = fs::remove_dir_all(&staging);
         copy_dir(&bundle.join("python"), &staging).map_err(|e| {
-            Problem::new("OpenMyMemo couldn't set up", format!("Can't copy the bundled Python runtime: {e}"))
+            Problem::new("ShareMyMemo couldn't set up", format!("Can't copy the bundled Python runtime: {e}"))
         })?;
         let _ = fs::remove_dir_all(&runtime);
         fs::rename(&staging, &runtime).map_err(|e| {
-            Problem::new("OpenMyMemo couldn't set up", format!("Can't put the bundled Python runtime in place: {e}"))
+            Problem::new("ShareMyMemo couldn't set up", format!("Can't put the bundled Python runtime in place: {e}"))
         })?;
     }
     let python = runtime_python(&runtime)
-        .ok_or_else(|| Problem::new("OpenMyMemo couldn't set up", "The bundled Python runtime has no interpreter."))?;
+        .ok_or_else(|| Problem::new("ShareMyMemo couldn't set up", "The bundled Python runtime has no interpreter."))?;
     let (version, _) = p.build_env()?;
     status("Setting up without internet\u{2026}", "Creating the environment from the bundled Python.");
     let mut venv = offline_uv(p);
     venv.args(["venv", "--clear", "--python"]).arg(&python).arg(dir);
     run_step(&mut venv, p, log, started)?;
-    status("Setting up without internet\u{2026}", "Installing OpenMyMemo and its libraries from the bundled wheels.");
+    status("Setting up without internet\u{2026}", "Installing ShareMyMemo and its libraries from the bundled wheels.");
     let mut pip = offline_uv(p);
     pip.args(["pip", "install", "--python"]).arg(env_bin(dir, "python"));
     pip.arg("--offline").arg("--no-index").arg("--find-links").arg(bundle.join("wheels"));
@@ -236,7 +236,7 @@ impl Problem {
 
 impl From<String> for Problem {
     fn from(detail: String) -> Self {
-        Problem::new("OpenMyMemo couldn't start", detail)
+        Problem::new("ShareMyMemo couldn't start", detail)
     }
 }
 
@@ -726,13 +726,13 @@ impl Core {
                     Err(e) => {
                         stop_child();
                         let _ = child.kill();
-                        return Err(Problem::new("OpenMyMemo couldn't set up", e.to_string()));
+                        return Err(Problem::new("ShareMyMemo couldn't set up", e.to_string()));
                     }
                 }
                 if started.elapsed() > START_TIMEOUT {
                     stop_child();
                     let _ = child.wait();
-                    return Err(Problem::new("OpenMyMemo couldn't set up", "The download took too long. Check your internet connection and try again."));
+                    return Err(Problem::new("ShareMyMemo couldn't set up", "The download took too long. Check your internet connection and try again."));
                 }
                 // Said on every tick, so a setup page that loads late still shows it.
                 if started.elapsed() > EXPLAIN_AFTER {
@@ -753,18 +753,18 @@ impl Core {
                 }
                 return Err(Problem {
                     title: "No internet connection".into(),
-                    detail: "The first start downloads Python and the libraries OpenMyMemo runs on (about 25 MB). Connect to the internet, then click Retry.".into(),
+                    detail: "The first start downloads Python and the libraries ShareMyMemo runs on (about 25 MB). Connect to the internet, then click Retry.".into(),
                     offline: true,
                 });
             }
-            return Err(Problem::new("OpenMyMemo couldn't set up", self.log_tail()));
+            return Err(Problem::new("ShareMyMemo couldn't set up", self.log_tail()));
         }
     }
 
     fn spawn(&mut self, port: u16) -> Result<(), String> {
         let p = &self.paths;
         let log = self.prepare_dirs()?;
-        let env = self.ready.as_ref().ok_or("OpenMyMemo isn't installed yet.")?;
+        let env = self.ready.as_ref().ok_or("ShareMyMemo isn't installed yet.")?;
         // From the environment's real folder, so the server keeps its version when `venv` moves on.
         let mut cmd = Command::new(env_bin(env, "openmymemo"));
         let child = own_group(&mut cmd)
@@ -860,14 +860,14 @@ fn has_python(p: &Paths) -> bool {
 
 fn setup_message(p: &Paths) -> (&'static str, &'static str) {
     #[cfg(not(windows))]
-    const FIRST: &str = "The first start downloads Python and the libraries OpenMyMemo runs on (about 25 MB) into your Library folder. It usually takes under a minute and happens only once.";
+    const FIRST: &str = "The first start downloads Python and the libraries ShareMyMemo runs on (about 25 MB) into your Library folder. It usually takes under a minute and happens only once.";
     #[cfg(windows)]
-    const FIRST: &str = "The first start downloads Python and the libraries OpenMyMemo runs on (about 25 MB) into your AppData folder. It usually takes under a minute and happens only once.";
+    const FIRST: &str = "The first start downloads Python and the libraries ShareMyMemo runs on (about 25 MB) into your AppData folder. It usually takes under a minute and happens only once.";
     if p.current().is_some() {
         return ("Updating OpenMyMemo…", "Getting this version ready. It takes a few seconds.");
     }
     if has_python(p) {
-        ("Setting up OpenMyMemo (2 of 2)…", FIRST)
+        ("Setting up ShareMyMemo (2 of 2)…", FIRST)
     } else {
         ("Downloading Python (1 of 2)…", FIRST)
     }
@@ -887,7 +887,7 @@ pub fn check_folder(path: &Path) -> Result<(), String> {
         let entry = entry.map_err(|e| e.to_string())?;
         if !entry.file_name().to_string_lossy().starts_with('.') {
             return Err(format!(
-                "{} isn't empty and isn't an OpenMyMemo memory folder. Choose an empty folder or an existing memory folder.",
+                "{} isn't empty and isn't a ShareMyMemo memory folder. Choose an empty folder or an existing memory folder.",
                 path.display()
             ));
         }

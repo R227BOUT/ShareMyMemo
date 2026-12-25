@@ -1,3 +1,4 @@
+// Modified by ShareMyMemo (2026): ShareMyMemo visible brand name and icon strings.
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Proposal, State } from "./api";
@@ -66,7 +67,7 @@ describe("the home page", () => {
   it("is the first-run guide while the folder hasn't had it, with Get started in the navigation", async () => {
     const w = await open("", false);
     expect(location.hash).toBe("#/welcome");
-    expect(w.text()).toContain("Welcome to OpenMyMemo");
+    expect(w.text()).toContain("Welcome to ShareMyMemo");
     expect(w.find('nav a[href="#/welcome"]').text()).toBe("Get started");
   });
 

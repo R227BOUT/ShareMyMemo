@@ -1,3 +1,4 @@
+// Modified by ShareMyMemo (2026): ShareMyMemo visible brand name and icon strings.
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppCatalog, AppStatus, CloudStatus } from "../api";
@@ -54,6 +55,9 @@ vi.mock("../api", () => ({ api }));
 
 const section = (w: VueWrapper) => w.get('section[aria-label="OpenMyMemo Cloud"]');
 const toggle = (w: VueWrapper) => section(w).get('[role="switch"]');
+
+// Keep exercising the upstream Cloud wiring when the feature flag is enabled.
+vi.mock("../config", () => ({ SHOW_UPSTREAM_CLOUD: true }));
 
 describe("Connectors page with OpenMyMemo Cloud", () => {
   let w: VueWrapper | null = null;

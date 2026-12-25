@@ -305,7 +305,7 @@ class TopicPatch(BaseModel):
 
 
 def create_api(vault: Vault, port: int, cloud: Cloud | None = None) -> FastAPI:
-    api = FastAPI(title="OpenMyMemo", version=__version__, docs_url=None, redoc_url=None, openapi_url=None)
+    api = FastAPI(title="ShareMyMemo", version=__version__, docs_url=None, redoc_url=None, openapi_url=None)
     cloud = cloud or Cloud(vault, port)
     api.state.cloud = cloud
     hosts = {f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}"}

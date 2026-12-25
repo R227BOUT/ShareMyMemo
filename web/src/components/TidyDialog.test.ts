@@ -1,3 +1,4 @@
+// Modified by ShareMyMemo (2026): ShareMyMemo visible brand name and icon strings.
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Proposal, TidyResult, TidyStatus } from "../api";
@@ -82,7 +83,7 @@ describe("Tidy up", () => {
     await flushPromises();
     expect(w.get('[data-test="tidy-unavailable"]').text()).toContain("isn't used for tidy");
     // the browser panel has no Settings; the Assistant is set up on the Connectors page there
-    expect(w.get('[data-test="tidy-unavailable"]').text()).toContain("in Connectors → OpenMyMemo Assistant.");
+    expect(w.get('[data-test="tidy-unavailable"]').text()).toContain("in Connectors → ShareMyMemo Assistant.");
     expect(w.get('[data-test="tidy-run"]').attributes("disabled")).toBeDefined();
     await w.get('[data-test="tidy-schedule"]').setValue("weekly");
     await flushPromises();

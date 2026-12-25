@@ -7,6 +7,7 @@ import { copy, store, toast } from "../store";
 import AppIcon from "./AppIcon.vue";
 import ApprovalSwitch from "./ApprovalSwitch.vue";
 import AssistantSettings from "./AssistantSettings.vue";
+import { SHOW_UPSTREAM_CLOUD } from "../config";
 import CloudSettings from "./CloudSettings.vue";
 import ModalDialog from "./ModalDialog.vue";
 
@@ -211,7 +212,7 @@ const revealLog = () => app.value && run(() => shell.reveal(app.value!.log));
 
       <AssistantSettings />
 
-      <CloudSettings />
+      <CloudSettings v-if="SHOW_UPSTREAM_CLOUD" />
 
       <section class="space-y-1.5" :aria-label="t('desk.help')">
         <h3 class="label px-1">{{ t("desk.help") }}</h3>

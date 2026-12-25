@@ -1,8 +1,11 @@
+// Modified by ShareMyMemo (2026): ShareMyMemo visible brand name and icon strings.
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { h } from "vue";
 import type { AppCatalog, AppStatus, CloudApp, CloudStatus, Connector } from "../api";
 import { store } from "../store";
+vi.mock("../config", () => ({ SHOW_UPSTREAM_CLOUD: true }));
+
 import CloudRow from "./CloudRow.vue";
 import ConnectApps from "./ConnectApps.vue";
 
@@ -107,7 +110,7 @@ describe("CloudRow", () => {
     await flushPromises();
     await button(w, "Set up")!.trigger("click");
     expect(w.text()).toContain("OpenMyMemo Cloud · Pro · live relay");
-    expect(w.text()).toContain("Works while OpenMyMemo runs on this computer.");
+    expect(w.text()).toContain("Works while ShareMyMemo runs on this computer.");
     expect(w.text()).not.toMatch(/offline queue|wait in MyMemo|encrypted/);
     expect(w.find("[data-queued]").exists()).toBe(false);
   });
@@ -149,7 +152,7 @@ describe("CloudRow", () => {
     api.cloudReconnect.mockResolvedValue(linked());
     const w = mountRow();
     await flushPromises();
-    expect(w.text()).toContain("Another OpenMyMemo on this computer took over");
+    expect(w.text()).toContain("Another ShareMyMemo on this computer took over");
     await button(w, "Use this one")!.trigger("click");
     await flushPromises();
     expect(api.cloudReconnect).toHaveBeenCalled();
@@ -186,7 +189,7 @@ describe("CloudRow", () => {
     await button(w, "Set up")!.trigger("click");
     expect(w.find("[data-queued]").exists()).toBe(false);
     expect(w.text()).toContain("OpenMyMemo Cloud · Ultra · live relay");
-    expect(w.text()).toContain("Works while OpenMyMemo runs on this computer.");
+    expect(w.text()).toContain("Works while ShareMyMemo runs on this computer.");
     expect(w.text()).not.toMatch(/offline queue|waiting in OpenMyMemo Cloud|wait in MyMemo|encrypted/);
   });
 

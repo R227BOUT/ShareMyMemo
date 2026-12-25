@@ -1,3 +1,4 @@
+// Modified by ShareMyMemo (2026): ShareMyMemo visible brand name and icon strings.
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Connector, Proposal } from "../api";
@@ -54,7 +55,7 @@ describe("asking in the app", () => {
     await flushPromises();
     const sw = w.get("[data-test=ask]");
     expect(sw.attributes("aria-checked")).toBe("true");
-    expect(w.text()).toContain("OpenMyMemo asks you right in Claude Code");
+    expect(w.text()).toContain("ShareMyMemo asks you right in Claude Code");
     await sw.trigger("click");
     expect(api.patchConnector).toHaveBeenCalledWith("claude-code", { ask: false });
 

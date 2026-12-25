@@ -1,3 +1,4 @@
+// Modified by ShareMyMemo (2026): ShareMyMemo visible brand name and icon strings.
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AssistantStatus } from "../api";
@@ -159,7 +160,7 @@ describe("AssistantSettings", () => {
       expect(opened).toEqual([]);
       expect(w.get('[data-test="mm-account"]').text()).toBe("Signed in as Sam (s***@example.com) with this computer's OpenMyMemo Cloud link");
       expect(w.get('[data-test="mm-model"]').text()).toBe("Model: Claude Haiku 5.5 by Anthropic");
-      expect(w.get('[data-test="mm-plan"]').text()).toBe("OpenMyMemo Assistant plan: active");
+      expect(w.get('[data-test="mm-plan"]').text()).toBe("ShareMyMemo Assistant plan: active");
       const meter = w.get('[data-test="mm-meter"]');
       expect(meter.get('[data-test="mm-cost"]').text()).toBe("$1.23 of $10.00 used this month.");
       expect(meter.get('[data-test="mm-percent"]').text()).toBe("12%");
@@ -258,7 +259,7 @@ describe("AssistantSettings", () => {
         await vi.advanceTimersByTimeAsync(2100);
         await flushPromises();
         expect(w.get('[data-test="mm-account"]').text()).toBe("Signed in to MyMemo at api.mymemo.ai");
-        expect(w.get('[data-test="mm-plan"]').text()).toContain("No OpenMyMemo Assistant plan yet");
+        expect(w.get('[data-test="mm-plan"]').text()).toContain("No ShareMyMemo Assistant plan yet");
         // What the plan includes, as the service answered it: its regular use, and the launch offer on top.
         expect(w.get('[data-test="mm-includes"]').text()).toBe("The plan includes up to $5.00 of Claude Haiku 5.5 use a month.");
         expect(w.get('[data-test="mm-offer"]').text()).toBe("Limited-time offer: $10.00 of use this month instead of the regular $5.00.");
@@ -271,7 +272,7 @@ describe("AssistantSettings", () => {
 
     it("shows a pause calmly and signs out", async () => {
       const held = on(mymemo({ signed_in: true, via: "browser", hold: {
-        code: "quota_exceeded", message: "This month's included use is used up; it resets November 1. Until then, OpenMyMemo uses its rules.",
+        code: "quota_exceeded", message: "This month's included use is used up; it resets November 1. Until then, ShareMyMemo uses its rules.",
         plan_url: "https://app.mymemo.ai/openmymemo/assistant", resets_at: "2026-11-01T00:00:00Z", until: "2026-11-01T00:00:00Z" } }));
       api.assistant.mockResolvedValue(held);
       api.assistantAccount.mockResolvedValue({ account: { ok: false, error: "MyMemo couldn't show your plan right now.", signed_out: false }, assistant: held });

@@ -346,8 +346,9 @@ jobs:
 
   windows-offline:
     name: Windows app, offline bundle
-    # ShareMyMemo (2026): the offline installer carries CPython 3.12 and the wheelhouse, and embeds the
-    # WebView2 offline installer, so a first start needs no network at all. Not in latest.json.
+    # ShareMyMemo (2026): the offline installer carries CPython 3.12 and the wheelhouse, so the Python
+    # environment builds offline with no downloads. WebView2 uses the slim bootstrapper (embedBootstrapper)
+    # instead of the ~300 MB offline installer; it only fetches WebView2 if the OS lacks it. Not in latest.json.
     runs-on: windows-latest
     permissions:
       contents: read
@@ -385,8 +386,8 @@ jobs:
         working-directory: desktop
         run: |
           # The offline bundle is a resource folder (offline/) next to the core; no updater files.
-          # WebView2's offline installer is embedded so the app starts on a machine with no network.
-          pnpm tauri build --bundles nsis --config '{"bundle":{"resources":{"core/":"core/","offline/":"offline/"},"createUpdaterArtifacts":false,"windows":{"webviewInstallMode":{"type":"offlineInstaller","silent":true}}}}'
+          # WebView2 bootstrapper is embedded instead of the offline installer, keeping this bundle small.
+          pnpm tauri build --bundles nsis --config '{"bundle":{"resources":{"core/":"core/","offline/":"offline/"},"createUpdaterArtifacts":false,"windows":{"webviewInstallMode":{"type":"embedBootstrapper","silent":true}}}}'
       - name: Name the offline installer
         run: |
           installers=(desktop/src-tauri/target/release/bundle/nsis/ShareMyMemo_"${VERSION}"_*-setup.exe)

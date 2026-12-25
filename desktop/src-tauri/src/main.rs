@@ -1230,7 +1230,7 @@ fn main() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("error while building OpenMyMemo")
+        .expect("error while building ShareMyMemo")
         .run(|_app, event| match event {
             // Clicking the Dock icon brings the window back.
             #[cfg(target_os = "macos")]

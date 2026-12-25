@@ -66,6 +66,14 @@ describe("ConnectApps", () => {
     expect(w.text()).toContain("Other MCP app");
   });
 
+  it("hides the upstream OpenMyMemo Cloud row when SHOW_UPSTREAM_CLOUD is off", async () => {
+    api.apps.mockImplementation(async () => ({ ...catalog(), apps: [...catalog().apps, app("mymemo-cloud", "OpenMyMemo Cloud", { method: "account" })] }));
+    const w = mount(ConnectApps, { props: { compact: false } });
+    await flushPromises();
+    expect(w.text()).not.toContain("OpenMyMemo Cloud");
+    w.unmount();
+  });
+
   it("loads the list again when OpenMyMemo Cloud is shown or hidden in Settings", async () => {
     const w = mount(ConnectApps, { props: { compact: true } });
     await flushPromises();

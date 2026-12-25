@@ -46,10 +46,10 @@
 ### 网络与离线包
 
 - **国内镜像默认开启**：首次安装/更新 Python 环境时默认走阿里云 PyPI 镜像与 npmmirror 的 Python 运行时镜像；若你已设置 `UV_DEFAULT_INDEX` / `UV_PYTHON_INSTALL_MIRROR` 环境变量，以你的环境变量为准。开关位置：**设置 → 常规 → 从国内镜像下载（China mirrors）**。
-- **标准包与离线包双产物**：从 `v0.5.2` 起，每次正式 Release 同时提供标准包（体积小，首次启动联网拉取 Python 与依赖）和离线包（随包内嵌 CPython 3.12 运行时 + 依赖 wheel 仓库，Windows 离线版还内嵌 WebView2 离线安装器，首次启动可全程不联网）：
+- **标准包与离线包双产物**：从 `v0.5.2` 起，每次正式 Release 同时提供标准包（体积小，首次启动联网拉取 Python 与依赖）和离线包（随包内嵌 CPython 3.12 运行时 + 依赖 wheel 仓库，首次启动 Python 环境**完全离线安装、零下载**）：
   - Windows：`ShareMyMemo-<version>-x64-setup.exe`（标准） / `ShareMyMemo-<version>-x64-offline-setup.exe`（离线）
   - macOS：`ShareMyMemo-<version>-arm64.dmg`、`ShareMyMemo-<version>-x86_64.dmg`（标准）以及对应的 `-offline.dmg`（离线）
-  - **各产物实测大小（v0.5.2）**：标准包很小——macOS `arm64` dmg **18.0 MB**、Intel `x86_64` dmg **21.1 MB**、Windows x64 setup **14.0 MB**；离线包因内嵌运行时与依赖而更大——macOS `arm64` 离线 dmg **59.8 MB**、Intel 离线 dmg **66.0 MB**、Windows 离线安装器 **331.8 MB**（Windows 离线版额外内嵌了 WebView2 离线安装器，约多 300 MB，适合完全断网的电脑；已有 WebView2 或首次安装时可联网的电脑选 14 MB 标准包即可）。离线包不会进入自动更新的 `latest.json`（标准包正常自动更新），所有安装包都会列入 Release 的 `SHA256SUMS.txt` 供核对。
+  - **各产物实测大小（v0.5.2）**：标准包很小——macOS `arm64` dmg **18.0 MB**、Intel `x86_64` dmg **21.1 MB**、Windows x64 setup **14.0 MB**；离线包因内嵌运行时与依赖而更大——macOS `arm64` 离线 dmg **59.8 MB**、Intel 离线 dmg **66.0 MB**、Windows 离线安装器采用内嵌 WebView2 引导器（`embedBootstrapper`）后大幅瘦身（不再内嵌约 300 MB 的 WebView2 离线安装器，新包实测体积见下方更新）。Windows 离线包的 Python 运行时与 41 个依赖包全部本地离线安装；仅当电脑本身未安装微软 WebView2 运行库时，安装器才会联网下载 WebView2（Windows 11 及近年 Windows 10 一般已预装）。纯断网且没有 WebView2 的老电脑建议选标准包或先联网装好 WebView2。离线包不会进入自动更新的 `latest.json`（标准包正常自动更新），所有安装包都会列入 Release 的 `SHA256SUMS.txt` 供核对。
 - **场景话术（Playbook）页**：左栏新增「场景话术 / Playbook」，内置交接班、记忆找回、写文档、纠错与排查等场景的可直接复制提示词，以及一份可粘贴进各 AI「自定义指令」的规矩模板；中英双语随界面语言切换。
 
 ## Why I built this
@@ -84,7 +84,7 @@ The app also installs an `openmymemo` command, which the AI apps it connects run
 
 The same app for Windows 10 and 11 (64-bit, x64).
 
-1. Download `ShareMyMemo-<version>-x64-setup.exe` (standard, downloads the Python environment on first start) or `ShareMyMemo-<version>-x64-offline-setup.exe` (offline, carries Python and all dependencies, embeds the WebView2 offline installer) from the [ShareMyMemo releases](https://github.com/R227BOUT/ShareMyMemo/releases) page and run it. It installs for your user only and doesn't ask for an administrator. It isn't signed yet, so Windows SmartScreen may say it protected your PC: click **More info**, then **Run anyway**.
+1. Download `ShareMyMemo-<version>-x64-setup.exe` (standard, downloads the Python environment on first start) or `ShareMyMemo-<version>-x64-offline-setup.exe` (offline Python environment from bundled runtime and wheels; embeds a small WebView2 bootstrapper only used if the OS lacks WebView2) from the [ShareMyMemo releases](https://github.com/R227BOUT/ShareMyMemo/releases) page and run it. It installs for your user only and doesn't ask for an administrator. It isn't signed yet, so Windows SmartScreen may say it protected your PC: click **More info**, then **Run anyway**.
 2. The first start sets up Python and the libraries OpenMyMemo runs on into `%LOCALAPPDATA%\io.github.r227bout.sharemymemo\` (via China mirrors on standard builds; fully offline from bundled wheels on `-offline-` builds). After that the app starts in a couple of seconds, also offline.
 3. The same guide connects your AI apps and brings over the memory other assistants have. Your memories live in `%USERPROFILE%\OpenMyMemo`.
 
@@ -334,7 +334,7 @@ To build an offline variant locally, stage the runtime and wheelhouse first and 
 python3 scripts/stage_offline.py       # needs Python 3.9+ and uv on PATH; writes desktop/src-tauri/offline/
 cd desktop
 pnpm tauri build --bundles app,dmg --config '{"bundle":{"resources":{"core/":"core/","offline/":"offline/"},"createUpdaterArtifacts":false}}'   # macOS
-pnpm tauri build --bundles nsis --config '{"bundle":{"resources":{"core/":"core/","offline/":"offline/"},"createUpdaterArtifacts":false,"windows":{"webviewInstallMode":{"type":"offlineInstaller","silent":true}}}}'  # Windows
+pnpm tauri build --bundles nsis --config '{"bundle":{"resources":{"core/":"core/","offline/":"offline/"},"createUpdaterArtifacts":false,"windows":{"webviewInstallMode":{"type":"embedBootstrapper","silent":true}}}}'  # Windows
 ```
 
 Note: the offline bundle folders (`offline/`, `.offline-stage/`) are gitignored. `release.yml` builds standard and offline variants side by side (`mac`, `mac-offline`, `windows`, `windows-offline`) and publishes them together; `latest.json` only lists the standard builds. On Windows, the same commands build an installer (`pnpm tauri build --bundles nsis`, needs Python and the Visual Studio C++ build tools that Rust uses); `scripts/stage_desktop.py` also builds `desktop/launcher`, the `openmymemo.exe` the app installs for AI apps, since Windows has no `sh` for the Mac app's launcher script.

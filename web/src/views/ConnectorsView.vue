@@ -1,8 +1,10 @@
 <script setup lang="ts">
+// Modified by ShareMyMemo (2026): ShareMyMemo brand name; local edition hides upstream Cloud promotion when configured.
 import { ref, watch } from "vue";
 import { api, type AppStatus, type Connector } from "../api";
 import AppIcon from "../components/AppIcon.vue";
 import AssistantSettings from "../components/AssistantSettings.vue";
+import { SHOW_UPSTREAM_CLOUD } from "../config";
 import CloudSettings from "../components/CloudSettings.vue";
 import ConnectApps from "../components/ConnectApps.vue";
 import ConnectorPanel from "../components/ConnectorPanel.vue";
@@ -56,6 +58,6 @@ async function remove(app: AppStatus | null, c: Connector, alsoSettings: boolean
     </ConnectApps>
 
     <AssistantSettings v-if="!desktop" />
-    <CloudSettings v-if="!desktop" />
+    <CloudSettings v-if="!desktop && SHOW_UPSTREAM_CLOUD" />
   </div>
 </template>

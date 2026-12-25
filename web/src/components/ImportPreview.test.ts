@@ -1,3 +1,4 @@
+// Modified by ShareMyMemo (2026): ShareMyMemo visible brand name and icon strings.
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ImportItem } from "../api";
@@ -22,7 +23,7 @@ describe("ImportPreview", () => {
       item("Has two cats", { by: "rules", flag: "dropped", include: false }),
     ];
     const w = mount(ImportPreview, { props: { source: "markdown", items } });
-    expect(w.get('[data-test="split-by"]').text()).toContain("Split by OpenMyMemo Assistant");
+    expect(w.get('[data-test="split-by"]').text()).toContain("Split by ShareMyMemo Assistant");
     expect(w.text()).toContain("Left out by the Assistant");
     expect((w.findAll('input[type="checkbox"]')[1].element as HTMLInputElement).checked).toBe(false);
     await w.get('[aria-label="Don\'t file into Work"]').trigger("click");
