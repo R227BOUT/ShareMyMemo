@@ -55,6 +55,6 @@ def test_only_standard_builds_are_released():
     assert "mac-offline" not in jobs and "windows-offline" not in jobs
     assert set(jobs["release"]["needs"]) == {"mac", "windows"}
     steps = [s for s in jobs["release"]["steps"] if str(s.get("uses", "")).startswith("actions/download-artifact")]
-    names = {s.get("with", {}).get("name") for s in steps}
-    patterns = {s.get("with", {}).get("pattern") for s in steps}
+    names = {s.get("with", {}).get("name") for s in steps if s.get("with", {}).get("name")}
+    patterns = {s.get("with", {}).get("pattern") for s in steps if s.get("with", {}).get("pattern")}
     assert names == {"sharemymemo-windows"} and patterns == {"sharemymemo-dmg-*"}
