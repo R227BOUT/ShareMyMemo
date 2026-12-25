@@ -1,3 +1,4 @@
+# Modified by ShareMyMemo (2026): artifact names, SHA256SUMS.txt, no PyPI/MCP Registry publishing.
 name: Release
 
 # Push a tag named after the version (v0.2.2) to publish the Mac and Windows apps, the Claude Desktop extension and the

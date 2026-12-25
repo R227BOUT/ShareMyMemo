@@ -1001,7 +1001,9 @@ const en: Record<string, string> = {
   "pb.empty": "No matching scenario. Try another keyword.",
   "pb.copyRules": "Copy the rules text",
   "pb.shortcutCopy": "Copy command",
-  "pb.rulesBadge": "One-time setup"
+  "pb.rulesBadge": "One-time setup",
+  "set.chinaMirrors": "Download from mirrors in mainland China",
+  "set.chinaMirrorsHelp": "Install and update the Python runtime and its libraries from Aliyun and npmmirror instead of pypi.org and GitHub. Takes effect the next time the app installs or updates its environment (usually the first start after an app update)."
 };
 
 export default en;

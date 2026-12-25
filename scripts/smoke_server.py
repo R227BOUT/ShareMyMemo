@@ -1,3 +1,4 @@
+# Modified by ShareMyMemo (2026): new script: CI smoke test for the real panel server.
 """CI smoke test: start the real `openmymemo serve` HTTP server on a throwaway vault and verify it answers.
 
     python scripts/smoke_server.py

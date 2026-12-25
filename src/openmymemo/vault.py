@@ -1,3 +1,4 @@
+# Modified by ShareMyMemo (2026): Vault.delete_archived() permanently removes an archived memory and its history.
 """The vault: a folder of Markdown topic files plus a few plain-file sidecars.
 
 Layout::

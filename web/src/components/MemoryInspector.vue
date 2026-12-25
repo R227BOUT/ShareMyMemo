@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// Modified by ShareMyMemo (2026): two-step permanent delete for archived memories.
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { api, type HistoryRow, type Kind, type Memory } from "../api";
 import { native, shell } from "../desktop";

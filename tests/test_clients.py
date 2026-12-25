@@ -1,3 +1,4 @@
+# Modified by ShareMyMemo (2026): tests for domestic client presets, the Qoder deep link, ZCode config, the WorkBuddy hint and bilingual server messages.
 """The AI app catalog and one-click connect (clients.py). Every write goes into a temporary home."""
 
 import json

@@ -1,3 +1,4 @@
+# Modified by ShareMyMemo (2026): ShareMyMemo artifact names in the update manifest tests.
 import importlib.util
 import json
 import subprocess

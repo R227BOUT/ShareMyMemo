@@ -15,6 +15,7 @@
 //! may predate the Mac layout, which the window needs to be dragged and to keep clear of its buttons. The
 //! app's own server is used whatever its version, since it runs from one of the app's own environments
 //! (an older one when an update couldn't be installed), and every one of those has the Mac layout.
+// Modified by ShareMyMemo (2026): default China PyPI and Python-build-standalone mirrors in uv_env (overridable by environment).
 
 use std::ffi::OsString;
 use std::fs::{self, File, OpenOptions};
@@ -59,6 +60,16 @@ pub fn uv_env(p: &Paths) -> Vec<(&'static str, OsString)> {
 pub const MIRROR_INDEX: &str = "https://mirrors.aliyun.com/pypi/simple/";
 pub const MIRROR_PYTHON: &str = "https://registry.npmmirror.com/-/binary/python-build-standalone";
 
+pub /// ShareMyMemo (2026): whether the mirrors are on, from the app's settings.json in the support folder
+/// (`china_mirrors`, written by Settings). On by default; a missing or unreadable file keeps the default.
+fn china_mirrors(p: &Paths) -> bool {
+    fs::read_to_string(p.support.join("settings.json"))
+        .ok()
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
+        .and_then(|v| v.get("china_mirrors").and_then(|b| b.as_bool()))
+        .unwrap_or(true)
+}
+
 pub fn uv_env_with(p: &Paths, get: impl Fn(&str) -> Option<OsString>) -> Vec<(&'static str, OsString)> {
     let mut env: Vec<(&'static str, OsString)> = vec![
         ("UV_PYTHON_INSTALL_DIR", p.support.join("python").into()),
@@ -66,10 +77,11 @@ pub fn uv_env_with(p: &Paths, get: impl Fn(&str) -> Option<OsString>) -> Vec<(&'
         ("UV_PYTHON", "3.12".into()),
         ("UV_CACHE_DIR", p.cache.clone().into()),
     ];
-    if get("UV_DEFAULT_INDEX").is_none() {
+    let mirror = china_mirrors(p);
+    if mirror && get("UV_DEFAULT_INDEX").is_none() {
         env.push(("UV_DEFAULT_INDEX", MIRROR_INDEX.into()));
     }
-    if get("UV_PYTHON_INSTALL_MIRROR").is_none() {
+    if mirror && get("UV_PYTHON_INSTALL_MIRROR").is_none() {
         env.push(("UV_PYTHON_INSTALL_MIRROR", MIRROR_PYTHON.into()));
     }
     env

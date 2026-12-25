@@ -1,3 +1,4 @@
+// Modified by ShareMyMemo (2026): new module: display-layer zh mapping for the default groups and topics.
 // Default taxonomy display mapping (display-layer only; never rewrites user files on disk).
 export const GROUPS_ZH: Record<string, { en: string; zh: string }> = {
   "who": {

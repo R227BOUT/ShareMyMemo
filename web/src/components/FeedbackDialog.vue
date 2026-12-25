@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// Modified by ShareMyMemo (2026): feedback goes to ShareMyMemo issues; the email option is shown only when a backend supplies one.
 import { onMounted, ref } from "vue";
 import { api, type FeedbackLinks } from "../api";
 import { native } from "../desktop";

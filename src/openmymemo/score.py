@@ -1,3 +1,4 @@
+# Modified by ShareMyMemo (2026): bilingual safety score names and messages through i18n.py.
 """The Memory safety score (product-design.md §18.2): 0 to 100, by rules, on this computer.
 
 Five areas, each with its points; every issue costs points within its area, and an area never goes below 0.

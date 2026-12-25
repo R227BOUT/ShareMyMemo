@@ -9,6 +9,7 @@
 //! it ready. Before that (the first start is still downloading Python, or an install was interrupted) it
 //! lets the app's uv install or finish that build's environment, as the app does; uv locks it, so this waits
 //! for a setup that is already under way. It never writes to stdout itself: that is the MCP stream.
+// Modified by ShareMyMemo (2026): documentation names the ShareMyMemo bundle identifier; behaviour is unchanged.
 
 use std::ffi::OsString;
 use std::fs;

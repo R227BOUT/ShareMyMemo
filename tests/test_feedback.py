@@ -1,3 +1,4 @@
+# Modified by ShareMyMemo (2026): feedback tests follow the ShareMyMemo issue-only flow.
 """Send feedback (product-design.md §21): the links carry the version and system, never anything from the folder."""
 
 from urllib.parse import parse_qs, urlsplit

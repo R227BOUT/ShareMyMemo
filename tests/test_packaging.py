@@ -1,3 +1,4 @@
+# Modified by ShareMyMemo (2026): privacy policy URL points to the ShareMyMemo repository.
 """Plugin packaging stays consistent: versions match and every referenced file exists."""
 
 import json

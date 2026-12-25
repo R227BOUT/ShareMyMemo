@@ -1,3 +1,4 @@
+// Modified by ShareMyMemo (2026): localised topic titles and import-topic names.
 import { computed, reactive } from "vue";
 import { api, type Connector, type Memory, type Proposal, type State, type Topic } from "./api";
 import { lang, prettyName, t, topicDisplayTitle } from "./i18n";

@@ -1,3 +1,4 @@
+# Modified by ShareMyMemo (2026): domestic MCP client presets (WorkBuddy, WorkBuddy.AI, Doubao Work, ZCode, Qoder, Qoder CN, LobsterAI, DuMate), bilingual notes and port-aware setup guides.
 """The AI apps OpenMyMemo knows: whether each one is on this computer, whether it is connected, and connecting
 it with one action (product-design.md §15.1).
 

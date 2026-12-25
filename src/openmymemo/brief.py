@@ -1,3 +1,4 @@
+# Modified by ShareMyMemo (2026): Chinese summary line when the panel language is zh-CN.
 """The daily brief (product-design.md §18.3): what happened in memory on one calendar day, built by rules.
 
 Built from the activity log, the proposals, the Memory safety history and memory metadata. Each part is left out

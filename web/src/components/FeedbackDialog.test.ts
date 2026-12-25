@@ -1,3 +1,4 @@
+// Modified by ShareMyMemo (2026): feedback dialog tests for the issue-only flow.
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FeedbackLinks } from "../api";

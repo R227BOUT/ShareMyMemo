@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// Modified by ShareMyMemo (2026): display-layer group titles.
 import { reactive } from "vue";
 import { api } from "../api";
 import { groupTitle, t } from "../i18n";

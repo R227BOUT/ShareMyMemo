@@ -1,3 +1,4 @@
+// Modified by ShareMyMemo (2026): new tests for the playbook page.
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { langMode, setLangMode } from "../i18n";

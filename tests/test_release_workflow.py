@@ -1,3 +1,4 @@
+# Modified by ShareMyMemo (2026): release artifact names and SHA256SUMS.txt for ShareMyMemo.
 """The release workflow's publish step, run with a stand-in `gh` that records what it would upload."""
 
 import os

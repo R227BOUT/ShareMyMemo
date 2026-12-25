@@ -11,6 +11,7 @@
 //! uv locks the environment and its Python downloads, so a launcher started while the app is still
 //! setting up waits for that setup instead of installing alongside it. The launcher never writes to
 //! stdout itself: that is the MCP stream.
+// Modified by ShareMyMemo (2026): ShareMyMemo launcher constants (BUNDLE_ID, APP_NAME) and messages.
 
 use std::ffi::OsString;
 use std::fs;

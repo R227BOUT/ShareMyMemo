@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// Modified by ShareMyMemo (2026): visible Archived (n) toggle.
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { api, type Memory } from "../api";
 import AppIcon from "../components/AppIcon.vue";

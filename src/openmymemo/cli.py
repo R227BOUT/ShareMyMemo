@@ -1,3 +1,4 @@
+# Modified by ShareMyMemo (2026): `serve` no longer opens a browser tab by default; the desktop shell shows its own window.
 """Command line interface: ``openmymemo <command>``."""
 
 from __future__ import annotations

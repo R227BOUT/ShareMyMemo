@@ -1,3 +1,4 @@
+# Modified by ShareMyMemo (2026): language middleware (X-OpenMyMemo-Lang), port-aware client actions, and DELETE /api/memories/{id} for archived memories.
 """The local server behind ``openmymemo serve``: the panel, its JSON API and the HTTP MCP endpoint.
 
 Only 127.0.0.1 is bound, but that alone doesn't stop a web page in the user's browser from calling us,

@@ -1,3 +1,4 @@
+// Modified by ShareMyMemo (2026): tests for domestic grouping and filter tabs.
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { h } from "vue";

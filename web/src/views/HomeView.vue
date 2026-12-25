@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// Modified by ShareMyMemo (2026): display-layer group titles.
 import { computed, ref, watch } from "vue";
 import { api, type Brief, type Overview, type SafetyIssue, type SafetyScore } from "../api";
 import AppIcon from "../components/AppIcon.vue";

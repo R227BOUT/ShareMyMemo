@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// Modified by ShareMyMemo (2026): domestic filter tabs (all / domestic / overseas), domestic cards first.
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { api, type AppCatalog, type AppStatus, type Connector, type ConnectorCreated, type ConnectResult } from "../api";
 import { relTime, t } from "../i18n";

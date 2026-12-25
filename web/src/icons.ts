@@ -1,3 +1,4 @@
+// Modified by ShareMyMemo (2026): added the chat icon for the playbook page.
 /** Line icons in one style (24px grid, round caps), drawn in currentColor. */
 const S = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
 export const ICONS = {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// Modified by ShareMyMemo (2026): localised topic titles/descriptions and group titles.
 import { computed, ref, watch } from "vue";
 import { api } from "../api";
 import AppIcon from "../components/AppIcon.vue";

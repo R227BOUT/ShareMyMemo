@@ -1001,7 +1001,9 @@ const zhCN: Record<string, string> = {
   "pb.empty": "没有匹配的场景，换个关键词试试。",
   "pb.copyRules": "复制规矩全文",
   "pb.shortcutCopy": "复制口令",
-  "pb.rulesBadge": "贴一次长期管用"
+  "pb.rulesBadge": "贴一次长期管用",
+  "set.chinaMirrors": "国内镜像加速下载",
+  "set.chinaMirrorsHelp": "安装或更新运行环境时，从阿里云 PyPI 镜像和 npmmirror 下载 Python 与依赖，而不是 pypi.org 和 GitHub。修改后在下次安装或更新运行环境时生效（通常是软件更新后的第一次启动）。"
 };
 
 export default zhCN;

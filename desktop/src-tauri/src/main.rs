@@ -9,6 +9,7 @@
 //! `openmymemo` launcher AI apps run (launcher.rs), and opened from its disk image it offers to move itself
 //! to Applications (install.rs). On Windows it installs the launcher program instead (winlauncher.rs), and
 //! the installer puts the app in place.
+// Modified by ShareMyMemo (2026): ShareMyMemo branding (window, tray, menus, dialogs), link routing for tauri.localhost, Windows reveal path normalisation and China mirror tests.
 
 // A release build on Windows is a windowed program, with no console window of its own.
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
@@ -89,6 +90,9 @@ struct Settings {
     brief_time: String,
     /// Look for a new version shortly after starting and once a day (updates.rs).
     check_updates: bool,
+    /// ShareMyMemo (2026): install and update the Python environment from the mainland China mirrors
+    /// (core.rs reads this from settings.json). On unless turned off in Settings.
+    china_mirrors: bool,
     /// Keys this version doesn't know (a newer one wrote them), written back as they were.
     #[serde(flatten)]
     other: serde_json::Map<String, serde_json::Value>,
@@ -105,6 +109,7 @@ impl Default for Settings {
             notify_safety: true,
             brief_time: DEFAULT_BRIEF_TIME.into(),
             check_updates: true,
+            china_mirrors: true,
             other: Default::default(),
         }
     }
@@ -140,6 +145,7 @@ fn parse_settings(text: &str) -> Settings {
         ("notify_waiting", &mut settings.notify_waiting),
         ("notify_safety", &mut settings.notify_safety),
         ("check_updates", &mut settings.check_updates),
+        ("china_mirrors", &mut settings.china_mirrors),
     ] {
         if let Some(on) = map.remove(key).and_then(|v| v.as_bool()) {
             *field = on;
@@ -358,6 +364,7 @@ struct AppSettings {
     notify_safety: bool,
     brief_time: String,
     check_updates: bool,
+    china_mirrors: bool,
     version: String,
     /// The `openmymemo` command for terminals and other MCP apps.
     launcher: PathBuf,
@@ -378,6 +385,7 @@ fn app_settings(app: AppHandle, shared: tauri::State<Arc<Shared>>) -> AppSetting
         notify_safety: settings.notify_safety,
         brief_time: settings.brief_time,
         check_updates: settings.check_updates,
+        china_mirrors: settings.china_mirrors,
         version: app.package_info().version.to_string(),
         launcher: shared.launcher.clone(),
         log: shared.log.clone(),
@@ -416,6 +424,12 @@ fn set_brief_time(shared: tauri::State<Arc<Shared>>, time: String) -> Result<(),
 #[tauri::command]
 fn set_check_updates(shared: tauri::State<Arc<Shared>>, enabled: bool) -> Result<(), String> {
     shared.save(|s| s.check_updates = enabled)
+}
+
+/// ShareMyMemo (2026): the China mirrors switch in Settings; uv reads it from settings.json next time.
+#[tauri::command]
+fn set_china_mirrors(shared: tauri::State<Arc<Shared>>, enabled: bool) -> Result<(), String> {
+    shared.save(|s| s.china_mirrors = enabled)
 }
 
 /// "Check Now" in Settings, like "Check for Updates…" in the menus: the answer comes as a dialog.
@@ -1149,6 +1163,7 @@ fn main() {
             set_notice,
             set_brief_time,
             set_check_updates,
+            set_china_mirrors,
             check_for_updates,
             choose_vault,
             retry_start
@@ -1317,11 +1332,38 @@ mod tests {
         let defaults = core::uv_env_with(&p, |_| None);
         assert_eq!(value(&defaults, "UV_DEFAULT_INDEX").as_deref(), Some(core::MIRROR_INDEX));
         assert_eq!(value(&defaults, "UV_PYTHON_INSTALL_MIRROR").as_deref(), Some(core::MIRROR_PYTHON));
+        // An index already set in the environment wins: uv_env adds none of its own for it (the child
+        // inherits the caller's variable), and the Python mirror is still filled in.
         let custom = core::uv_env_with(&p, |k| {
             (k == "UV_DEFAULT_INDEX").then(|| OsString::from("https://pypi.org/simple/"))
         });
-        assert_eq!(value(&custom, "UV_DEFAULT_INDEX").as_deref(), Some("https://pypi.org/simple/"));
+        assert_eq!(value(&custom, "UV_DEFAULT_INDEX"), None, "the caller's own index is kept");
         assert_eq!(value(&custom, "UV_PYTHON_INSTALL_MIRROR").as_deref(), Some(core::MIRROR_PYTHON));
+    }
+
+    #[test]
+    fn uv_env_honours_the_china_mirrors_setting() {
+        use std::ffi::OsString;
+        let root = std::env::temp_dir().join(format!("openmymemo-desktop-{}-mirrors", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        let p = core::Paths {
+            uv: root.join("uv"),
+            project: root.clone(),
+            support: root.clone(),
+            cache: root.clone(),
+            log: root.join("core.log"),
+            launcher: root.join("bin/openmymemo"),
+        };
+        let has = |env: &[(&'static str, OsString)], k: &str| env.iter().any(|(n, _)| *n == k);
+        let defaults = core::uv_env_with(&p, |_| None);
+        assert!(has(&defaults, "UV_DEFAULT_INDEX") && has(&defaults, "UV_PYTHON_INSTALL_MIRROR"));
+        std::fs::write(root.join("settings.json"), r#"{ "china_mirrors": false }"#).unwrap();
+        let off = core::uv_env_with(&p, |_| None);
+        assert!(!has(&off, "UV_DEFAULT_INDEX") && !has(&off, "UV_PYTHON_INSTALL_MIRROR"), "turned off in Settings");
+        std::fs::write(root.join("settings.json"), r#"{ "china_mirrors": true }"#).unwrap();
+        assert!(has(&core::uv_env_with(&p, |_| None), "UV_DEFAULT_INDEX"), "turned back on");
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]
@@ -1331,6 +1373,10 @@ mod tests {
         let set = parse_settings(r#"{ "vault": "/m", "appearance": "dark", "notifications": false, "check_updates": false }"#);
         assert_eq!((set.appearance, set.notifications, set.check_updates), (Appearance::Dark, false, false));
         assert!(old.check_updates, "on unless turned off");
+        assert!(old.china_mirrors, "China mirrors are on unless turned off");
+        let mirrors = parse_settings(r#"{ "vault": "/m", "china_mirrors": false }"#);
+        assert!(!mirrors.china_mirrors && mirrors.check_updates);
+        assert!(parse_settings(r#"{ "china_mirrors": "no" }"#).china_mirrors, "a wrong type keeps the default");
         // A value from a newer version doesn't lose the folder.
         let newer = parse_settings(r#"{ "vault": "/m", "appearance": "sepia", "zoom": 2 }"#);
         assert_eq!((newer.vault, newer.appearance), (PathBuf::from("/m"), Appearance::System));

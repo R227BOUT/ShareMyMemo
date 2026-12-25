@@ -1,3 +1,4 @@
+# Modified by ShareMyMemo (2026): release URLs and artifact names point to ShareMyMemo.
 """Write latest.json, the update manifest the desktop app checks (desktop/src-tauri/src/updates.rs).
 
     python3 scripts/update_manifest.py dist 0.3.0

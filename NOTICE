@@ -15,8 +15,12 @@ Modifications in ShareMyMemo (see individual source file headers and CHANGELOG.m
      constants (BUNDLE_ID, APP_NAME), UI strings, updater endpoint and updater public key.
   2. Version bumped to 0.5.2 across packaging manifests; release workflow publishes desktop
      artifacts and SHA256SUMS.txt only (PyPI and MCP Registry publish jobs removed).
-  3. Subsequent releases add native zh-CN/en internationalization, China package mirrors,
-     domestic MCP client presets and panel UX improvements (tracked in CHANGELOG.md).
+  3. 0.5.2 adds native zh-CN/en internationalization (panel and server messages), default China
+     package mirrors (Aliyun PyPI, npmmirror python-build-standalone), domestic MCP client presets
+     (WorkBuddy, WorkBuddy.AI, Doubao Work, ZCode, Qoder, Qoder CN, LobsterAI, DuMate, plus tags on
+     Cherry Studio / Trae / Qwen Code), a built-in playbook page, permanent deletion of archived
+     memories, and panel/desktop UX fixes. Every modified source file carries a
+     "Modified by ShareMyMemo (2026)" notice in its header; CHANGELOG.md lists the changed files.
 
 Non-affiliation & Trademark Notice
 ----------------------------------

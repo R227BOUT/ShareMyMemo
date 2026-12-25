@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import SettingsSheet from "./SettingsSheet.vue";
 
 const shell = vi.hoisted(() => {
-  const state = { check_updates: true, notify_waiting: true, brief_time: "09:00" };
+  const state = { check_updates: true, notify_waiting: true, brief_time: "09:00", china_mirrors: true };
   return {
     state,
     settings: vi.fn(async () => ({
@@ -16,12 +16,16 @@ const shell = vi.hoisted(() => {
       notify_safety: true,
       brief_time: state.brief_time,
       check_updates: state.check_updates,
+      china_mirrors: state.china_mirrors,
       version: "0.3.0",
       launcher: "",
       log: "",
     })),
     setCheckUpdates: vi.fn(async (enabled: boolean) => {
       state.check_updates = enabled;
+    }),
+    setChinaMirrors: vi.fn(async (enabled: boolean) => {
+      state.china_mirrors = enabled;
     }),
     checkForUpdates: vi.fn(async () => undefined),
     setNotice: vi.fn(async (kind: string, enabled: boolean) => {
@@ -50,6 +54,23 @@ describe("Settings in the app", () => {
     await w.findAll("button").find((b) => b.text() === "Check Now")!.trigger("click");
     await flushPromises();
     expect(shell.checkForUpdates).toHaveBeenCalledOnce();
+  });
+
+  it("turns the China mirrors off and back on", async () => {
+    const w = mount(SettingsSheet, {
+      global: { stubs: { ApprovalSwitch: true, AssistantSettings: true, CloudSettings: true, ModalDialog: { template: "<div><slot /></div>" } } },
+    });
+    await flushPromises();
+    const toggle = w.get('[role="switch"][aria-label="Download from mirrors in mainland China"]');
+    expect(toggle.attributes("aria-checked")).toBe("true");
+    await toggle.trigger("click");
+    await flushPromises();
+    expect(shell.setChinaMirrors).toHaveBeenCalledWith(false);
+    expect(toggle.attributes("aria-checked")).toBe("false");
+    await toggle.trigger("click");
+    await flushPromises();
+    expect(shell.setChinaMirrors).toHaveBeenLastCalledWith(true);
+    expect(toggle.attributes("aria-checked")).toBe("true");
   });
 
   it("switches each kind of notification and sets the brief's time", async () => {

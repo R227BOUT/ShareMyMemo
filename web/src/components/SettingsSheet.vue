@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// Modified by ShareMyMemo (2026): language switcher and ShareMyMemo GitHub link.
 import { computed, onMounted, ref } from "vue";
 import { native, shell, ui, type AppSettings, type Appearance, type NoticeKind } from "../desktop";
 import { langMode, setLangMode, t, type LangMode } from "../i18n";
@@ -54,6 +55,7 @@ const setBriefTime = (e: Event) => {
   if (time) run(() => shell.setBriefTime(time));
 };
 const toggleUpdates = () => run(() => shell.setCheckUpdates(!app.value?.check_updates));
+const toggleChinaMirrors = () => run(() => shell.setChinaMirrors(!app.value?.china_mirrors));
 const checkNow = () => run(() => shell.checkForUpdates());
 const setAppearance = (a: Appearance) => run(() => shell.setAppearance(a));
 const revealLog = () => app.value && run(() => shell.reveal(app.value!.log));
@@ -138,6 +140,21 @@ const revealLog = () => app.value && run(() => shell.reveal(app.value!.log));
               :aria-checked="app.check_updates"
               :aria-label="t('desk.updates')"
               @click="toggleUpdates"
+            >
+              <span class="switch-knob" />
+            </button>
+          </div>
+          <div v-if="native && app" class="flex items-center gap-4 px-4.5 py-3" data-test="china-mirrors">
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="font-semibold">{{ t("set.chinaMirrors") }}</div>
+              <p class="text-[13px] text-muted">{{ t("set.chinaMirrorsHelp") }}</p>
+            </div>
+            <button
+              role="switch"
+              class="switch"
+              :aria-checked="app.china_mirrors"
+              :aria-label="t('set.chinaMirrors')"
+              @click="toggleChinaMirrors"
             >
               <span class="switch-knob" />
             </button>

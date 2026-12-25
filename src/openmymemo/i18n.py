@@ -1,3 +1,4 @@
+# Modified by ShareMyMemo (2026): new module: request-scoped interface language for server messages (English by default).
 """Interface language for messages the server builds (ShareMyMemo 2026).
 
 The panel sends its active interface language on every API call (``X-OpenMyMemo-Lang``); messages built in

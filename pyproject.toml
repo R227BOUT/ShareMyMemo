@@ -1,3 +1,4 @@
+# Modified by ShareMyMemo (2026): package metadata and URLs for the ShareMyMemo fork.
 [project]
 name = "openmymemo"
 version = "0.5.2"

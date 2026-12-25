@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// Modified by ShareMyMemo (2026): display-layer group titles (zh-CN/en).
 import { reactive, watch } from "vue";
 import { ui } from "../desktop";
 import type { IconName } from "../icons";

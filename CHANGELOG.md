@@ -1,13 +1,27 @@
 # Changelog
 
-What changed in each release, for people who use OpenMyMemo. Every release is also on [GitHub](https://github.com/MyMemoAI/openmymemo/releases).
+What changed in each release, for people who use ShareMyMemo (upstream history below 0.5.1 is kept as-is). Every release is also on [GitHub](https://github.com/R227BOUT/ShareMyMemo/releases).
 
-## 0.5.2 — Unreleased (ShareMyMemo Phase 0)
+## 0.5.2 — Unreleased (ShareMyMemo Phase 1)
 
 - Fork baseline from upstream OpenMyMemo v0.5.1 (`ba82be39`), retaining full git history and Apache-2.0 `LICENSE`, adding `NOTICE` and upstream attribution in `README.md`.
 - Desktop identity is now product name `ShareMyMemo`, bundle identifier `io.github.r227bout.sharemymemo` (Windows NSIS and macOS `.app` share this identity; default vault folder `~/OpenMyMemo` is unchanged so existing memories are shared). The Rust launcher (`BUNDLE_ID`, `APP_NAME`), window title, tray, menus, dialogs, in-panel GitHub link and feedback issue URL now point to ShareMyMemo.
 - Auto-update uses ShareMyMemo's own updater public key and `https://github.com/R227BOUT/ShareMyMemo/releases/latest/download/latest.json` instead of upstream's, so updates never overwrite this fork with an upstream build. Versioning starts at `0.5.2` (semver above `0.5.1`).
 - `release.yml` publishes only desktop installers, updater files, `latest.json` and `SHA256SUMS.txt` to GitHub Releases; upstream's PyPI (`openmymemo`) and MCP Registry (`io.github.MyMemoAI`) publish jobs are removed so tags never fail trying to publish into MyMemoAI's namespaces.
+- **Native bilingual interface (简体中文 / English).** The panel picks the system language on first start and can be switched in Settings (Auto / 简体中文 / English). About 970 strings were translated; default group and topic names are mapped in the display layer only, so files in the memory folder are never rewritten when the language changes. Relative times and dates follow the language. Server-built messages (memory safety score, brief summary line, notifications, client setup guides) follow the panel language through the `X-OpenMyMemo-Lang` header, with English as the default for the CLI, MCP tools and existing tests.
+- **Works on mainland China networks by default.** `uv` now uses the Aliyun PyPI mirror and the npmmirror Python-build-standalone mirror for the first install (and updates), unless `UV_DEFAULT_INDEX` / `UV_PYTHON_INSTALL_MIRROR` are already set in the environment. Settings → General has a switch ("Download from mirrors in mainland China", on by default); the choice is saved in `settings.json` and applies to the next install or update of the Python environment.
+- **Domestic MCP clients.** New connector cards for WorkBuddy, WorkBuddy.AI, 豆包工作 (HTTP connector on the real panel port), ZCode (`~/.zcode/cli/config.json` → `mcp.servers`), Qoder (official deep link), Qoder CN, LobsterAI and DuMate; Cherry Studio, Trae and Qwen Code are tagged as popular in China. The Connectors page has filter tabs (All / Popular in China / International) with domestic apps listed first.
+- **Playbook page (场景话术 / Playbook).** Built-in, copy-ready prompts for handing a project between AIs, recalling decisions, saving and fixing memories, working with documents and checking an AI's answer, plus a paste-once custom-instructions template and short commands. Available in both languages; loaded lazily.
+- **Panel and desktop fixes in source.** Clickable controls show a pointer cursor; `openmymemo serve` no longer opens a browser tab by default; the desktop link router no longer opens `http://tauri.localhost` in an external browser on Windows; "Reveal in folder" normalises mixed path separators on Windows; archived memories can be permanently deleted (two clicks within 3 seconds, also removes their history); a visible "Archived (n)" toggle sits next to the filter menu.
+- Per-file modification notices (Apache-2.0 §4(b)) were added to every source file changed relative to upstream v0.5.1.
+
+### Files changed relative to upstream v0.5.1
+
+- **Core (Python):** `src/openmymemo/__init__.py`, `brief.py`, `cli.py`, `clients.py`, `feedback.py`, `i18n.py` (new), `mcp_server.py`, `notices.py`, `score.py`, `vault.py`, `web.py`; `scripts/smoke_server.py` (new), `scripts/update_manifest.py`.
+- **Desktop (Rust):** `desktop/src-tauri/src/core.rs`, `launcher.rs`, `main.rs`; `desktop/launcher/src/main.rs`; `desktop/src-tauri/Cargo.toml`, `tauri.conf.json`, `tauri.windows.conf.json`; `desktop/package.json`.
+- **Panel (Vue/TypeScript):** `web/src/App.vue`, `api.ts`, `i18n.ts`, `icons.ts`, `store.ts`, `style.css`; `web/src/locales/en.ts`, `zh-CN.ts`, `topics.ts`, `playbook.ts` (new); `web/src/components/{ConnectApps,DesktopSidebar,FeedbackDialog,MemoryInspector,NewTopicDialog,SettingsSheet}.vue`; `web/src/views/{HomeView,MemoriesDesktopView,MemoriesView,PlaybookView}.vue` (PlaybookView new); rebuilt `src/openmymemo/static/`.
+- **Tests:** `tests/test_{brief,clients,feedback,packaging,release_workflow,update_manifest,web}.py`; `web/src/components/{ConnectApps,FeedbackDialog,MemoryInspector}.test.ts`; `web/src/views/PlaybookView.test.ts` (new).
+- **Packaging and docs:** `pyproject.toml`, `.gitattributes`, `.github/workflows/{ci,release}.yml`, `.github/ISSUE_TEMPLATE/*`, `.claude-plugin/plugin.json`, `plugin.json`, `server.json`, `gemini-extension.json`, `integrations/claude-desktop/manifest.json`, `web/package.json`, `NOTICE`, `README.md`, `CHANGELOG.md`, `PRIVACY.md`, `SECURITY.md`.
 
 ## 0.5.1 — 2026-11-30
 

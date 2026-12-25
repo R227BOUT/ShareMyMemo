@@ -1,3 +1,4 @@
+# Modified by ShareMyMemo (2026): tests for permanent deletion of archived memories and language-aware server messages.
 import socket
 import threading
 import time

@@ -1,3 +1,4 @@
+/* Modified by ShareMyMemo (2026): pointer cursor for clickable controls, and small style additions. */
 @import "tailwindcss";
 /* Tests aren't part of the panel; their strings would otherwise turn into utility classes. */
 @source not "./**/*.test.ts";

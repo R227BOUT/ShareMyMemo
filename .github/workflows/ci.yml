@@ -1,3 +1,4 @@
+# Modified by ShareMyMemo (2026): added panel server smoke steps and workflow_dispatch.
 name: CI
 
 on:

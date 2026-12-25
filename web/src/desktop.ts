@@ -30,6 +30,8 @@ export interface AppSettings {
   brief_time: string;
   /** Look for a new version shortly after starting and once a day; an update is installed only when asked. */
   check_updates: boolean;
+  /** ShareMyMemo: install and update the Python environment from mirrors in mainland China. */
+  china_mirrors: boolean;
   version: string;
   /** The `openmymemo` command the app installs; AI apps' MCP configs run it. */
   launcher: string;
@@ -48,6 +50,8 @@ export const shell = {
   setNotice: (kind: NoticeKind, enabled: boolean) => internals?.invoke("set_notice", { kind, enabled }),
   setBriefTime: (time: string) => internals?.invoke("set_brief_time", { time }),
   setCheckUpdates: (enabled: boolean) => internals?.invoke("set_check_updates", { enabled }),
+  /** ShareMyMemo: mainland China mirrors for uv; takes effect on the next install or update. */
+  setChinaMirrors: (enabled: boolean) => internals?.invoke("set_china_mirrors", { enabled }),
   /** Check now; the app answers in a dialog of its own (up to date, or install the new version?). */
   checkForUpdates: () => internals?.invoke("check_for_updates"),
   /** Ask for another memory folder; the app restarts its server on it and reloads. */

@@ -1,3 +1,4 @@
+# Modified by ShareMyMemo (2026): server website_url points to the ShareMyMemo repository.
 """The MCP server AI apps talk to: read the user's memory, propose changes.
 
 The same server runs over stdio (``openmymemo mcp --connector claude-desktop``), over local HTTP
