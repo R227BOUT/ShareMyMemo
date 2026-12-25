@@ -60,7 +60,7 @@ pub fn uv_env(p: &Paths) -> Vec<(&'static str, OsString)> {
 pub const MIRROR_INDEX: &str = "https://mirrors.aliyun.com/pypi/simple/";
 pub const MIRROR_PYTHON: &str = "https://registry.npmmirror.com/-/binary/python-build-standalone";
 
-pub /// ShareMyMemo (2026): whether the mirrors are on, from the app's settings.json in the support folder
+/// ShareMyMemo (2026): whether the mirrors are on, from the app's settings.json in the support folder
 /// (`china_mirrors`, written by Settings). On by default; a missing or unreadable file keeps the default.
 fn china_mirrors(p: &Paths) -> bool {
     fs::read_to_string(p.support.join("settings.json"))

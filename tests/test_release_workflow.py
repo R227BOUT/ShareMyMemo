@@ -54,7 +54,7 @@ def test_with_the_updater_key_the_update_files_and_manifest_are_uploaded_too(tmp
 def test_the_offline_builds_are_released_but_not_offered_as_updates():
     jobs = yaml.safe_load((ROOT / ".github/workflows/release.yml").read_text())["jobs"]
     assert {"mac-offline", "windows-offline"} <= set(jobs["release"]["needs"])
-    downloads = [s["with"]["name"] for s in jobs["release"]["steps"] if str(s.get("uses", "")).startswith("actions/download-artifact")]
+    downloads = [s.get("with", {}).get("name") for s in jobs["release"]["steps"] if str(s.get("uses", "")).startswith("actions/download-artifact")]
     assert "sharemymemo-windows-offline" in downloads
     assert any("sharemymemo-dmg-" in str(s.get("with", {}).get("pattern", "")) for s in jobs["release"]["steps"])
     # The offline jobs carry the bundle as a resource folder next to the core and build no updater files.
