@@ -49,7 +49,7 @@
 - **标准包与离线包双产物**：从 `v0.5.2` 起，每次正式 Release 同时提供标准包（体积小，首次启动联网拉取 Python 与依赖）和离线包（随包内嵌 CPython 3.12 运行时 + 依赖 wheel 仓库，Windows 离线版还内嵌 WebView2 离线安装器，首次启动可全程不联网）：
   - Windows：`ShareMyMemo-<version>-x64-setup.exe`（标准） / `ShareMyMemo-<version>-x64-offline-setup.exe`（离线）
   - macOS：`ShareMyMemo-<version>-arm64.dmg`、`ShareMyMemo-<version>-x86_64.dmg`（标准）以及对应的 `-offline.dmg`（离线）
-  - 离线包体积增量约 78 MB（未压缩：Python 约 60 MB + 41 个依赖 wheel 约 18 MB，另含 WebView2 离线安装器的体积以 Windows 产物实际为准）。离线包不会进入自动更新的 `latest.json`（标准包正常自动更新），所有安装包都会列入 Release 的 `SHA256SUMS.txt` 供核对。
+  - **各产物实测大小（v0.5.2）**：标准包很小——macOS `arm64` dmg **18.0 MB**、Intel `x86_64` dmg **21.1 MB**、Windows x64 setup **14.0 MB**；离线包因内嵌运行时与依赖而更大——macOS `arm64` 离线 dmg **59.8 MB**、Intel 离线 dmg **66.0 MB**、Windows 离线安装器 **331.8 MB**（Windows 离线版额外内嵌了 WebView2 离线安装器，约多 300 MB，适合完全断网的电脑；已有 WebView2 或首次安装时可联网的电脑选 14 MB 标准包即可）。离线包不会进入自动更新的 `latest.json`（标准包正常自动更新），所有安装包都会列入 Release 的 `SHA256SUMS.txt` 供核对。
 - **场景话术（Playbook）页**：左栏新增「场景话术 / Playbook」，内置交接班、记忆找回、写文档、纠错与排查等场景的可直接复制提示词，以及一份可粘贴进各 AI「自定义指令」的规矩模板；中英双语随界面语言切换。
 
 ## Why I built this
