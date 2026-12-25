@@ -2,7 +2,7 @@
 
 What changed in each release, for people who use ShareMyMemo (upstream history below 0.5.1 is kept as-is). Every release is also on [GitHub](https://github.com/R227BOUT/ShareMyMemo/releases).
 
-## 0.5.2 — Unreleased (ShareMyMemo Phase 1)
+## 0.5.2 — 2026-12-26 (ShareMyMemo Phase 1)
 
 - Fork baseline from upstream OpenMyMemo v0.5.1 (`ba82be39`), retaining full git history and Apache-2.0 `LICENSE`, adding `NOTICE` and upstream attribution in `README.md`.
 - Desktop identity is now product name `ShareMyMemo`, bundle identifier `io.github.r227bout.sharemymemo` (Windows NSIS and macOS `.app` share this identity; default vault folder `~/OpenMyMemo` is unchanged so existing memories are shared). The Rust launcher (`BUNDLE_ID`, `APP_NAME`), window title, tray, menus, dialogs, in-panel GitHub link and feedback issue URL now point to ShareMyMemo.

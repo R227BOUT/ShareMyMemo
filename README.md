@@ -15,7 +15,7 @@
 
 ## 与上游的关系与当前状态（Upstream & Status）
 
-- **当前阶段：Phase 1 开发中，0.5.2 尚未发布安装包（开发版标识）**。ShareMyMemo 正在将国内汉化补丁版验证过的能力升级为源码原生实现，并已完成如下核心改造：原生中英双语切换（界面 + 后端提示 + 默认分组显示名映射）、国内 PyPI / Python 镜像加速（设置页可关）、WorkBuddy / 豆包工作 / ZCode / Qoder / LobsterAI / DuMate 等国产客户端默认卡片、「场景话术 / Playbook」页（内置 4 大类场景可复制提示词），以及手型光标、不乱弹浏览器、归档彻底删除等交互修复。**首个正式安装包将以 `v0.5.2` 标签构建发布，请从本仓库的 [Releases](https://github.com/R227BOUT/ShareMyMemo/releases) 获取**（发布前请勿把上游安装包当作 ShareMyMemo 使用）。
+- **当前阶段：Phase 1（0.5.2 首个内测版）**。ShareMyMemo 正在将国内汉化补丁版验证过的能力升级为源码原生实现，并已完成如下核心改造：原生中英双语切换（界面 + 后端提示 + 默认分组显示名映射）、国内 PyPI / Python 镜像加速（设置页可关）、WorkBuddy / 豆包工作 / ZCode / Qoder / LobsterAI / DuMate 等国产客户端默认卡片、「场景话术 / Playbook」页（内置 4 大类场景可复制提示词），以及手型光标、不乱弹浏览器、归档彻底删除等交互修复。**正式安装包请从本仓库的 [Releases](https://github.com/R227BOUT/ShareMyMemo/releases) 获取 `v0.5.2` 及以上版本**（ShareMyMemo 0.5.2 是首个内测版，请勿把上游安装包当作 ShareMyMemo 使用）。
 - **上游来源（Attribution）**：本项目基于原作者 **Leo / MyMemo** 的开源项目 [https://github.com/MyMemoAI/openmymemo](https://github.com/MyMemoAI/openmymemo) 二次开发，基线版本 **v0.5.1**（commit `ba82be39c4dda60faf3d2ee95f17b1474776c3fd`），遵循 **Apache License 2.0**（见根目录 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)）。
 - **非官方声明（Non-affiliation）**：ShareMyMemo 是独立维护的社区版本，与 MyMemoAI 官方无隶属或背书关系。所有核心记忆读写与检索均在本机完成。
 - **记忆目录兼容**：默认记忆文件夹仍为 `~/OpenMyMemo`（Windows 为 `C://Users//<用户名>//OpenMyMemo`），纯文本 Markdown 格式与上游完全一致，因此你在上游版积累的现有记忆可直接沿用、也可与兼容工具共享。
@@ -70,7 +70,7 @@ There are two ways in. Both use the same memory folder, the same panel and the s
 
 For everyone: no terminal, no config files, no Python to install.
 
-1. Download the disk image for your Mac from the [ShareMyMemo releases](https://github.com/R227BOUT/ShareMyMemo/releases) page (not published yet while ShareMyMemo is in Phase 0 development): `ShareMyMemo-<version>-arm64.dmg` for Apple silicon (M1 and later) or `ShareMyMemo-<version>-x86_64.dmg` for an Intel Mac, macOS 12 or later. (Apple menu → About This Mac shows which: "Chip: Apple …" or "Processor: … Intel …".)
+1. Download the disk image for your Mac from the [ShareMyMemo releases](https://github.com/R227BOUT/ShareMyMemo/releases) page : `ShareMyMemo-<version>-arm64.dmg` for Apple silicon (M1 and later) or `ShareMyMemo-<version>-x86_64.dmg` for an Intel Mac, macOS 12 or later. (Apple menu → About This Mac shows which: "Chip: Apple …" or "Processor: … Intel …".)
 2. Open it and drag ShareMyMemo to Applications. (Opened straight from the disk image, it offers to move itself there.)
 3. Open ShareMyMemo from Applications. Upstream release builds are signed and notarized; **ShareMyMemo builds are currently signed ad hoc** (no paid Apple Developer ID), so the first time you open one: on macOS 15 and later, try to open it, then go to System Settings → Privacy & Security and click **Open Anyway**; on earlier versions, right-click the app and choose **Open**.
 4. The first start sets up Python and the libraries OpenMyMemo runs on in `~/Library/Application Support/io.github.r227bout.sharemymemo/`. Standard disk images download them (through the China mirrors by default); `-offline.dmg` builds use the Python runtime and wheels bundled inside the app and need no network. It happens once; after that the app starts in a couple of seconds, also offline.
@@ -84,7 +84,7 @@ The app also installs an `openmymemo` command, which the AI apps it connects run
 
 The same app for Windows 10 and 11 (64-bit, x64).
 
-1. Download `ShareMyMemo-<version>-x64-setup.exe` (standard, downloads the Python environment on first start) or `ShareMyMemo-<version>-x64-offline-setup.exe` (offline, carries Python and all dependencies, embeds the WebView2 offline installer) from the [ShareMyMemo releases](https://github.com/R227BOUT/ShareMyMemo/releases) page (not published yet while ShareMyMemo 0.5.2 is in development) and run it. It installs for your user only and doesn't ask for an administrator. It isn't signed yet, so Windows SmartScreen may say it protected your PC: click **More info**, then **Run anyway**.
+1. Download `ShareMyMemo-<version>-x64-setup.exe` (standard, downloads the Python environment on first start) or `ShareMyMemo-<version>-x64-offline-setup.exe` (offline, carries Python and all dependencies, embeds the WebView2 offline installer) from the [ShareMyMemo releases](https://github.com/R227BOUT/ShareMyMemo/releases) page and run it. It installs for your user only and doesn't ask for an administrator. It isn't signed yet, so Windows SmartScreen may say it protected your PC: click **More info**, then **Run anyway**.
 2. The first start sets up Python and the libraries OpenMyMemo runs on into `%LOCALAPPDATA%\io.github.r227bout.sharemymemo\` (via China mirrors on standard builds; fully offline from bundled wheels on `-offline-` builds). After that the app starts in a couple of seconds, also offline.
 3. The same guide connects your AI apps and brings over the memory other assistants have. Your memories live in `%USERPROFILE%\OpenMyMemo`.
 
