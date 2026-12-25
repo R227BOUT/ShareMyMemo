@@ -27,6 +27,10 @@ def test_signed_files_become_the_manifest_and_unsigned_ones_are_left_out(tmp_pat
     for name in ("ShareMyMemo-0.3.0-arm64.app.tar.gz", "ShareMyMemo-0.3.0-x64-setup.exe", "ShareMyMemo-0.3.0-x86_64.app.tar.gz"):
         (tmp_path / name).write_bytes(b"x")
     (tmp_path / "ShareMyMemo-0.3.0-arm64.app.tar.gz.sig").write_text("c2lnLWFybQ==\n")
+    # The offline bundles are never offered as updates, even if a signature sat next to one.
+    for name in ("ShareMyMemo-0.3.0-arm64-offline.dmg", "ShareMyMemo-0.3.0-x64-offline-setup.exe"):
+        (tmp_path / name).write_bytes(b"x")
+        (tmp_path / (name + ".sig")).write_text("c2lnLW9mZg==")
     (tmp_path / "ShareMyMemo-0.3.0-x64-setup.exe.sig").write_text("c2lnLXdpbg==")
     data = update_manifest.manifest(tmp_path, "0.3.0", CHANGELOG, datetime(2026, 10, 22, 9, 30, tzinfo=UTC))
     assert data == {

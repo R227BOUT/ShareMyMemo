@@ -87,6 +87,138 @@ pub fn uv_env_with(p: &Paths, get: impl Fn(&str) -> Option<OsString>) -> Vec<(&'
     env
 }
 
+/// ShareMyMemo (2026): the interpreter of a bundled CPython runtime (`python.exe` on Windows; `bin/python3`
+/// on macOS, or `bin/python3.12` where only the versioned name is there).
+fn runtime_python(runtime: &Path) -> Option<PathBuf> {
+    let names: &[&str] = if cfg!(windows) { &["python.exe"] } else { &["bin/python3", "bin/python3.12", "bin/python"] };
+    names.iter().map(|name| runtime.join(name)).find(|p| p.is_file())
+}
+
+/// ShareMyMemo (2026): the offline bundle of the offline installer variant: the Python runtime and the
+/// wheelhouse sit next to the bundled core (`offline/python`, `offline/wheels`). None in the standard installer.
+fn offline_bundle(p: &Paths) -> Option<PathBuf> {
+    let dir = p.project.parent()?.join("offline");
+    (runtime_python(&dir.join("python")).is_some() && dir.join("wheels").is_dir()).then_some(dir)
+}
+
+/// ShareMyMemo (2026): uv with the environment that keeps the offline install off the network and off the
+/// user's own package-index variables.
+fn offline_uv(p: &Paths) -> Command {
+    let mut cmd = Command::new(&p.uv);
+    cmd.env("UV_CACHE_DIR", &p.cache)
+        .env("UV_PYTHON_DOWNLOADS", "never")
+        .env("UV_OFFLINE", "1")
+        .env("UV_NO_INDEX", "1")
+        .env_remove("VIRTUAL_ENV")
+        .env_remove("UV_PROJECT_ENVIRONMENT")
+        .env_remove("UV_DEFAULT_INDEX")
+        .env_remove("UV_INDEX_URL")
+        .env_remove("UV_PYTHON_INSTALL_MIRROR");
+    cmd
+}
+
+/// ShareMyMemo (2026): run one uv step of the offline install in its own process group, with its output
+/// appended to the core log and the same time limit as the online install.
+fn run_step(cmd: &mut Command, p: &Paths, log: &File, started: Instant) -> Result<(), Problem> {
+    let from = log.metadata().map(|m| m.len()).unwrap_or(0);
+    let mut child = own_group(cmd)
+        .stdin(Stdio::null())
+        .stdout(log.try_clone().map_err(|e| e.to_string())?)
+        .stderr(log.try_clone().map_err(|e| e.to_string())?)
+        .spawn()
+        .map_err(|e| format!("Can't start {}: {e}", p.uv.display()))?;
+    CHILD_PGID.store(child.id() as i32, Ordering::SeqCst);
+    let done = loop {
+        match child.try_wait() {
+            Ok(Some(code)) => break code,
+            Ok(None) => {}
+            Err(e) => {
+                stop_child();
+                let _ = child.kill();
+                return Err(Problem::new("OpenMyMemo couldn't set up", e.to_string()));
+            }
+        }
+        if started.elapsed() > START_TIMEOUT {
+            stop_child();
+            let _ = child.wait();
+            return Err(Problem::new("OpenMyMemo couldn't set up", "Setting up from the offline bundle took too long."));
+        }
+        std::thread::sleep(Duration::from_millis(250));
+    };
+    CHILD_PGID.store(0, Ordering::SeqCst);
+    if done.success() {
+        return Ok(());
+    }
+    Err(Problem::new("OpenMyMemo couldn't set up", read_from(&p.log, from)))
+}
+
+/// ShareMyMemo (2026): copy a folder tree (the bundled Python runtime), keeping symlinks on macOS.
+fn copy_dir(from: &Path, to: &Path) -> std::io::Result<()> {
+    fs::create_dir_all(to)?;
+    for entry in fs::read_dir(from)? {
+        let entry = entry?;
+        let dest = to.join(entry.file_name());
+        let kind = entry.file_type()?;
+        if kind.is_dir() {
+            copy_dir(&entry.path(), &dest)?;
+        } else if kind.is_symlink() {
+            #[cfg(unix)]
+            {
+                let _ = fs::remove_file(&dest);
+                std::os::unix::fs::symlink(fs::read_link(entry.path())?, &dest)?;
+            }
+            #[cfg(not(unix))]
+            {
+                fs::copy(entry.path(), &dest)?;
+            }
+        } else {
+            fs::copy(entry.path(), &dest)?;
+        }
+    }
+    Ok(())
+}
+
+/// ShareMyMemo (2026): build the environment from the offline bundle: copy the bundled CPython runtime
+/// into the support folder once (so the venv's home stays put if the app is moved), make a venv from it,
+/// then install the package and every library from the bundled wheels. No network is used at any point.
+fn install_offline(
+    p: &Paths,
+    dir: &Path,
+    bundle: &Path,
+    log: &File,
+    started: Instant,
+    status: &dyn Fn(&str, &str),
+) -> Result<(), Problem> {
+    let runtime = p.support.join("python-runtime");
+    if runtime_python(&runtime).is_none() {
+        status("Setting up without internet\u{2026}", "Copying the bundled Python runtime.");
+        // Copied aside first, then moved into place, so an interrupted copy is never taken for a runtime.
+        let staging = p.support.join("python-runtime.part");
+        let _ = fs::remove_dir_all(&staging);
+        copy_dir(&bundle.join("python"), &staging).map_err(|e| {
+            Problem::new("OpenMyMemo couldn't set up", format!("Can't copy the bundled Python runtime: {e}"))
+        })?;
+        let _ = fs::remove_dir_all(&runtime);
+        fs::rename(&staging, &runtime).map_err(|e| {
+            Problem::new("OpenMyMemo couldn't set up", format!("Can't put the bundled Python runtime in place: {e}"))
+        })?;
+    }
+    let python = runtime_python(&runtime)
+        .ok_or_else(|| Problem::new("OpenMyMemo couldn't set up", "The bundled Python runtime has no interpreter."))?;
+    let (version, _) = p.build_env()?;
+    status("Setting up without internet\u{2026}", "Creating the environment from the bundled Python.");
+    let mut venv = offline_uv(p);
+    venv.args(["venv", "--clear", "--python"]).arg(&python).arg(dir);
+    run_step(&mut venv, p, log, started)?;
+    status("Setting up without internet\u{2026}", "Installing OpenMyMemo and its libraries from the bundled wheels.");
+    let mut pip = offline_uv(p);
+    pip.args(["pip", "install", "--python"]).arg(env_bin(dir, "python"));
+    pip.arg("--offline").arg("--no-index").arg("--find-links").arg(bundle.join("wheels"));
+    pip.arg(format!("openmymemo=={version}"));
+    run_step(&mut pip, p, log, started)?;
+    Ok(())
+}
+
 /// Why there is no server, for the setup page.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Problem {
@@ -564,6 +696,11 @@ impl Core {
         let log = self.prepare_dirs()?;
         fs::create_dir_all(p.support.join("venvs")).map_err(|e| e.to_string())?;
         let started = Instant::now();
+        // ShareMyMemo (2026): the offline installer carries a Python runtime and a wheelhouse next to the
+        // bundled core; when they are there, the environment is built from them with no network at all.
+        if let Some(bundle) = offline_bundle(p) {
+            return install_offline(p, dir, &bundle, &log, started, status);
+        }
         let mut offline = false;
         loop {
             let from = log.metadata().map(|m| m.len()).unwrap_or(0);

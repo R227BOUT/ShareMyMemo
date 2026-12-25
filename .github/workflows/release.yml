@@ -224,8 +224,186 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+  mac-offline:
+    name: Mac app, offline bundle (${{ matrix.arch }})
+    # ShareMyMemo (2026): the offline disk image carries a CPython 3.12 runtime and a wheelhouse next to
+    # the core (`offline/` in bundle.resources), so core.rs builds the environment with no network at all.
+    # Same Apple secrets as the standard Mac job. It is not in latest.json: updates always use the standard
+    # disk image.
+    strategy:
+      matrix:
+        include:
+          - { arch: arm64, runner: macos-latest }
+          - { arch: x86_64, runner: macos-15-intel }
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - name: The tag matches the version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml | head -n 1)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match version $version in pyproject.toml."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78  # v7
+        with:
+          python-version: "3.12"
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86  # v6
+        with:
+          version: 10
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: desktop
+      - name: Stage the offline bundle (Python runtime and wheelhouse)
+        run: uv run --no-project --python 3.12 python scripts/stage_offline.py
+      - name: Build the app and the offline disk image
+        working-directory: desktop
+        env:
+          CI: "true"
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          # A missing secret arrives as an empty variable, which Tauri would take as set.
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_API_ISSUER \
+                      APPLE_API_KEY APPLE_API_PRIVATE_KEY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            if [ -z "${!name}" ]; then unset "$name"; fi
+          done
+          if [ -z "${APPLE_CERTIFICATE:-}" ] || [ -z "${APPLE_CERTIFICATE_PASSWORD:-}" ] || [ -z "${APPLE_SIGNING_IDENTITY:-}" ]; then
+            echo "::warning::No Developer ID certificate in the secrets: the app is signed ad hoc and not notarized."
+            unset APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_API_ISSUER APPLE_API_KEY \
+                  APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID
+          elif [ -n "${APPLE_API_PRIVATE_KEY:-}" ] && [ -n "${APPLE_API_KEY:-}" ] && [ -n "${APPLE_API_ISSUER:-}" ]; then
+            unset APPLE_ID APPLE_PASSWORD
+            export APPLE_API_KEY_PATH="$RUNNER_TEMP/AuthKey_$APPLE_API_KEY.p8"
+            ( umask 077 && printf '%s\n' "$APPLE_API_PRIVATE_KEY" > "$APPLE_API_KEY_PATH" )
+          elif [ -z "${APPLE_ID:-}" ] || [ -z "${APPLE_PASSWORD:-}" ] || [ -z "${APPLE_TEAM_ID:-}" ]; then
+            echo "::warning::No notarization credentials in the secrets: the app is signed but not notarized."
+            unset APPLE_ID APPLE_PASSWORD APPLE_API_ISSUER APPLE_API_KEY
+          fi
+          unset APPLE_API_PRIVATE_KEY
+          # The offline bundle is a resource folder (offline/) next to the core; no updater files.
+          pnpm tauri build --bundles app,dmg --config '{"bundle":{"resources":{"core/":"core/","offline/":"offline/"},"createUpdaterArtifacts":false}}'
+      - name: Check the architecture, and name the offline disk image
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          bundle=desktop/src-tauri/target/release/bundle
+          app="$bundle/macos/ShareMyMemo.app"
+          # --deep is left out on purpose: the bundled Python runtime's libraries are resources, some of
+          # them unsigned on Intel Macs; the app's own signature and resource seal are still checked.
+          codesign --verify --strict --verbose=2 "$app"
+          codesign -dv "$app" 2>&1 | grep -E '^(Authority|Signature|TeamIdentifier)=' || true
+          for bin in "$app"/Contents/MacOS/*; do
+            archs=$(lipo -archs "$bin")
+            if [ "$archs" != "$ARCH" ]; then
+              echo "::error::$bin is built for '$archs', not $ARCH."
+              exit 1
+            fi
+          done
+          py="$app/Contents/Resources/offline/python/bin/python3"
+          if [ ! -x "$py" ] || [ ! -d "$app/Contents/Resources/offline/wheels" ]; then
+            echo "::error::The offline bundle is missing from the app."
+            exit 1
+          fi
+          archs=$(lipo -archs "$py")
+          if [ "$archs" != "$ARCH" ]; then
+            echo "::error::The bundled Python is built for '$archs', not $ARCH."
+            exit 1
+          fi
+          if ! ls "$app/Contents/Resources/offline/wheels"/openmymemo-*.whl >/dev/null 2>&1; then
+            echo "::error::The bundled wheelhouse has no openmymemo wheel."
+            exit 1
+          fi
+          dmgs=("$bundle"/dmg/ShareMyMemo_"${VERSION}"_*.dmg)
+          if [ "${#dmgs[@]}" -ne 1 ] || [ ! -f "${dmgs[0]}" ]; then
+            echo "::error::Expected one disk image, found: ${dmgs[*]}"
+            exit 1
+          fi
+          mkdir -p dist
+          cp "${dmgs[0]}" "dist/ShareMyMemo-${VERSION}-${ARCH}-offline.dmg"
+          hdiutil verify "dist/ShareMyMemo-${VERSION}-${ARCH}-offline.dmg"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: sharemymemo-dmg-${{ matrix.arch }}-offline
+          path: dist/*
+          if-no-files-found: error
+
+  windows-offline:
+    name: Windows app, offline bundle
+    # ShareMyMemo (2026): the offline installer carries CPython 3.12 and the wheelhouse, and embeds the
+    # WebView2 offline installer, so a first start needs no network at all. Not in latest.json.
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - name: The tag matches the version
+        run: |
+          version=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match version $version in pyproject.toml."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78  # v7
+        with:
+          python-version: "3.12"
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86  # v6
+        with:
+          version: 10
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: desktop
+      - name: Stage the offline bundle (Python runtime and wheelhouse)
+        run: uv run --no-project --python 3.12 python scripts/stage_offline.py
+      - name: Build the app and the offline installer
+        working-directory: desktop
+        run: |
+          # The offline bundle is a resource folder (offline/) next to the core; no updater files.
+          # WebView2's offline installer is embedded so the app starts on a machine with no network.
+          pnpm tauri build --bundles nsis --config '{"bundle":{"resources":{"core/":"core/","offline/":"offline/"},"createUpdaterArtifacts":false,"windows":{"webviewInstallMode":{"type":"offlineInstaller","silent":true}}}}'
+      - name: Name the offline installer
+        run: |
+          installers=(desktop/src-tauri/target/release/bundle/nsis/ShareMyMemo_"${VERSION}"_*-setup.exe)
+          if [ "${#installers[@]}" -ne 1 ] || [ ! -f "${installers[0]}" ]; then
+            echo "::error::Expected one installer, found: ${installers[*]}"
+            exit 1
+          fi
+          mkdir -p dist
+          cp "${installers[0]}" "dist/ShareMyMemo-${VERSION}-x64-offline-setup.exe"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: sharemymemo-windows-offline
+          path: dist/*
+          if-no-files-found: error
+
   release:
-    needs: [mac, windows]
+    needs: [mac, windows, mac-offline, windows-offline]
     runs-on: ubuntu-latest
     permissions:
       contents: write  # gh release create
@@ -255,6 +433,10 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: sharemymemo-windows
+          path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: sharemymemo-windows-offline
           path: dist
       - name: The update manifest
         run: python3 scripts/update_manifest.py dist "${GITHUB_REF_NAME#v}"
