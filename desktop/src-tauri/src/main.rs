@@ -1432,7 +1432,8 @@ mod tests {
             saved,
             serde_json::json!({
                 "vault": "/Users/me/Memory", "appearance": "dark", "notifications": false, "notify_brief": true,
-                "notify_waiting": true, "notify_safety": true, "brief_time": "09:00", "check_updates": true
+                "notify_waiting": true, "notify_safety": true, "brief_time": "09:00", "check_updates": true,
+                "china_mirrors": true
             })
         );
         assert_eq!(shared.vault(), root.join("dev-vault"));
