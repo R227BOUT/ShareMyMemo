@@ -4,7 +4,7 @@ import { api, type Brief, type Overview, type SafetyIssue, type SafetyScore } fr
 import AppIcon from "../components/AppIcon.vue";
 import PageHeader from "../components/PageHeader.vue";
 import TellBox from "../components/TellBox.vue";
-import { relTime, t, tn } from "../i18n";
+import { groupTitle, relTime, t, tn } from "../i18n";
 import { act, store } from "../store";
 
 /**
@@ -332,7 +332,7 @@ function access(a: Overview["apps"][number]): string[] {
           </figure>
           <ul class="space-y-1.5 text-sm">
             <li v-for="g in data.memories.groups" :key="g.id" class="flex items-center gap-3">
-              <span class="w-32 shrink-0 truncate">{{ g.name }}</span>
+              <span class="w-32 shrink-0 truncate">{{ groupTitle(g) }}</span>
               <span class="h-1.5 flex-1 rounded-full bg-fill">
                 <span class="block h-full rounded-full bg-accent" :style="{ width: `${(g.count / groupMax) * 100}%` }" />
               </span>

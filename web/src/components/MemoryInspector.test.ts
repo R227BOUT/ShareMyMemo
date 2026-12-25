@@ -8,6 +8,7 @@ import MemoryInspector from "./MemoryInspector.vue";
 const { api } = vi.hoisted(() => ({
   api: {
     history: vi.fn(async () => []),
+    deleteMemory: vi.fn(async (id: string) => ({ deleted: true, id })),
     patchMemory: vi.fn(async (_id: string, body: { content?: string }) => ({ ...memory("A"), ...body, version: 3 })),
     // refresh() after a write
     state: vi.fn(async () => null),
@@ -207,6 +208,19 @@ describe("the inspector's text field", () => {
     await flushPromises();
     expect(api.patchMemory).toHaveBeenCalledTimes(2);
     expect(api.patchMemory).toHaveBeenLastCalledWith("m1", { content: "B" });
+  });
+
+  it("deletes an archived memory only on the second click", async () => {
+    const w = mount(MemoryInspector, { props: { memory: memory("A", { status: "archived" }) } });
+    const btn = w.get('[data-test="delete-forever"]');
+    expect(btn.text()).toBe("Delete permanently");
+    await btn.trigger("click");
+    expect(api.deleteMemory).not.toHaveBeenCalled();
+    expect(btn.text()).toBe("Confirm permanent deletion");
+    await btn.trigger("click");
+    await flushPromises();
+    expect(api.deleteMemory).toHaveBeenCalledWith("m1");
+    expect(store.toast?.text).toBe("Archived memory permanently deleted");
   });
 
   it("writes nothing when the text is typed back to what it was", async () => {

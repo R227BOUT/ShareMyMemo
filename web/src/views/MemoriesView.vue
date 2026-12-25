@@ -10,7 +10,7 @@ import PageHeader from "../components/PageHeader.vue";
 import ProposalCard from "../components/ProposalCard.vue";
 import SortDialog from "../components/SortDialog.vue";
 import type { Memory } from "../api";
-import { t } from "../i18n";
+import { groupTitle, t, topicDisplayDesc } from "../i18n";
 import { banner, srcLabel, useMemoryList } from "../memoryList";
 import { act, freshMemories, freshTopics, pending, store, topicsBySlug, topicTitle, waitingTopics } from "../store";
 
@@ -83,7 +83,7 @@ const filePath = computed(() => (current.value ? `${store.state?.vault}/memories
           <span>{{ t("common.all") }}</span><span class="text-[13px] font-normal text-muted tabular-nums">{{ store.state?.counts.active }}</span>
         </button>
         <div v-for="g in store.state?.groups" :key="g.id" class="flex flex-col gap-px">
-          <div class="label px-2.5 pb-1">{{ g.name }}</div>
+          <div class="label px-2.5 pb-1">{{ groupTitle(g) }}</div>
           <button
             v-for="slug in g.topics"
             :key="slug"
@@ -157,8 +157,8 @@ const filePath = computed(() => (current.value ? `${store.state?.vault}/memories
     </Teleport>
 
     <PageHeader
-      :title="current ? current.title : status === 'archived' ? t('mem.archived') : t('nav.memories')"
-      :subtitle="current?.description"
+      :title="current ? topicTitle(current.slug) : status === 'archived' ? t('mem.archived') : t('nav.memories')"
+      :subtitle="current ? topicDisplayDesc(current.slug, current.description) : undefined"
     >
       <button v-if="current?.group === 'imported'" class="btn btn-primary" @click="sorting = true">{{ t("mem.sort") }}</button>
       <label class="relative flex items-center">

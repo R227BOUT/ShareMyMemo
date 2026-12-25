@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { reactive } from "vue";
 import { api } from "../api";
-import { t } from "../i18n";
+import { groupTitle, t } from "../i18n";
 import { act, store } from "../store";
 import ModalDialog from "./ModalDialog.vue";
 
@@ -34,7 +34,7 @@ async function create() {
         <input v-model="form.description" class="input" />
       </label>
       <select v-model="form.group" class="input select" :aria-label="t('mem.topics')">
-        <option v-for="g in store.state?.groups" :key="g.id" :value="g.id">{{ g.name }}</option>
+        <option v-for="g in store.state?.groups" :key="g.id" :value="g.id">{{ groupTitle(g) }}</option>
       </select>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" class="btn" @click="emit('close')">{{ t("common.cancel") }}</button>

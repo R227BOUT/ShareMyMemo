@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { native, shell, ui, type AppSettings, type Appearance, type NoticeKind } from "../desktop";
-import { t } from "../i18n";
+import { langMode, setLangMode, t, type LangMode } from "../i18n";
 import { copy, store, toast } from "../store";
 import AppIcon from "./AppIcon.vue";
 import ApprovalSwitch from "./ApprovalSwitch.vue";
@@ -19,6 +19,8 @@ const emit = defineEmits<{ close: [] }>();
 const app = ref<AppSettings | null>(null);
 const vault = computed(() => app.value?.vault ?? store.state?.vault ?? "");
 const APPEARANCES: Appearance[] = ["system", "light", "dark"];
+const LANGS: LangMode[] = ["auto", "zh-CN", "en"];
+const langLabel = (m: LangMode) => (m === "auto" ? t("lang.auto") : m === "zh-CN" ? "简体中文" : "English");
 const NOTICES: NoticeKind[] = ["brief", "waiting", "safety"];
 const GITHUB = "https://github.com/R227BOUT/ShareMyMemo";
 
@@ -159,6 +161,27 @@ const revealLog = () => app.value && run(() => shell.reveal(app.value!.log));
               @click="setAppearance(a)"
             >
               {{ t(`desk.appearance.${a}`) }}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="space-y-1.5" :aria-label="t('lang.label')">
+        <h3 class="label px-1">{{ t("lang.label") }}</h3>
+        <div class="card flex flex-wrap items-center gap-x-4 gap-y-2 px-4.5 py-3">
+          <p class="min-w-0 flex-1 text-[13px] text-muted">{{ t("lang.help") }}</p>
+          <div class="seg" role="radiogroup" :aria-label="t('lang.label')">
+            <button
+              v-for="m in LANGS"
+              :key="m"
+              type="button"
+              class="seg-item"
+              :class="{ 'is-on': langMode === m }"
+              role="radio"
+              :aria-checked="langMode === m"
+              @click="setLangMode(m)"
+            >
+              {{ langLabel(m) }}
             </button>
           </div>
         </div>

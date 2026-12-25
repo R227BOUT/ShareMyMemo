@@ -1,3 +1,6 @@
+// Modified by ShareMyMemo (2026): send the active interface language so server messages follow it.
+import { currentApiLang } from "./i18n";
+
 export type Kind = "fact" | "preference" | "ongoing" | "instruction" | "event";
 
 export interface Topic {
@@ -695,7 +698,9 @@ export interface AssistantTest {
   error: string | null;
 }
 
-const HEADERS = { "X-OpenMyMemo": "1", "Content-Type": "application/json" };
+function headers(): Record<string, string> {
+  return { "X-OpenMyMemo": "1", "Content-Type": "application/json", "X-OpenMyMemo-Lang": currentApiLang() };
+}
 
 /** One thing that costs Memory safety points (product-design.md §18.2): ids and counts, never memory text. */
 export interface SafetyIssue {
@@ -770,7 +775,7 @@ export class ApiError extends Error {
 }
 
 async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const res = await fetch(path, { method, headers: HEADERS, body: body === undefined ? undefined : JSON.stringify(body) });
+  const res = await fetch(path, { method, headers: headers(), body: body === undefined ? undefined : JSON.stringify(body) });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
     throw new ApiError(typeof data.detail === "string" ? data.detail : res.statusText, res.status);
@@ -797,6 +802,7 @@ export const api = {
   archive: (id: string, expectedVersion?: number) =>
     req<Memory>("POST", `/api/memories/${enc(id)}/archive`, expectedVersion === undefined ? undefined : { expected_version: expectedVersion }),
   restore: (id: string) => req<Memory>("POST", `/api/memories/${enc(id)}/restore`),
+  deleteMemory: (id: string) => req<{ deleted: boolean; id: string }>("DELETE", `/api/memories/${enc(id)}`),
   rollback: (id: string, version: number) => req<Memory>("POST", `/api/memories/${enc(id)}/rollback`, { version }),
   history: (id: string) => req<HistoryRow[]>("GET", `/api/memories/${enc(id)}/history`),
   documents: (status: "active" | "archived" = "active") => req<DocumentInfo[]>("GET", `/api/documents?status=${status}`),
@@ -909,7 +915,7 @@ export const api = {
   sortPlan: (topic?: string | null) => req<SortRow[]>("GET", `/api/sort${topic ? `?topic=${enc(topic)}` : ""}`),
   sortMove: (moves: { memory_id: string; topic: string }[]) => req<{ moved: number }>("POST", "/api/sort", { moves }),
   async exportText(format: string, includePrivate: boolean): Promise<string> {
-    const res = await fetch(`/api/export?format=${format}&include_private=${includePrivate}`, { headers: HEADERS });
+    const res = await fetch(`/api/export?format=${format}&include_private=${includePrivate}`, { headers: headers() });
     if (!res.ok) throw new Error(res.statusText);
     return res.text();
   },

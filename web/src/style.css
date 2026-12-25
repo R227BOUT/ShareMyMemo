@@ -131,7 +131,12 @@
 
   /* The Mac app: native-feeling chrome; text in the content stays selectable. */
   .desktop body { @apply bg-window text-[13px]; }
-  .desktop :is(nav, header, aside) :is(a, button) { cursor: default; }
+  /* Modified by ShareMyMemo (2026): clickable controls show a pointer cursor (desktop chrome used to force default). */
+  .desktop :is(nav, header, aside) :is(a, button):not(:disabled) { cursor: pointer; }
+  button:not(:disabled), a[href], summary, select, label[for],
+  [role="button"]:not([aria-disabled="true"]), [role="tab"]:not([aria-disabled="true"]),
+  [role="menuitem"]:not([aria-disabled="true"]) { cursor: pointer; }
+  button:disabled, [aria-disabled="true"] { cursor: default; }
   .desktop :is(nav, [data-chrome]) { user-select: none; -webkit-user-select: none; }
 }
 

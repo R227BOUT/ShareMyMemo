@@ -459,6 +459,12 @@ def create_api(vault: Vault, port: int, cloud: Cloud | None = None) -> FastAPI:
     def restore_memory(memory_id: str) -> dict:
         return mem_dict(vault.restore(memory_id))
 
+    @api.delete("/api/memories/{memory_id}")
+    def delete_memory(memory_id: str) -> dict:
+        """ShareMyMemo (2026): permanently delete an archived memory (metadata and history)."""
+        vault.delete_archived(memory_id)
+        return {"deleted": True, "id": memory_id}
+
     @api.post("/api/memories/{memory_id}/rollback")
     def rollback_memory(memory_id: str, body: RollbackIn) -> dict:
         return mem_dict(vault.rollback(memory_id, body.version))

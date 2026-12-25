@@ -2,7 +2,7 @@
 import { reactive, watch } from "vue";
 import { ui } from "../desktop";
 import type { IconName } from "../icons";
-import { t, tn } from "../i18n";
+import { groupTitle, t, tn } from "../i18n";
 import { freshTopics, store, topicsBySlug, waitingTopics } from "../store";
 import AppIcon from "./AppIcon.vue";
 
@@ -84,7 +84,7 @@ const row = (on: boolean, muted = false) => [
             @click="toggle(g.id)"
           >
             <AppIcon :name="collapsed.has(g.id) ? 'chevronRight' : 'chevronDown'" :size="10" class="stroke-[3]" />
-            <span class="flex-1">{{ g.name }}</span>
+            <span class="flex-1">{{ groupTitle(g) }}</span>
             <span v-if="collapsed.has(g.id)" class="font-normal tabular-nums">{{ groupCount(g.topics) || "" }}</span>
           </button>
           <template v-if="!collapsed.has(g.id)">

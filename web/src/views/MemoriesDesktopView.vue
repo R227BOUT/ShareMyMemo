@@ -30,6 +30,11 @@ watch(() => props.initialTopic, (v) => {
 });
 
 const current = computed(() => (topic.value ? topicsBySlug.value[topic.value] : null));
+/** The visible "Archived (n)" toggle next to the filter menu: archived memories are easy to miss inside it. */
+function toggleArchived() {
+  status.value = status.value === "archived" ? "active" : "archived";
+  if (status.value === "archived") topic.value = null;
+}
 const title = computed(() =>
   current.value ? current.value.title
   : status.value === "archived" ? t("mem.archived")
@@ -117,6 +122,16 @@ const chip = "chip min-h-[18px] px-[7px] text-[11px]";
         @click="ui.request = 'new-memory'"
       >
         <AppIcon name="plus" :size="18" class="stroke-[1.8]" />
+      </button>
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm mr-1 text-[13px]"
+        :class="status === 'archived' ? 'bg-accent-soft text-accent' : 'text-ink-2'"
+        :title="t('mem.archivedToggleHelp')"
+        :aria-pressed="status === 'archived'"
+        @click="toggleArchived"
+      >
+        {{ t("mem.archivedToggle", { n: store.state?.counts.archived ?? 0 }) }}
       </button>
       <DropMenu
         :label="t('mac.filter')"

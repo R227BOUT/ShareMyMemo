@@ -1058,7 +1058,9 @@ def mcp(ctx: typer.Context,
 
 @app.command()
 def serve(ctx: typer.Context, port: int = DEFAULT_PORT,
-          open_browser: Annotated[bool, typer.Option("--open/--no-open", help="Open the panel.")] = True,
+          # ShareMyMemo (2026): the desktop shell shows its own window, so `serve` no longer opens a browser
+          # unless asked (--open). The URL is still printed.
+          open_browser: Annotated[bool, typer.Option("--open/--no-open", help="Open the panel in the browser.")] = False,
           init: Annotated[bool, typer.Option("--init", help="Create the vault if the folder is missing or empty.")] = False,
           ) -> None:
     """Start the local panel and HTTP MCP endpoint on 127.0.0.1."""

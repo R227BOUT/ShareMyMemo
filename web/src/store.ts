@@ -1,6 +1,6 @@
 import { computed, reactive } from "vue";
 import { api, type Connector, type Memory, type Proposal, type State, type Topic } from "./api";
-import { prettyName, t } from "./i18n";
+import { lang, prettyName, t, topicDisplayTitle } from "./i18n";
 
 export const store = reactive({
   state: null as State | null,
@@ -82,7 +82,10 @@ export const waitingTopics = computed(() => new Set(store.pending.map((p) => p.t
 
 /** The topic an import from `source` lands in ("From ChatGPT"), named before its first import creates it. */
 export function importTopicTitle(source: string): string {
-  return topicsBySlug.value[`from-${source}`]?.title ?? `From ${prettyName(source)}`;
+  const stored = topicsBySlug.value[`from-${source}`]?.title;
+  const fallback = `From ${prettyName(source)}`;
+  if (!stored || stored === fallback) return lang.value === "zh-CN" ? `来自${prettyName(source)}` : fallback;
+  return stored;
 }
 
 
@@ -94,7 +97,9 @@ export function quoted(text: string): string {
 /** A topic's title, or a document's (a document's slug stands in for its topic, product-design.md §23.1). */
 export function topicTitle(slug: string | null | undefined): string {
   if (!slug) return "";
-  return topicsBySlug.value[slug]?.title ?? store.state?.documents?.find((d) => d.slug === slug)?.title ?? slug;
+  const topic = topicsBySlug.value[slug];
+  if (topic) return topicDisplayTitle(slug, topic.title);
+  return store.state?.documents?.find((d) => d.slug === slug)?.title ?? slug;
 }
 
 /** Whether a memory id is a document's (`doc:<slug>`). */

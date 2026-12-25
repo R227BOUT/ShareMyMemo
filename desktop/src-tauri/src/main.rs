@@ -298,7 +298,21 @@ fn splash_status(app: &AppHandle, status: &str, detail: &str, kind: &str) {
 
 #[tauri::command]
 fn reveal_path(path: String) -> Result<(), String> {
-    reveal(&to_reveal(Path::new(&path))?)
+    reveal(&to_reveal(&shell_path(Path::new(&path)))?)
+}
+
+/// A path as Explorer expects it: on Windows every separator is a backslash (the panel joined a Windows
+/// folder with `/memories/<topic>.md`, and `/select,"C:\vault/memories/x.md"` opened This PC instead).
+/// ShareMyMemo (2026). Elsewhere the path is unchanged.
+fn shell_path(path: &Path) -> PathBuf {
+    #[cfg(windows)]
+    {
+        PathBuf::from(path.as_os_str().to_string_lossy().replace('/', "\\"))
+    }
+    #[cfg(not(windows))]
+    {
+        path.to_path_buf()
+    }
 }
 
 /// Show `path` selected in the Finder (`open -R`) or File Explorer (`/select,`), never opening it.
@@ -953,6 +967,18 @@ fn opens_outside(url: &Url) -> bool {
     matches!(url.scheme(), "http" | "https" | "mailto") || APP_SCHEMES.contains(&url.scheme())
 }
 
+/// Whether `url` is the bundled page served by the app's own webview: `tauri://localhost` on macOS/Linux,
+/// `http://tauri.localhost` on Windows (WebView2). ShareMyMemo (2026): on Windows the splash URL could be
+/// captured as `about:blank`, so the bundled page's own navigation looked like an outside link and opened a
+/// browser tab at http://tauri.localhost.
+fn is_app_origin(url: &Url) -> bool {
+    match url.scheme() {
+        "tauri" => url.host_str() == Some("localhost"),
+        "http" | "https" => url.host_str() == Some("tauri.localhost"),
+        _ => false,
+    }
+}
+
 /// Where a link the window navigates to goes. `splash` is the setup page's address and `port` the panel's.
 /// The setup page is matched by scheme, host and port: tauri:// isn't a special scheme to the url crate,
 /// so each of its URLs has its own opaque origin and origins never compare equal.
@@ -960,7 +986,9 @@ fn link(url: &Url, splash: Option<&Url>, port: u16) -> Link {
     let same_place = |a: &Url| {
         a.scheme() == url.scheme() && a.host_str() == url.host_str() && a.port_or_known_default() == url.port_or_known_default()
     };
-    if splash.map_or(true, same_place) || url.scheme() == "about" {
+    // about:blank is not a place to compare against (it was the splash URL on Windows before the page loaded).
+    let splash = splash.filter(|s| s.scheme() != "about");
+    if splash.map_or(false, same_place) || is_app_origin(url) || url.scheme() == "about" {
         return Link::Load;
     }
     if url.scheme() == "http" && url.host_str() == Some("127.0.0.1") && url.port() == Some(port) {
@@ -1246,10 +1274,53 @@ mod tests {
         ] {
             assert_eq!(at(blocked), Link::Block, "{blocked}");
         }
+        // Windows: WebView2 serves the bundled page from http://tauri.localhost, and the splash URL was
+        // captured as about:blank. Its own navigation must load, never open a browser tab.
+        let blank = Url::parse("about:blank").unwrap();
+        let win = |url: &str| link(&Url::parse(url).unwrap(), Some(&blank), 8787);
+        assert_eq!(win("http://tauri.localhost/index.html"), Link::Load);
+        assert_eq!(win("http://tauri.localhost/"), Link::Load);
+        assert_eq!(win("http://127.0.0.1:8787/?desktop=1#/connectors"), Link::Load);
+        assert_eq!(win("https://docs.cursor.com/context/mcp"), Link::Open);
+        assert_eq!(win("http://127.0.0.1:8790/"), Link::Open);
+        assert_eq!(win("file:///etc/passwd"), Link::Block);
         // New windows open nothing in the app; only links that may leave it are handed to macOS.
         assert!(opens_outside(&Url::parse("https://github.com/R227BOUT/ShareMyMemo").unwrap()));
         assert!(!opens_outside(&Url::parse("about:blank").unwrap()));
         assert!(!opens_outside(&Url::parse("file:///Users").unwrap()));
+    }
+
+    #[test]
+    fn reveal_path_normalizes_mixed_separators_on_windows() {
+        let mixed = shell_path(Path::new("C:\\Users\\me\\OpenMyMemo/memories/work.md"));
+        #[cfg(windows)]
+        assert_eq!(mixed, PathBuf::from("C:\\Users\\me\\OpenMyMemo\\memories\\work.md"));
+        #[cfg(not(windows))]
+        assert_eq!(mixed, PathBuf::from("C:\\Users\\me\\OpenMyMemo/memories/work.md"));
+    }
+
+    #[test]
+    fn uv_env_defaults_to_china_mirrors_and_respects_overrides() {
+        let none = PathBuf::from("/nonexistent/sharemymemo-test");
+        let p = core::Paths {
+            uv: none.join("uv"),
+            project: none.clone(),
+            support: none.clone(),
+            cache: none.clone(),
+            log: none.join("core.log"),
+            launcher: none.join("bin/openmymemo"),
+        };
+        let value = |env: &[(&'static str, OsString)], k: &str| {
+            env.iter().find(|(n, _)| *n == k).map(|(_, v)| v.to_string_lossy().to_string())
+        };
+        let defaults = core::uv_env_with(&p, |_| None);
+        assert_eq!(value(&defaults, "UV_DEFAULT_INDEX").as_deref(), Some(core::MIRROR_INDEX));
+        assert_eq!(value(&defaults, "UV_PYTHON_INSTALL_MIRROR").as_deref(), Some(core::MIRROR_PYTHON));
+        let custom = core::uv_env_with(&p, |k| {
+            (k == "UV_DEFAULT_INDEX").then(|| OsString::from("https://pypi.org/simple/"))
+        });
+        assert_eq!(value(&custom, "UV_DEFAULT_INDEX").as_deref(), Some("https://pypi.org/simple/"));
+        assert_eq!(value(&custom, "UV_PYTHON_INSTALL_MIRROR").as_deref(), Some(core::MIRROR_PYTHON));
     }
 
     #[test]

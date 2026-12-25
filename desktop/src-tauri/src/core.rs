@@ -51,12 +51,28 @@ pub const UV_ARGS: [&str; 4] = ["--frozen", "--no-dev", "--no-editable", "--quie
 /// the app's own folders, and Python is uv's own, never the system's. UV_PROJECT_ENVIRONMENT, the build's
 /// own folder under venvs/, is added by each caller.
 pub fn uv_env(p: &Paths) -> Vec<(&'static str, OsString)> {
-    vec![
+    uv_env_with(p, |k| std::env::var_os(k))
+}
+
+/// ShareMyMemo (2026): mirrors used by default so first launch works on mainland China networks.
+/// Any of these already set in the environment wins, so another index or a company proxy can override them.
+pub const MIRROR_INDEX: &str = "https://mirrors.aliyun.com/pypi/simple/";
+pub const MIRROR_PYTHON: &str = "https://registry.npmmirror.com/-/binary/python-build-standalone";
+
+fn uv_env_with(p: &Paths, get: impl Fn(&str) -> Option<OsString>) -> Vec<(&'static str, OsString)> {
+    let mut env: Vec<(&'static str, OsString)> = vec![
         ("UV_PYTHON_INSTALL_DIR", p.support.join("python").into()),
         ("UV_PYTHON_PREFERENCE", "only-managed".into()),
         ("UV_PYTHON", "3.12".into()),
         ("UV_CACHE_DIR", p.cache.clone().into()),
-    ]
+    ];
+    if get("UV_DEFAULT_INDEX").is_none() {
+        env.push(("UV_DEFAULT_INDEX", MIRROR_INDEX.into()));
+    }
+    if get("UV_PYTHON_INSTALL_MIRROR").is_none() {
+        env.push(("UV_PYTHON_INSTALL_MIRROR", MIRROR_PYTHON.into()));
+    }
+    env
 }
 
 /// Why there is no server, for the setup page.

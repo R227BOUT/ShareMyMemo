@@ -1128,6 +1128,37 @@ class Vault:
             self._after_write()
             return self._memory(memory_id, e)
 
+    def delete_archived(self, memory_id: str) -> None:
+        """Permanently delete an archived memory: its metadata entry and every history row.
+
+        ShareMyMemo (2026): the panel offers "Delete permanently" for archived memories. Only an archived
+        memory can be deleted (an active one raises Conflict), documents are refused, and the Markdown
+        topic files never hold archived memories, so only meta.json and history.jsonl change.
+        """
+        if is_document_id(memory_id):
+            raise VaultError("Documents cannot be deleted here")
+        with self.lock():
+            self.sync()
+            entry = self._meta["memories"].get(memory_id)
+            if entry is None:
+                raise NotFound(f"No memory with id {memory_id}")
+            if entry.get("status") != "archived":
+                raise Conflict("Archive this memory before deleting it permanently")
+            del self._meta["memories"][memory_id]
+            if self.history_path.exists():
+                keep: list[str] = []
+                for line in self.history_path.read_text(encoding="utf-8").splitlines():
+                    if not line.strip():
+                        continue
+                    try:
+                        if json.loads(line).get("memory_id") == memory_id:
+                            continue
+                    except ValueError:
+                        pass
+                    keep.append(line)
+                _atomic_write(self.history_path, ("\n".join(keep) + "\n") if keep else "")
+            self._after_write()
+
     def rollback(self, memory_id: str, version: int, *, actor: str = "user") -> Memory:
         target = next((h for h in self.history(memory_id, limit=10_000) if h["version"] == version), None)
         if target is None:

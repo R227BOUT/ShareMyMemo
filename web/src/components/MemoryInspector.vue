@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { api, type HistoryRow, type Kind, type Memory } from "../api";
 import { native, shell } from "../desktop";
 import { relTime, sourceLabel, t } from "../i18n";
@@ -111,6 +111,23 @@ const filePath = computed(() => `memories/${m.value.topic}.md`);
 const reveal = () => shell.reveal(`${store.state?.vault}/${filePath.value}`);
 const archive = () => act(() => api.archive(m.value.id));
 const restore = () => act(() => api.restore(m.value.id));
+
+/** Delete permanently asks twice: the first click arms it for 3 seconds, the second deletes. */
+const confirmingDelete = ref(false);
+let confirmTimer: ReturnType<typeof setTimeout> | undefined;
+function deleteForever() {
+  if (!confirmingDelete.value) {
+    confirmingDelete.value = true;
+    clearTimeout(confirmTimer);
+    confirmTimer = setTimeout(() => (confirmingDelete.value = false), 3000);
+    return;
+  }
+  confirmingDelete.value = false;
+  clearTimeout(confirmTimer);
+  void act(() => api.deleteMemory(m.value.id), t("mem.deletedForever"));
+}
+watch(() => m.value.id, () => (confirmingDelete.value = false));
+onBeforeUnmount(() => clearTimeout(confirmTimer));
 const rollback = (row: HistoryRow) => act(() => api.rollback(m.value.id, row.version));
 </script>
 
@@ -256,7 +273,12 @@ const rollback = (row: HistoryRow) => act(() => api.rollback(m.value.id, row.ver
       </button>
       <span class="flex-1" />
       <button v-if="m.status === 'active'" type="button" class="btn btn-ghost btn-sm text-ink-2" @click="archive">{{ t("mem.archive") }}</button>
-      <button v-else type="button" class="btn btn-sm" @click="restore">{{ t("mem.restore") }}</button>
+      <template v-else>
+        <button type="button" class="btn btn-sm" @click="restore">{{ t("mem.restore") }}</button>
+        <button type="button" class="btn btn-ghost btn-sm text-danger" data-test="delete-forever" @click="deleteForever">
+          {{ confirmingDelete ? t("mem.deleteForeverConfirm") : t("mem.deleteForever") }}
+        </button>
+      </template>
     </div>
   </aside>
 </template>
