@@ -30,7 +30,7 @@ from fastapi.staticfiles import StaticFiles
 from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import BaseModel, Field
 
-from . import __version__, brief, clients, feedback, memfiles, notices, overview, score, transfer
+from . import __version__, brief, clients, feedback, i18n, memfiles, notices, overview, score, transfer
 from .assistant import (
     MYMEMO_HIDDEN,
     Assistant,
@@ -322,7 +322,12 @@ def create_api(vault: Vault, port: int, cloud: Cloud | None = None) -> FastAPI:
             origin = request.headers.get("origin")
             if (origin and origin not in origins) or request.headers.get("x-openmymemo") != "1":
                 return JSONResponse({"detail": "Forbidden"}, status_code=403)
-        return await call_next(request)
+        # ShareMyMemo (2026): server messages follow the panel's language (X-OpenMyMemo-Lang; English by default).
+        token = i18n.set_lang(request.headers.get("x-openmymemo-lang"))
+        try:
+            return await call_next(request)
+        finally:
+            i18n.reset_lang(token)
 
     @api.exception_handler(VaultError)
     async def vault_error(_: Request, exc: VaultError):
@@ -641,20 +646,21 @@ def create_api(vault: Vault, port: int, cloud: Cloud | None = None) -> FastAPI:
                            if c.id not in ids and c.kind not in ("cloud", "assistant")],
                 "assistant": connector_dict(assistant) if assistant and assistant.kind == "assistant" else None}
 
-    def client_action(app_id: str, action) -> dict:
+    def client_action(app_id: str, action, **kwargs) -> dict:
         env = clients.Env.current()
-        result = action(vault, app_id, env)
+        result = action(vault, app_id, env, **kwargs)
         known = {c.id: c for c in connectors.list()}
         return {"result": result.to_dict(),
                 "app": app_dict(clients.app_status(vault, clients.get(app_id), env), known)}
 
     @api.get("/api/clients/{app_id}/setup")
     def client_setup(app_id: str) -> dict:
-        return clients.setup(vault, app_id)
+        # The real panel port, so an HTTP setup guide never points at 8787 when this panel runs elsewhere.
+        return clients.setup(vault, app_id, port=port)
 
     @api.post("/api/clients/{app_id}/connect")
     def connect_client(app_id: str) -> dict:
-        return client_action(app_id, clients.connect)
+        return client_action(app_id, clients.connect, port=port)
 
     @api.post("/api/clients/{app_id}/disconnect")
     def disconnect_client(app_id: str) -> dict:

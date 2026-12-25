@@ -95,3 +95,16 @@ def test_the_brief_over_the_api_and_the_cli(vault):
     old = runner.invoke(app, ["--vault", str(vault.root), "brief", "--date", f"{TODAY.year - 1}-03-01"])
     assert old.stdout.splitlines()[0] == f"{date(TODAY.year - 1, 3, 1):%a}, Mar 1, {TODAY.year - 1} in your memory"
     assert isinstance(date.fromisoformat(json.loads(js.stdout)["date"]), date)
+
+def test_brief_counts_line_in_chinese():
+    from openmymemo import brief, i18n
+
+    b = {"learned": [{"app": "Cursor", "changes": [1, 2], "private": 0}], "used": [{"app": "Zed", "reads": 3}],
+         "waiting": {"pending": 1}, "safety": {"change": 2, "score": 80}}
+    assert brief.counts_line(b) == ("Cursor saved 2 memories, Zed read 3. 1 change is waiting for you. "
+                                    "Memory safety +2, now 80.")
+    token = i18n.set_lang("zh-CN")
+    try:
+        assert brief.counts_line(b) == "Cursor 保存了 2 条记忆，Zed 读取了 3 次。 有 1 条修改等你确认。 记忆安全分 +2，当前 80 分。"
+    finally:
+        i18n.reset_lang(token)

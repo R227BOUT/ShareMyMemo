@@ -220,6 +220,8 @@ export interface AppStatus {
   docs: string;
   site: string | null;
   note: string | null;
+  /** Popular in mainland China: listed first in the panel and filterable. */
+  domestic?: boolean;
   /** A command-line app: "start a new session" rather than "restart". */
   session: boolean;
   /** What to restart (or start a new session of) after connecting, e.g. "Codex or the ChatGPT app". */

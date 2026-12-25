@@ -12,7 +12,7 @@ import hashlib
 from collections import Counter, defaultdict
 from datetime import UTC, date, datetime, timedelta
 
-from . import score
+from . import i18n, score
 from .connectors import Connectors
 from .overview import READS, local_day
 from .proposals import Proposals
@@ -121,6 +121,22 @@ def _resurface(vault: Vault, mems: list, day: date, now: datetime, private_topic
 
 def counts_line(brief: dict) -> str:
     """The notification's text: app names and counts only, never memory text (§18.4)."""
+    if i18n.is_zh():
+        parts = []
+        saved: set[str] = set()
+        for a in brief["learned"]:
+            n = len(a["changes"]) + a["private"]
+            parts.append(f"{a['app']} 保存了 {n} 条记忆")
+            saved.add(a["app"])
+        for u in brief["used"]:
+            if u["app"] not in saved:
+                parts.append(f"{u['app']} 读取了 {u['reads']} 次")
+        text = ("，".join(parts) + "。") if parts else "平静的一天。"
+        if (n := brief["waiting"]["pending"]):
+            text += f" 有 {n} 条修改等你确认。"
+        if brief["safety"]:
+            text += f" 记忆安全分 {brief['safety']['change']:+d}，当前 {brief['safety']['score']} 分。"
+        return text
     parts = []
     for a in brief["learned"]:
         n = len(a["changes"]) + a["private"]

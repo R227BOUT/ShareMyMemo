@@ -38,10 +38,11 @@ from urllib.parse import quote
 
 import yaml
 
-from . import codex
+from . import codex, i18n
 from .appfiles import backup as _backup
 from .appfiles import replace as _replace
 from .connectors import Connectors
+from .i18n import msg
 from .snippets import command_for, cursor_link, stdio_command
 from .vault import NotFound, Vault, VaultError
 
@@ -172,6 +173,13 @@ class Client:
     restart_as: str = ""  # what to restart, when it isn't `name`
     note: str = ""
     description: str = ""  # one line about what it is, where the name alone doesn't say
+    # ShareMyMemo (2026): apps widely used in mainland China come first in the panel, and their notes,
+    # descriptions and setup hints are shown in Chinese when the panel language is Chinese.
+    domestic: bool = False
+    note_zh: str = ""
+    description_zh: str = ""
+    where_zh: str = ""
+    http_manual: bool = False  # connect() makes an HTTP connector (URL + bearer token) and returns a guide
 
 
 OTHER = "other"  # the generic entry: any other MCP app, added by name
@@ -506,11 +514,16 @@ def app_status(vault: Vault, client: Client, env: Env, known: dict | None = None
     active = connector is not None and not connector.revoked_at
     entry = configured(client, env)
     plugin = _plugin(client, vault, env)
-    # Apps whose settings we can't read count as connected once their connector exists.
-    via = "plugin" if plugin else "config" if entry else "connector" if active and client.config is None else None
+    if client.http_manual:
+        # The connector is made before anything is pasted: only a call from the app shows it is really connected.
+        via = "connector" if active and client.id in seen else None
+    else:
+        # Apps whose settings we can't read count as connected once their connector exists.
+        via = "plugin" if plugin else "config" if entry else "connector" if active and client.config is None else None
     return {
         "id": client.id, "name": client.name, "method": client.method, "docs": client.docs, "site": client.site,
-        "note": client.note or None, "session": client.session, "restart_name": client.restart_as or client.name,
+        "note": _text(client.note, client.note_zh) or None, "session": client.session,
+        "restart_name": client.restart_as or client.name,
         "installed": installed(client, env) or bool(via),
         "connected": bool(via) and (active or connector is None),
         "via": via, "plugin": plugin,
@@ -518,7 +531,8 @@ def app_status(vault: Vault, client: Client, env: Env, known: dict | None = None
         "revoked": bool(connector and connector.revoked_at),
         "in_use": active and client.id in seen,
         "last_seen": seen.get(client.id) if active else None,
-        "has_connector": active, "description": client.description or None,
+        "has_connector": active, "description": _text(client.description, client.description_zh) or None,
+        "domestic": client.domestic,
     }
 
 
@@ -531,10 +545,10 @@ def _account_status(vault: Vault, client: Client) -> dict:
     linked = link is not None and link.serves(vault.root)
     return {
         "id": client.id, "name": client.name, "method": client.method, "docs": client.docs, "site": client.site,
-        "note": client.note or None, "session": False, "restart_name": client.name, "installed": False,
-        "connected": linked, "via": "account" if linked else None, "plugin": None, "broken": False,
-        "revoked": False, "in_use": False, "last_seen": None, "has_connector": False,
-        "description": client.description or None,
+        "note": _text(client.note, client.note_zh) or None, "session": False, "restart_name": client.name,
+        "installed": False, "connected": linked, "via": "account" if linked else None, "plugin": None,
+        "broken": False, "revoked": False, "in_use": False, "last_seen": None, "has_connector": False,
+        "description": _text(client.description, client.description_zh) or None, "domestic": False,
     }
 
 
@@ -592,16 +606,110 @@ def _command(vault: Vault, client: Client) -> list[str]:
     return stdio_command(vault.root, "my-app" if client.id == OTHER else client.id)
 
 
-def setup(vault: Vault, app_id: str, env: Env | None = None) -> dict:
+def _text(en: str, zh: str) -> str:
+    """The Chinese variant when the request is in Chinese and one was given, else the English one."""
+    return i18n.pick(en, zh)
+
+
+def _where(client: Client, env: Env) -> str:
+    if client.where or client.where_zh:
+        return _text(client.where, client.where_zh)
+    if client.config:
+        return str(client.config(env))
+    return msg(f"{client.name}'s MCP settings", f"{client.name} 的 MCP 设置")
+
+
+def setup(vault: Vault, app_id: str, env: Env | None = None, port: int | None = None) -> dict:
     """Instructions for doing it by hand: the snippet, where it goes, an install link, the app's docs."""
     client = get(app_id)
     env = env or Env.current()
+    if client.http_manual:
+        url = f"http://127.0.0.1:{_panel_port(vault, port)}/mcp"
+        guide = msg(
+            f"Server name: OpenMyMemo\nTransport: HTTP\nServer URL: {url}\n"
+            "Header name: Authorization\nHeader value: Bearer <press Set up to create a token>",
+            f"服务器名称：OpenMyMemo\n传输类型：HTTP\n服务器 URL：{url}\n"
+            "自定义 Headers 名称：Authorization\n自定义 Headers 值：Bearer <点「去配置」生成令牌>",
+        )
+        return {"id": client.id, "name": client.name, "snippet": guide, "path": None,
+                "where": _where(client, env) or None, "docs": client.docs, "link": None}
     cmd = _command(vault, client)
     label_url = client.link(cmd) if client.link else None
     return {"id": client.id, "name": client.name, "snippet": snippet(client, cmd),
             "path": str(client.config(env)) if client.config and client.method != "cli" else None,
-            "where": client.where or None, "docs": client.docs,
+            "where": _where(client, env) or None, "docs": client.docs,
             "link": {"label": label_url[0], "url": label_url[1]} if label_url else None}
+
+
+HTTP_MANUAL_APPS = frozenset({"doubao-work"})  # apps that only take an HTTP MCP connector (URL + bearer token)
+
+
+def _panel_port(vault: Vault, port: int | None) -> int:
+    """The port the panel serves this folder on: the one given, else the running panel found (8787..8796)."""
+    if port:
+        return port
+    import urllib.request
+
+    from .cloud import same_folder
+    from .snippets import PANEL_PORT
+
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    for candidate in range(PANEL_PORT, PANEL_PORT + 10):
+        try:
+            req = urllib.request.Request(f"http://127.0.0.1:{candidate}/api/state", headers={"X-OpenMyMemo": "1"})
+            with opener.open(req, timeout=0.5) as resp:
+                served = json.load(resp).get("vault")
+        except Exception:
+            continue
+        if isinstance(served, str) and same_folder(served, vault.root):
+            return candidate
+    return PANEL_PORT
+
+
+def _http_manual(vault: Vault, client: Client, env: Env, port: int | None = None) -> Result:
+    """Make (or reuse) an HTTP connector for an HTTP-only app and show a field-by-field setup guide."""
+    cons = Connectors(vault)
+    current = next((c for c in cons._load() if c.id == client.id), None)
+    token = None
+    if current is None or current.revoked_at:
+        _, token = cons.create(client.name, "http", connector_id=client.id)
+    url = f"http://127.0.0.1:{_panel_port(vault, port)}/mcp"
+    where = _where(client, env)
+    note = msg(
+        "Doubao Work: use Local computer mode; in Cloud computer mode tell it \"use the local environment for "
+        "this\" and it switches for the task, then returns to the cloud computer.",
+        "注意：豆包工作建议切到「本地电脑」模式；若当前在云电脑模式，请明确告诉它「用本机环境访问 127.0.0.1」，"
+        "它会临时切到本机环境执行（结束后回到云电脑）。",
+    )
+    if token:
+        guide = msg(
+            f"Server name: OpenMyMemo\nTransport: HTTP\nServer URL: {url}\n"
+            f"Header name: Authorization\nHeader value: Bearer {token}",
+            f"服务器名称：OpenMyMemo\n传输类型：HTTP\n服务器 URL：{url}\n"
+            f"自定义 Headers 名称：Authorization\n自定义 Headers 值：Bearer {token}",
+        )
+        message = msg(
+            f"An HTTP connector for {client.name} is ready (the token is shown only this once). Open {where}, add "
+            "a custom connector with the values below, save it and switch it on in the app. " + note,
+            f"已为 {client.name} 创建 HTTP 连接器（令牌只显示这一次，请妥善保存）。请在「{where}」中新建自定义连接器，"
+            "按下方内容逐项填写并保存，然后在应用内打开开关。" + note,
+        )
+    else:
+        guide = msg(
+            f"Server name: OpenMyMemo\nTransport: HTTP\nServer URL: {url}\n"
+            "Header name: Authorization\nHeader value: Bearer <regenerate the token to see it>",
+            f"服务器名称：OpenMyMemo\n传输类型：HTTP\n服务器 URL：{url}\n"
+            "自定义 Headers 名称：Authorization\n自定义 Headers 值：Bearer <请重新生成令牌>",
+        )
+        message = msg(
+            f"{client.name} already has an HTTP connector, and its token is shown only once. To get a new one: "
+            f"Connectors → {client.name} → Permissions → New token; the page then shows the full config with the "
+            "new token (the old one stops working). " + note,
+            f"{client.name} 的 HTTP 连接器已存在，出于安全考虑令牌只显示一次。如需重新获取："
+            f"左侧「连接器」→ {client.name} → 权限管理 → 点击「重新生成令牌」，页面会直接显示包含新令牌的完整配置"
+            "（旧令牌随即失效）。" + note,
+        )
+    return Result("manual", message, changed=token is not None, snippet=guide)
 
 
 def _manual(vault: Vault, client: Client, env: Env, why: str) -> Result:
@@ -611,7 +719,9 @@ def _manual(vault: Vault, client: Client, env: Env, why: str) -> Result:
 
 def _restart(client: Client) -> str:
     what = client.restart_as or client.name
-    return f"Start a new {what} session to finish." if client.session else f"Restart {what} to finish."
+    if client.session:
+        return msg(f"Start a new {what} session to finish.", f"请新开一个 {what} 会话以完成连接。")
+    return msg(f"Restart {what} to finish.", f"请重启 {what} 以完成连接。")
 
 
 def _grant(vault: Vault, client: Client, *, only_revoked: bool = False) -> None:
@@ -718,10 +828,12 @@ def _codex_hook(vault: Vault, env: Env, result: Result, plugin: bool) -> None:
         result.steps.append(CODEX_TRUST)
 
 
-def connect(vault: Vault, app_id: str, env: Env | None = None) -> Result:
+def connect(vault: Vault, app_id: str, env: Env | None = None, port: int | None = None) -> Result:
     """Connect an app: write its config (or run its own command), grant its connector, say what's left to do."""
     client = get(app_id)
     env = env or Env.current()
+    if client.http_manual:
+        return _http_manual(vault, client, env, port)
     cmd = _command(vault, client)
     if client.method == "account":
         return Result("manual", "OpenMyMemo Cloud links this computer to your MyMemo account: Sign in on the Connectors "
@@ -734,23 +846,27 @@ def connect(vault: Vault, app_id: str, env: Env | None = None) -> Result:
     plugin = _plugin(client, vault, env)
     try:
         if plugin:
-            result = Result("done", f"{client.name} is connected through {plugin}.")
+            result = Result("done", msg(f"{client.name} is connected through {plugin}.",
+                                        f"{client.name} 已通过 {plugin} 连接。"))
         elif client.method == "file":
             assert client.config is not None
             path = client.config(env)
             changed = (write_toml_entry(path, client.entry(cmd)) if client.fmt == "toml"
                        else write_json_entry(path, client.key, client.entry(cmd)))
-            result = Result("done", f"Added OpenMyMemo to {path}." if changed
-                            else f"{client.name} already has OpenMyMemo.", changed=changed, path=str(path))
+            result = Result("done", msg(f"Added OpenMyMemo to {path}.", f"已将 OpenMyMemo 添加到 {path}。") if changed
+                            else msg(f"{client.name} already has OpenMyMemo.",
+                                     f"{client.name} 里已经有 OpenMyMemo 了。"), changed=changed, path=str(path))
         elif client.method == "cli":
             result = _cli_connect(vault, client, env, cmd)
         else:
-            where = client.where or (str(client.config(env)) if client.config else f"{client.name}'s MCP settings")
-            result = _manual(vault, client, env, f"Paste this into {where}.")
+            result = _manual(vault, client, env, msg(f"Paste this into {_where(client, env)}.",
+                                                     f"请把下面的配置粘贴到 {_where(client, env)}。"))
     except Refused as e:
-        result = _manual(vault, client, env, f"{e} Paste this in yourself instead:")
+        result = _manual(vault, client, env, msg(f"{e} Paste this in yourself instead:",
+                                                 f"{e} 请手动粘贴下面的配置："))
     except OSError as e:
-        return Result("error", f"OpenMyMemo couldn't change {client.name}'s settings: {e.strerror or e}.",
+        return Result("error", msg(f"OpenMyMemo couldn't change {client.name}'s settings: {e.strerror or e}.",
+                                   f"OpenMyMemo 无法修改 {client.name} 的设置：{e.strerror or e}。"),
                       path=e.filename and str(e.filename))
     if client.id == "codex" and result.status == "done":
         _codex_hook(vault, env, result, bool(plugin))
@@ -759,9 +875,15 @@ def connect(vault: Vault, app_id: str, env: Env | None = None) -> Result:
         if result.changed:
             result.restart = True
             result.message += " " + _restart(client)
+            if client.id in ("workbuddy", "workbuddy-ai"):
+                app_name = "WorkBuddy.AI" if client.id == "workbuddy-ai" else "WorkBuddy"
+                result.message += msg(
+                    f" Then open Connectors in {app_name}, find OpenMyMemo and click Trust to turn it on.",
+                    f" 重启后请到 {app_name} 左侧「连接器」里找到 OpenMyMemo，点「信任」授权启用。")
     else:
         _grant(vault, client, only_revoked=True)  # the pasted config must work; its first call registers it
-        result.steps.append(_restart(client).replace("to finish", "afterwards"))
+        restart = _restart(client)
+        result.steps.append(restart if i18n.is_zh() else restart.replace("to finish", "afterwards"))
     return result
 
 
@@ -774,7 +896,7 @@ def disconnect(vault: Vault, app_id: str, env: Env | None = None) -> Result:
     if client.id == OTHER:
         return Result("manual", "Apps added by name are removed one by one: `openmymemo connector remove <id>`, "
                                 "or Remove in the panel.")
-    result = Result("done", f"Disconnected {client.name}.")
+    result = Result("done", msg(f"Disconnected {client.name}.", f"已断开 {client.name}。"))
     try:
         if client.method == "file" and client.config:
             path = client.config(env)
@@ -912,6 +1034,18 @@ def _b64(entry: dict, url: bool = False) -> str:
     return (base64.urlsafe_b64encode(raw) if url else base64.b64encode(raw)).decode()
 
 
+def _qoder_link(cmd: list[str]) -> tuple[str, str]:
+    """Qoder's official MCP install link (docs.qoder.com/zh/user-guide/deeplink, Qoder 0.2.21+).
+
+    The payload is one server entry encoded JSON → encodeURIComponent → base64 → encodeURIComponent; the
+    official postgres example is reproduced byte for byte in tests/test_clients.py.
+    """
+    raw = json.dumps(plain(cmd), separators=(",", ":"), ensure_ascii=False)
+    inner = quote(raw, safe="-_.!~*'()")
+    encoded = quote(base64.b64encode(inner.encode("ascii")).decode("ascii"), safe="-_.!~*'()")
+    return "Add to Qoder", f"qoder://aicoding.aicoding-deeplink/mcp/add?name={ENTRY}&config={encoded}"
+
+
 CLIENTS: list[Client] = [
     # https://modelcontextprotocol.io/docs/develop/connect-local-servers (config path and schema)
     # https://claude.com/docs/connectors/building/mcpb.md (the .mcpb extension)
@@ -1022,7 +1156,7 @@ CLIENTS: list[Client] = [
     # https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/ (~/.qwen/settings.json, comments allowed)
     Client("qwen-code", "Qwen Code", "file", docs="https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/",
            site="https://github.com/QwenLM/qwen-code", commands=("qwen",), dirs=(".qwen",),
-           config=lambda e: e.home / ".qwen/settings.json", fmt="jsonc", session=True),
+           config=lambda e: e.home / ".qwen/settings.json", fmt="jsonc", session=True, domestic=True),
     # https://ampcode.com/docs/customize/mcp and /docs/cli/settings: the flat key "amp.mcpServers".
     Client("amp", "Amp", "file", docs="https://ampcode.com/docs/customize/mcp", site="https://ampcode.com",
            commands=("amp",), dirs=(".config/amp",), config=lambda e: _json_or_jsonc(e.config / "amp/settings.json"),
@@ -1038,14 +1172,14 @@ CLIENTS: list[Client] = [
     # https://docs.trae.ai/ide/add-mcp-servers and /ide/mcp-server-install-links: no documented global file,
     # an official install link; the command may not contain spaces, so such a path runs through sh.
     Client("trae", "Trae", "manual", docs="https://docs.trae.ai/ide/add-mcp-servers", site="https://www.trae.ai",
-           bundles=("Trae.app",), dirs=(".trae",), entry=lambda cmd: _no_spaces(cmd),
+           bundles=("Trae.app",), dirs=(".trae",), entry=lambda cmd: _no_spaces(cmd), domestic=True,
            where="Trae's MCP settings (Add → Configure Manually)",
            link=lambda cmd: ("Add to Trae", "trae://trae.ai-ide/mcp-import?type=stdio&name=" + ENTRY
                                             + "&config=" + quote(_b64(_no_spaces(cmd))))),
     # https://docs.cherryai.com.cn/advanced-basic/extensions/mcp.md: servers live in the app's database. The
     # install link is from its source (src/main/services/protocol/handlers/mcpInstall.ts, v2.1.6).
     Client("cherry-studio", "Cherry Studio", "manual", docs="https://docs.cherryai.com.cn/advanced-basic/extensions/mcp.md",
-           site="https://www.cherry-ai.com", bundles=("Cherry Studio.app",),
+           site="https://www.cherry-ai.com", bundles=("Cherry Studio.app",), domestic=True,
            where="Settings → MCP → MCP Servers → Add → Import from JSON",
            link=lambda cmd: ("Add to Cherry Studio", "cherrystudio://mcp/install?servers="
                              + quote(_b64({"mcpServers": {ENTRY: {"type": "stdio", **plain(cmd)}}}, url=True)))),
@@ -1068,6 +1202,66 @@ CLIENTS: list[Client] = [
            site="https://antigravity.google", bundles=("Antigravity.app",),
            dirs=(".gemini/antigravity",),
            where="the agent panel: … → MCP Servers → Manage MCP Servers → View raw config"),
+    # ---- ShareMyMemo (2026): apps widely used in mainland China, listed first in the panel -------------------
+    # WorkBuddy (Tencent): ~/.workbuddy/mcp.json with `mcpServers` (checked on a real Windows install, v5.x).
+    Client("workbuddy", "WorkBuddy", "file", docs="https://www.workbuddy.cn/docs/workbuddy/Overview",
+           site="https://www.workbuddy.cn", dirs=(".workbuddy",),
+           config=lambda e: e.home / ".workbuddy/mcp.json", domestic=True,
+           note="Tencent WorkBuddy · stdio", note_zh="腾讯 WorkBuddy · stdio",
+           description="Tencent's desktop AI agent", description_zh="腾讯出品的桌面 AI 智能体"),
+    # WorkBuddy.AI: the same layout under ~/.workbuddy-ai/mcp.json (checked on a real Windows install).
+    Client("workbuddy-ai", "WorkBuddy.AI", "file", docs="https://www.workbuddy.cn/docs/workbuddy/Overview",
+           site="https://www.workbuddy.cn", dirs=(".workbuddy-ai",),
+           config=lambda e: e.home / ".workbuddy-ai/mcp.json", domestic=True,
+           note="WorkBuddy.AI · stdio", note_zh="WorkBuddy.AI · stdio",
+           description="WorkBuddy's international build", description_zh="WorkBuddy 国际版"),
+    # Doubao Work (ByteDance): custom connectors take an HTTP server (URL + bearer token) in the app.
+    Client("doubao-work", "豆包工作", "manual", docs="https://www.doubao.com/work/docs/zh-cn/articles/705018132598",
+           site="https://www.doubao.com/work", domestic=True, http_manual=True,
+           dirs=("AppData/Roaming/*oubao*", "AppData/Local/*oubao*", "AppData/Local/Programs/*oubao*",
+                 "AppData/Roaming/*豆包*", "AppData/Local/*豆包*", "AppData/Local/Programs/*豆包*"),
+           where="Doubao Work → Plugins & Skills → Connectors → Add → New custom connector",
+           where_zh="豆包工作 → 插件·技能·伙伴 → 连接器 → 添加 → 新建自定义连接器",
+           description="ByteDance's desktop AI agent (HTTP connector)",
+           description_zh="字节跳动出品的桌面 AI 智能体（HTTP 连接器）"),
+    # ZCode (Zhipu AI): ~/.zcode/cli/config.json, servers live under `mcp.servers`.
+    Client("zcode", "ZCode", "file", docs="https://zcode.z.ai", site="https://zcode.z.ai",
+           dirs=(".zcode",), config=lambda e: e.home / ".zcode/cli/config.json", fmt="jsonc",
+           key=("mcp", "servers"), domestic=True,
+           note="Zhipu AI · stdio", note_zh="智谱 AI · stdio",
+           description="Zhipu AI's coding agent", description_zh="智谱 AI 编程智能体"),
+    # Qoder (international, Alibaba): one-click install through its official DeepLink.
+    Client("qoder", "Qoder", "manual", docs="https://docs.qoder.com/zh/user-guide/deeplink",
+           site="https://qoder.com", domestic=True,
+           where="Qoder → Settings → MCP Servers → + Add (or use the one-click link)",
+           where_zh="Qoder → 设置 → MCP 服务 → 添加（或直接点一键添加）",
+           link=_qoder_link, description="Alibaba's coding agent (international)",
+           description_zh="阿里巴巴编程智能体（国际版）"),
+    # Qoder CN (qoder.com.cn), from Alibaba's official guide (2026-12-17): personal settings → MCP 服务 → +
+    # → JSON. STDIO or SSE, at most 10 MCP servers at once, agent mode with a project folder open; the config
+    # file path isn't documented, so it is pasted in the app.
+    Client("qoder-cn", "Qoder CN", "manual",
+           docs="https://help.aliyun.com/zh/lingma/qoder-cn/user-guide/guide-for-using-mcp",
+           site="https://www.qoder.com.cn", domestic=True,
+           where="Qoder CN → Personal settings → MCP Services → + → Add from config file (JSON)",
+           where_zh="Qoder CN → 个人设置 → MCP 服务 → + → 配置文件添加（JSON）",
+           description="Alibaba's coding agent for mainland China",
+           description_zh="阿里巴巴编程智能体（国内版）"),
+    # LobsterAI (NetEase Youdao): servers live in the app's SQLite database, so it is pasted and tested in the
+    # app; the Windows data folders were checked on a real install.
+    Client("lobsterai", "LobsterAI", "manual", docs="https://github.com/netease-youdao/LobsterAI",
+           site="https://github.com/netease-youdao/LobsterAI", domestic=True,
+           dirs=("AppData/Roaming/LobsterAI", "AppData/Local/lobsterai-updater",
+                 "Library/Application Support/LobsterAI"),
+           where="LobsterAI → Settings → MCP → Add (paste the JSON, then Test)",
+           where_zh="LobsterAI → 设置 → MCP 服务 → 添加（粘贴 JSON 后点「测试」）",
+           description="NetEase Youdao's desktop AI agent", description_zh="网易有道桌面 AI 智能体"),
+    # DuMate (Baidu): custom connectors are added by importing JSON in the app.
+    Client("dumate", "DuMate", "manual", docs="https://cloud.baidu.com/doc/Dumate/s/xmmu7qrvo",
+           site="https://dumate.cn", domestic=True,
+           where="DuMate → Plugins & Skills → + Add → Custom connector → Import JSON",
+           where_zh="DuMate → 插件·技能 → + 添加 → 自定义连接器 → JSON 导入",
+           description="Baidu's desktop AI agent", description_zh="百度出品的桌面 AI 智能体"),
 ]
 
 CLIENTS.append(

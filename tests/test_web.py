@@ -67,6 +67,22 @@ def test_delete_archived_memory_permanently(vault, api):
     assert api.delete("/api/memories/doc:" + doc["slug"], headers=H).status_code == 400
 
 
+def test_score_and_brief_follow_the_panel_language(vault, api):
+    zh = {**H, "X-OpenMyMemo-Lang": "zh-CN"}
+    s = api.get("/api/score", headers=zh).json()
+    assert s["level"] == "优秀"
+    assert [a["name"] for a in s["areas"]] == ["敏感信息", "应用访问", "审核习惯", "记忆维护", "备份"]
+    en = api.get("/api/score", headers=H).json()
+    assert en["level"] == "Excellent"
+    assert en["areas"][0]["name"] == "Sensitive information"
+    # A memory with a password pattern: the issue text is Chinese only when the header asks for it.
+    api.post("/api/memories", headers=H, json={"topic": "work", "content": "password: hunter2hunter2"})
+    zh_issues = api.get("/api/score", headers=zh).json()["issues"]
+    assert any("密码" in i["message"] for i in zh_issues)
+    en_issues = api.get("/api/score", headers=H).json()["issues"]
+    assert any("password" in i["message"] for i in en_issues)
+
+
 def test_update_and_archive_refuse_a_memory_that_moved_on(vault, api):
     m = api.post("/api/memories", headers=H, json={"topic": "identity", "content": "Prefers Sam"}).json()
     assert m["version"] == 1

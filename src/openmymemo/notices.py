@@ -19,6 +19,7 @@ import json
 from datetime import UTC, datetime, time, timedelta
 
 from . import brief, score
+from .i18n import msg
 from .proposals import Proposals
 from .vault import Vault, _atomic_write, _read_json
 
@@ -65,7 +66,8 @@ def due(vault: Vault, *, kinds: tuple[str, ...] = KINDS, brief_at: time = time(9
             b = brief.build(vault, day, now=now)
             if not b["quiet"]:
                 out.append({"id": f"brief:{day.isoformat()}", "kind": "brief",
-                            "title": "Yesterday in your memory", "body": brief.counts_line(b)})
+                            "title": msg("Yesterday in your memory", "昨天的记忆"),
+                            "body": brief.counts_line(b)})
 
     if "waiting" in kinds:
         week = "{}-W{:02d}".format(*local.isocalendar()[:2])
@@ -74,9 +76,12 @@ def due(vault: Vault, *, kinds: tuple[str, ...] = KINDS, brief_at: time = time(9
             old = sum(1 for p in Proposals(vault).list("pending")
                       if (t := _when(p.created_at)) and t < cutoff)
             if old:
-                out.append({"id": f"waiting:{week}", "kind": "waiting", "title": "Changes are waiting for you",
-                            "body": f"{old} {'change has' if old == 1 else 'changes have'} waited more than "
-                                    f"{WAIT_DAYS} days for your decision."})
+                out.append({"id": f"waiting:{week}", "kind": "waiting",
+                            "title": msg("Changes are waiting for you", "有修改在等你确认"),
+                            "body": msg(
+                                f"{old} {'change has' if old == 1 else 'changes have'} waited more than "
+                                f"{WAIT_DAYS} days for your decision.",
+                                f"有 {old} 条修改等待你的决定超过 {WAIT_DAYS} 天。")})
 
     if "safety" in kinds:
         current = [i for i in score.compute(vault, now=now)["issues"]
@@ -86,9 +91,10 @@ def due(vault: Vault, *, kinds: tuple[str, ...] = KINDS, brief_at: time = time(9
         else:
             new = [i for i in current if i["id"] not in set(state["safety"])]
             if new:
-                body = _safety_line(new[0]) if len(new) == 1 else f"{len(new)} new things to check on Home."
+                body = _safety_line(new[0]) if len(new) == 1 else msg(
+                    f"{len(new)} new things to check on Home.", f"首页有 {len(new)} 项新的安全检查需要处理。")
                 out.append({"id": "safety:" + ",".join(sorted(i["id"] for i in new)), "kind": "safety",
-                            "title": "Memory safety", "body": body})
+                            "title": msg("Memory safety", "记忆安全"), "body": body})
     return out
 
 
@@ -96,8 +102,10 @@ def _safety_line(issue: dict) -> str:
     """A safety alert's text: the kind of secret or the app's name, never a topic title (it may be personal)."""
     if issue["id"].startswith("secret:"):
         kind = issue["id"].rsplit(":", 1)[-1]
-        return f"A memory looks like it contains {score.KIND_NAMES.get(kind, 'something sensitive')}."
-    return issue["message"]  # "<app> can read your private topics."
+        return msg(
+            f"A memory looks like it contains {score.KIND_NAMES.get(kind, 'something sensitive')}.",
+            f"有一条记忆似乎包含{score.KIND_NAMES_ZH.get(kind, '敏感信息')}。")
+    return issue["message"]  # "<app> can read your private topics." (already in the panel's language)
 
 
 def sent(vault: Vault, notice_id: str) -> None:

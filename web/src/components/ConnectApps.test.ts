@@ -159,6 +159,35 @@ describe("ConnectApps", () => {
     expect(w.emitted("connected")).toBeUndefined(); // nothing is connected until the person pastes it
   });
 
+  it("lists apps popular in China first and filters between groups", async () => {
+    api.apps.mockImplementation(async () => ({
+      system: "darwin",
+      apps: [
+        app("cursor", "Cursor", { installed: true }),
+        app("workbuddy", "WorkBuddy", { installed: true, domestic: true }),
+        app("qoder", "Qoder", { method: "manual", domestic: true }),
+        app("zed", "Zed", { method: "manual" }),
+      ],
+      custom: [],
+    }));
+    const w = mount(ConnectApps, { props: { compact: false } });
+    await flushPromises();
+    const order = w.findAll(".font-semibold").map((x) => x.text()).filter((t) => /WorkBuddy|Cursor|Qoder|Zed/.test(t));
+    expect(order[0]).toContain("WorkBuddy");
+    expect(order[1]).toContain("Cursor");
+    const tab = (label: string) => w.findAll("button").find((b) => b.text() === label)!;
+    await tab("Popular in China").trigger("click");
+    expect(w.text()).toContain("WorkBuddy");
+    expect(w.text()).toContain("Qoder");
+    expect(w.text()).not.toContain("Cursor");
+    await tab("International").trigger("click");
+    expect(w.text()).toContain("Cursor");
+    expect(w.text()).not.toContain("WorkBuddy");
+    await tab("All").trigger("click");
+    expect(w.text()).toContain("WorkBuddy");
+    expect(w.text()).toContain("Cursor");
+  });
+
   it("offers permissions for connected apps only when the page provides them", async () => {
     const connector = {
       id: "cursor", name: "Cursor", kind: "stdio" as const, read_topics: "all" as const, include_private: false,

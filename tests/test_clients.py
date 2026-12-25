@@ -986,3 +986,72 @@ def test_install_links_open_the_app_and_never_send_paths_to_a_website():
     assert links  # Cursor, VS Code, LM Studio, Trae, Cherry Studio
     for app_id, url in links.items():
         assert urlsplit(url).scheme not in ("http", "https"), app_id
+
+
+# ---- ShareMyMemo (2026): apps widely used in mainland China, and messages in the panel's language ---------
+
+
+def test_qoder_link_reproduces_the_official_postgres_example():
+    label, url = clients._qoder_link(
+        ["npx", "-y", "@modelcontextprotocol/server-postgres", "postgresql://localhost/mydb"])
+    assert label == "Add to Qoder"
+    official = ("qoder://aicoding.aicoding-deeplink/mcp/add?name=postgres&config=JTdCJTIyY29tbWFuZCUyMiUzQSUyMm5weCUyMiUyQyUy"
+                "MmFyZ3MlMjIlM0ElNUIlMjIteSUyMiUyQyUyMiU0MG1vZGVsY29udGV4dHByb3RvY29sJTJGc2VydmVyLXBvc3RncmVz"
+                "JTIyJTJDJTIycG9zdGdyZXNxbCUzQSUyRiUyRmxvY2FsaG9zdCUyRm15ZGIlMjIlNUQlN0Q%3D")
+    assert url == official.replace("name=postgres", "name=openmymemo")
+
+
+def test_doubao_work_gets_an_http_connector_on_the_real_panel_port(vault, env):
+    res = clients.connect(vault, "doubao-work", env, port=8788)
+    assert res.status == "manual" and res.changed
+    assert "http://127.0.0.1:8788/mcp" in res.snippet
+    token = res.snippet.rsplit("Bearer ", 1)[1].strip()
+    assert token.startswith("omm_")
+    c = Connectors(vault).get("doubao-work")
+    assert c.kind == "http" and c.write == "propose"
+    # A connector made ahead of time isn't "connected" until the app itself has called once.
+    row = clients.app_status(vault, clients.get("doubao-work"), env)
+    assert row["has_connector"] and not row["connected"]
+    vault.log_activity("doubao-work", "context")
+    assert clients.app_status(vault, clients.get("doubao-work"), env)["connected"]
+    # Next time the token is not shown again; the guide points at the panel's own port and how to rotate it.
+    again = clients.connect(vault, "doubao-work", env, port=8789)
+    assert again.status == "manual" and not again.changed
+    assert "omm_" not in again.snippet and "http://127.0.0.1:8789/mcp" in again.snippet
+    assert "New token" in again.message
+
+
+def test_zcode_config_lives_under_mcp_servers(vault, env):
+    assert clients.connect(vault, "zcode", env).status == "done"
+    data = json.loads((env.home / ".zcode/cli/config.json").read_text())
+    assert data["mcp"]["servers"]["openmymemo"] == entry_for(vault, "zcode")
+
+
+def test_workbuddy_connect_hints_trusting_it_in_the_app(vault, env):
+    res = clients.connect(vault, "workbuddy", env)
+    assert res.status == "done" and "click Trust" in res.message and "Connectors" in res.message
+
+
+def test_domestic_apps_are_marked_and_listed(vault, env):
+    rows = {r["id"]: r for r in clients.catalog(vault, env)}
+    for app_id in ("workbuddy", "workbuddy-ai", "doubao-work", "zcode", "qoder", "qoder-cn", "lobsterai",
+                   "dumate", "cherry-studio", "trae", "qwen-code"):
+        assert rows[app_id]["domestic"] is True, app_id
+    assert rows["claude-desktop"]["domestic"] is False
+    assert rows["qoder"]["docs"] == "https://docs.qoder.com/zh/user-guide/deeplink"
+
+
+def test_server_messages_follow_the_panel_language(vault, env):
+    api = TestClient(create_api(vault, 8788), base_url="http://127.0.0.1:8788")
+    zh = {**H, "X-OpenMyMemo-Lang": "zh-CN"}
+    r = api.post("/api/clients/doubao-work/connect", headers=zh)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["result"]["status"] == "manual"
+    assert "服务器 URL：http://127.0.0.1:8788/mcp" in body["result"]["snippet"]
+    assert "新建自定义连接器" in body["result"]["message"]
+    assert body["app"]["description"] == "字节跳动出品的桌面 AI 智能体（HTTP 连接器）"
+    # English without the header, and setup guides use this panel's port too.
+    r2 = api.post("/api/clients/qoder-cn/connect", headers=H)
+    assert r2.status_code == 200 and "Personal settings" in r2.json()["result"]["message"]
+    assert api.get("/api/clients/doubao-work/setup", headers=zh).json()["snippet"].startswith("服务器名称：OpenMyMemo")

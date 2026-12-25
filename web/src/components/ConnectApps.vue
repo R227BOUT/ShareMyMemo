@@ -75,7 +75,19 @@ function live(a: AppStatus): AppStatus {
 }
 
 const mac = computed(() => catalog.value?.system === "darwin");
-const apps = computed(() => (catalog.value?.apps ?? []).filter((a) => a.id !== OTHER && a.method !== "account").map(live));
+const FILTERS = ["all", "domestic", "overseas"] as const;
+type AppFilter = (typeof FILTERS)[number];
+const FILTER_LABELS: Record<AppFilter, string> = {
+  all: "apps.filterAll", domestic: "apps.filterDomestic", overseas: "apps.filterOverseas",
+};
+/** Apps popular in mainland China come first; the filter tabs narrow the list to one group. */
+const filter = ref<AppFilter>("all");
+const apps = computed(() => {
+  const all = (catalog.value?.apps ?? []).filter((a) => a.id !== OTHER && a.method !== "account").map(live);
+  const domestic = all.filter((a) => a.domestic);
+  const overseas = all.filter((a) => !a.domestic);
+  return filter.value === "domestic" ? domestic : filter.value === "overseas" ? overseas : [...domestic, ...overseas];
+});
 /** OpenMyMemo Cloud, when this installation's catalog has it. */
 const cloud = computed(() => (props.compact ? null : catalog.value?.apps.find((a) => a.method === "account") ?? null));
 const other = computed(() => catalog.value?.apps.find((a) => a.id === OTHER) ?? null);
@@ -109,7 +121,10 @@ const sections = computed<Section[]>(() => {
     custom: custom.value, other: false, empty: none ? t(mac.value ? "apps.noneFound" : "apps.noneFoundPc") : null,
   }];
   if (!props.compact || showAll.value) {
-    list.push({ id: "more", title: t("apps.more"), apps: elsewhere.value, custom: [], other: !!other.value, empty: null });
+    const showOther = filter.value === "all" && !!other.value;
+    if (elsewhere.value.length || showOther) {
+      list.push({ id: "more", title: t("apps.more"), apps: elsewhere.value, custom: [], other: showOther, empty: null });
+    }
   }
   return list;
 });
@@ -225,6 +240,21 @@ defineExpose({ addOther, disconnect, reload: load });
       {{ failed ? t("apps.loadError") : t("common.loading") }}
     </div>
 
+    <div v-if="!compact && catalog" class="seg w-fit" role="radiogroup" :aria-label="t('apps.filterLabel')">
+      <button
+        v-for="f in FILTERS"
+        :key="f"
+        type="button"
+        class="seg-item"
+        :class="{ 'is-on': filter === f }"
+        role="radio"
+        :aria-checked="filter === f"
+        @click="filter = f"
+      >
+        {{ t(FILTER_LABELS[f]) }}
+      </button>
+    </div>
+
     <template v-for="(s, i) in sections" :key="s.id">
       <section class="space-y-2">
         <h3 v-if="!compact" class="label px-1">{{ s.title }}</h3>
@@ -235,7 +265,7 @@ defineExpose({ addOther, disconnect, reload: load });
             <div class="flex items-center gap-3 px-4.5 py-3">
               <span class="avatar size-[34px] text-sm" :class="{ 'avatar-on': a.connected }" aria-hidden="true">{{ a.name.slice(0, 1) }}</span>
               <div class="min-w-0 flex-1">
-                <div class="truncate font-semibold">{{ a.name }}<span v-if="a.note" class="font-normal text-muted"> · {{ a.note }}</span></div>
+                <div class="truncate font-semibold">{{ a.name }}<span v-if="a.domestic" class="ml-1.5 inline-block rounded-full bg-accent-soft px-1.5 py-px align-middle text-[10px] font-medium text-accent">{{ t("apps.domesticGroup") }}</span><span v-if="a.note" class="font-normal text-muted"> · {{ a.note }}</span></div>
                 <div class="flex items-center gap-1.5 text-[13px] text-muted">
                   <span class="dot" :class="DOT[status(a).tone]" aria-hidden="true" />
                   <span class="truncate">{{ status(a).text }}</span>

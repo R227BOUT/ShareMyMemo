@@ -980,6 +980,7 @@ const en: Record<string, string> = {
   "mem.deletedForever": "Archived memory permanently deleted",
   "mem.archivedToggle": "Archived ({n})",
   "mem.archivedToggleHelp": "Show archived memories (click again to return to active memories)",
+  "apps.filterLabel": "Filter apps",
   "apps.filterAll": "All",
   "apps.filterDomestic": "Popular in China",
   "apps.filterOverseas": "International",

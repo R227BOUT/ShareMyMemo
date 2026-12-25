@@ -980,6 +980,7 @@ const zhCN: Record<string, string> = {
   "mem.deletedForever": "已彻底删除这条归档记忆",
   "mem.archivedToggle": "已归档 ({n})",
   "mem.archivedToggleHelp": "查看全部已归档记忆（再点一次返回正常记忆）",
+  "apps.filterLabel": "筛选应用",
   "apps.filterAll": "全部",
   "apps.filterDomestic": "国内常用",
   "apps.filterOverseas": "海外工具",
