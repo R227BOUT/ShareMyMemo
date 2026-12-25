@@ -6,6 +6,7 @@ const zhCN: Record<string, string> = {
   "nav.changes": "变更",
   "nav.context": "AI 看到的内容",
   "nav.connectors": "连接器",
+  "nav.playbook": "场景话术",
   "nav.activity": "动态记录",
   "nav.import": "导入与导出",
   "nav.contextShort": "AI 视图",
@@ -985,7 +986,22 @@ const zhCN: Record<string, string> = {
   "apps.filterDomestic": "国内常用",
   "apps.filterOverseas": "海外工具",
   "apps.domesticGroup": "国内常用",
-  "apps.moreGroup": "海外与更多工具"
+  "apps.moreGroup": "海外与更多工具",
+  "pb.subtitle": "把项目在多个 AI 之间交接、随手查记改、纠正 AI 的话术，点一下复制就能用",
+  "pb.groupsLabel": "话术分组",
+  "pb.all": "全部",
+  "pb.search": "搜索场景或关键词…",
+  "pb.searchLabel": "搜索话术",
+  "pb.count": "{n} 个场景",
+  "pb.when": "什么时候用",
+  "pb.copyPrompt": "复制这段话术",
+  "pb.again": "它没真写进去时，补这句",
+  "pb.expect": "正常会怎么回你",
+  "pb.tip": "提示",
+  "pb.empty": "没有匹配的场景，换个关键词试试。",
+  "pb.copyRules": "复制规矩全文",
+  "pb.shortcutCopy": "复制口令",
+  "pb.rulesBadge": "贴一次长期管用"
 };
 
 export default zhCN;

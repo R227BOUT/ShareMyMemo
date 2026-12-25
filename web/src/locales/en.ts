@@ -6,6 +6,7 @@ const en: Record<string, string> = {
   "nav.changes": "Changes",
   "nav.context": "What AI sees",
   "nav.connectors": "Connectors",
+  "nav.playbook": "Playbook",
   "nav.activity": "Activity",
   "nav.import": "Import & export",
   "nav.contextShort": "AI sees",
@@ -985,7 +986,22 @@ const en: Record<string, string> = {
   "apps.filterDomestic": "Popular in China",
   "apps.filterOverseas": "International",
   "apps.domesticGroup": "Popular in China",
-  "apps.moreGroup": "More AI tools"
+  "apps.moreGroup": "More AI tools",
+  "pb.subtitle": "Copy-and-paste prompts for handing work between AIs, recalling decisions and keeping your memory tidy",
+  "pb.groupsLabel": "Scenario groups",
+  "pb.all": "All",
+  "pb.search": "Search scenarios…",
+  "pb.searchLabel": "Search scenarios",
+  "pb.count": "{n} scenarios",
+  "pb.when": "When to use it",
+  "pb.copyPrompt": "Copy this prompt",
+  "pb.again": "If it only answered in chat, send this next",
+  "pb.expect": "What a normal reply looks like",
+  "pb.tip": "Tip",
+  "pb.empty": "No matching scenario. Try another keyword.",
+  "pb.copyRules": "Copy the rules text",
+  "pb.shortcutCopy": "Copy command",
+  "pb.rulesBadge": "One-time setup"
 };
 
 export default en;

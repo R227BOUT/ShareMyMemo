@@ -29,6 +29,7 @@ export const ICONS = {
   filter: `<path ${S} d="M5 7h14M8 12h8M11 17h2"/>`,
   sliders: `<path ${S} d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle ${S} cx="16" cy="7" r="2"/><circle ${S} cx="10" cy="17" r="2"/>`,
   grid: `<rect ${S} x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect ${S} x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect ${S} x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect ${S} x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>`,
+  chat: `<path ${S} d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v6A2.5 2.5 0 0 1 17.5 15H11l-4.5 4v-4.2A2.5 2.5 0 0 1 4 12.4z"/><path ${S} d="M8.5 8.5h7M8.5 11.5h4"/>`,
 } as const;
 
 export type IconName = keyof typeof ICONS;

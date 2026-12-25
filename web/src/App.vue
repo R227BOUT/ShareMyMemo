@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import AppIcon from "./components/AppIcon.vue";
 import AppToast from "./components/AppToast.vue";
 import DesktopSidebar from "./components/DesktopSidebar.vue";
@@ -22,7 +22,10 @@ import MemoriesDesktopView from "./views/MemoriesDesktopView.vue";
 import MemoriesView from "./views/MemoriesView.vue";
 import WelcomeView from "./views/WelcomeView.vue";
 
-const ROUTES = ["home", "memories", "documents", "changes", "context", "connectors", "activity", "import", "welcome"] as const;
+/** The playbook holds long bilingual prompt texts: load it only when the page is opened. */
+const PlaybookView = defineAsyncComponent(() => import("./views/PlaybookView.vue"));
+
+const ROUTES = ["home", "memories", "documents", "changes", "context", "connectors", "playbook", "activity", "import", "welcome"] as const;
 type Route = (typeof ROUTES)[number];
 /** Old names that links in the wild (MCP results, docs) still use. */
 const ALIASES: Record<string, Route> = { review: "changes" };
@@ -99,6 +102,7 @@ const nav = computed<NavItem[]>(() => [
   { id: "changes", label: t("nav.changes"), icon: "changes", badge: toReview.value || null, alert: toReview.value > 0 },
   { id: "context", label: t("nav.context"), icon: "eye" },
   { id: "connectors", label: t("nav.connectors"), icon: "plug", badge: store.connectors.length || null },
+  { id: "playbook", label: t("nav.playbook"), icon: "chat" },
   { id: "activity", label: t("nav.activity"), icon: "clock" },
   { id: "import", label: t("nav.import"), icon: "download" },
 ]);
@@ -135,6 +139,7 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
             <ChangesView v-else-if="current.route === 'changes'" :initial-tab="current.param" />
             <ContextView v-else-if="current.route === 'context'" :initial-connector="current.param" />
             <ConnectorsView v-else-if="current.route === 'connectors'" :initial-connector="current.param" />
+            <PlaybookView v-else-if="current.route === 'playbook'" />
             <ActivityView v-else-if="current.route === 'activity'" />
             <ImportView v-else-if="current.route === 'import'" />
             <WelcomeView v-else-if="current.route === 'welcome'" :initial-step="current.param" />
@@ -199,6 +204,7 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
           <ChangesView v-else-if="current.route === 'changes'" :initial-tab="current.param" />
           <ContextView v-else-if="current.route === 'context'" :initial-connector="current.param" />
           <ConnectorsView v-else-if="current.route === 'connectors'" :initial-connector="current.param" />
+          <PlaybookView v-else-if="current.route === 'playbook'" />
           <ActivityView v-else-if="current.route === 'activity'" />
           <ImportView v-else-if="current.route === 'import'" />
           <WelcomeView v-else-if="current.route === 'welcome'" :initial-step="current.param" />
