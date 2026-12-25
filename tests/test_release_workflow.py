@@ -37,8 +37,7 @@ def published(tmp_path: Path, files: list[str]) -> list[str]:
 
 
 RELEASE = ["ShareMyMemo-0.3.0-arm64.dmg", "ShareMyMemo-0.3.0-x86_64.dmg", "ShareMyMemo-0.3.0-x64-setup.exe",
-           "ShareMyMemo-0.3.0-arm64-offline.dmg", "ShareMyMemo-0.3.0-x86_64-offline.dmg",
-           "ShareMyMemo-0.3.0-x64-offline-setup.exe", "SHA256SUMS.txt"]
+           "SHA256SUMS.txt"]
 
 
 def test_without_the_updater_key_only_the_release_files_are_uploaded(tmp_path):
@@ -51,16 +50,11 @@ def test_with_the_updater_key_the_update_files_and_manifest_are_uploaded_too(tmp
     assert sorted(uploaded) == sorted(f"dist/{n}" for n in [*RELEASE, *signed]), "no .sig: they're in latest.json"
 
 
-def test_the_offline_builds_are_released_but_not_offered_as_updates():
+def test_only_standard_builds_are_released():
     jobs = yaml.safe_load((ROOT / ".github/workflows/release.yml").read_text())["jobs"]
-    assert {"mac-offline", "windows-offline"} <= set(jobs["release"]["needs"])
-    downloads = [s.get("with", {}).get("name") for s in jobs["release"]["steps"] if str(s.get("uses", "")).startswith("actions/download-artifact")]
-    assert "sharemymemo-windows-offline" in downloads
-    assert any("sharemymemo-dmg-" in str(s.get("with", {}).get("pattern", "")) for s in jobs["release"]["steps"])
-    # The offline jobs carry the bundle as a resource folder next to the core and build no updater files.
-    for name in ("mac-offline", "windows-offline"):
-        builds = [s for s in jobs[name]["steps"] if s.get("name", "").startswith("Build the app")]
-        assert len(builds) == 1
-        assert '"offline/":"offline/"' in builds[0]["run"] and '"createUpdaterArtifacts":false' in builds[0]["run"]
-    uploads = {s["with"]["name"] for name in ("mac-offline", "windows-offline") for s in jobs[name]["steps"] if "with" in s and "name" in s["with"] and s.get("uses", "").startswith("actions/upload-artifact")}
-    assert uploads == {"sharemymemo-dmg-${{ matrix.arch }}-offline", "sharemymemo-windows-offline"}
+    assert "mac-offline" not in jobs and "windows-offline" not in jobs
+    assert set(jobs["release"]["needs"]) == {"mac", "windows"}
+    steps = [s for s in jobs["release"]["steps"] if str(s.get("uses", "")).startswith("actions/download-artifact")]
+    names = {s.get("with", {}).get("name") for s in steps}
+    patterns = {s.get("with", {}).get("pattern") for s in steps}
+    assert names == {"sharemymemo-windows"} and patterns == {"sharemymemo-dmg-*"}
