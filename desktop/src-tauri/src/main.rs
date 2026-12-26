@@ -290,7 +290,7 @@ fn splash_status(app: &AppHandle, status: &str, detail: &str, kind: &str) {
     let shared = app.state::<Arc<Shared>>();
     let line = format!("{status} {detail}");
     if *shared.last_status.lock().unwrap() != line {
-        eprintln!("OpenMyMemo: {line}");
+        eprintln!("ShareMyMemo: {line}");
         *shared.last_status.lock().unwrap() = line;
     }
     if let Some(w) = main_window(app) {
@@ -688,6 +688,10 @@ fn monitor(app: AppHandle, paths: Paths) {
         let on_splash = shared.port.load(Ordering::SeqCst) == 0;
         let status_app = app.clone();
         let status = move |s: &str, d: &str| splash_status(&status_app, s, d, "");
+        // ShareMyMemo (2026): show a clear first-start stage immediately, before the slower setup steps report in.
+        if on_splash && failures == 0 {
+            splash_status(&app, "Checking ShareMyMemo\u{2026}", "Checking the Python runtime and local service.", "");
+        }
         match core.ensure(&status) {
             Ok((port, state)) => {
                 failures = 0;

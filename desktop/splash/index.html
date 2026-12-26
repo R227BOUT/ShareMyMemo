@@ -1,83 +1,384 @@
 <!doctype html>
-<!-- Modified by ShareMyMemo (2026): page title and ShareMyMemo branding. -->
-<html lang="en">
+<!-- Modified by ShareMyMemo (2026): ShareMyMemo branding, bilingual first-start progress page with steps and progress bar. -->
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ShareMyMemo</title>
 <style>
   /* Shown while the app sets up and starts its local server; main.rs fills in the status. Same tokens as the panel. */
-  :root { --ground: #ffffff; --ink: #1d1d1f; --muted: #6e6e73; --track: rgb(0 0 0 / 0.08); --accent: #0071e3; --danger: #c0392b; color-scheme: light dark; }
-  @media (prefers-color-scheme: dark) {
-    :root { --ground: #1e1e1f; --ink: #f5f5f7; --muted: #98989d; --track: rgb(255 255 255 / 0.12); --accent: #0a84ff; --danger: #ff6961; }
+  :root {
+    --ground: #f5f5f7; --card: #ffffff; --ink: #1d1d1f; --ink-2: #515154; --muted: #6e6e73;
+    --track: rgb(0 0 0 / 0.08); --line: rgb(0 0 0 / 0.08); --soft: #f5f5f7;
+    --accent: #0071e3; --accent-2: #0a84ff; --fresh: #1b7a3e; --danger: #c0392b; --wait: #b26a00;
+    color-scheme: light dark;
   }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #09090b; --card: #18181b; --ink: #f4f4f5; --ink-2: #d4d4d8; --muted: #a1a1aa;
+      --track: rgb(255 255 255 / 0.1); --line: rgb(255 255 255 / 0.09); --soft: rgb(255 255 255 / 0.045);
+      --accent: #0a84ff; --accent-2: #60a5fa; --fresh: #5ee07f; --danger: #ff8a84; --wait: #ffb340;
+    }
+  }
+  * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
   body {
-    display: flex; align-items: center; justify-content: center; background: var(--ground); color: var(--ink);
-    font: 13px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; -webkit-font-smoothing: antialiased;
-    -webkit-user-select: none; user-select: none; cursor: default;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+    background: radial-gradient(1200px 600px at 50% -10%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%), var(--ground);
+    color: var(--ink); font: 13.5px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none; cursor: default;
   }
-  main { display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 380px; padding: 0 24px; text-align: center; }
-  img { width: 72px; height: 72px; }
-  h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
-  p { margin: 0; color: var(--muted); }
-  .bar { width: 160px; height: 4px; border-radius: 999px; background: var(--track); overflow: hidden; }
-  .bar span { display: block; width: 40%; height: 100%; border-radius: inherit; background: var(--accent); animation: slide 1.2s ease-in-out infinite; }
-  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
-  body.error .bar, body.offline .bar { display: none; }
-  .actions { display: none; gap: 8px; justify-content: center; flex-wrap: wrap; }
-  body.error .actions, body.offline .actions { display: flex; }
-  button {
-    display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border: 0; border-radius: 8px;
-    background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: default;
+  .drag { position: fixed; inset: 0 0 auto 0; height: 52px; }
+  .card {
+    width: min(480px, calc(100vw - 32px)); padding: 26px 26px 22px; border-radius: 20px;
+    background: var(--card); border: 1px solid var(--line);
+    box-shadow: 0 20px 60px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.05);
+    display: flex; flex-direction: column; gap: 18px;
   }
-  button.secondary { background: var(--track); color: var(--ink); }
-  body.offline #choose { display: none; }
+  .brand { display: flex; align-items: center; gap: 13px; }
+  .brand img { width: 52px; height: 52px; border-radius: 13px; flex: none; }
+  .brand h1 { margin: 0; font-size: 19px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
+  .brand p { margin: 3px 0 0; color: var(--muted); font-size: 12.5px; }
+  .status-row { display: flex; align-items: flex-start; gap: 11px; }
+  .spinner {
+    width: 18px; height: 18px; margin-top: 2px; flex: none; border-radius: 999px;
+    border: 2px solid var(--track); border-top-color: var(--accent); animation: spin 0.85s linear infinite;
+  }
+  body.error .spinner, body.offline .spinner { display: none; }
+  .icon-state { display: none; width: 18px; height: 18px; margin-top: 2px; flex: none; border-radius: 999px; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; }
+  body.error .icon-state, body.offline .icon-state { display: inline-flex; background: var(--danger); }
+  body.offline .icon-state { background: var(--wait); }
+  #status { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+  #detail { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.6; min-height: 20px; }
   body.error #status { color: var(--danger); }
-  #detail { font-size: 12px; }
+  body.offline #status { color: var(--wait); }
+  .progress-wrap { display: flex; flex-direction: column; gap: 7px; }
+  .bar { position: relative; height: 8px; border-radius: 999px; background: var(--track); overflow: hidden; }
+  .bar span {
+    display: block; height: 100%; width: 5%; border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent));
+    background-size: 200% 100%;
+    transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: shimmer 1.8s linear infinite;
+  }
+  body.error .bar span, body.offline .bar span { background: var(--danger); animation: none; }
+  body.offline .bar span { background: var(--wait); }
+  body.error .progress-wrap, body.offline .progress-wrap { display: none; }
+  .meta { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12px; }
+  #percent { font-variant-numeric: tabular-nums; }
+  .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+  .steps li { display: flex; align-items: flex-start; gap: 10px; color: var(--muted); transition: color 0.2s ease; }
+  .steps .dot {
+    width: 18px; height: 18px; margin-top: 1px; flex: none; border-radius: 999px;
+    border: 1.5px solid var(--line); display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: transparent; transition: all 0.2s ease;
+  }
+  .steps li.active { color: var(--ink); }
+  .steps li.active .dot { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+  .steps li.active .dot::after { content: ""; width: 7px; height: 7px; border-radius: 999px; background: var(--accent); animation: pulse 1.4s ease-in-out infinite; }
+  .steps li.done { color: var(--ink-2); }
+  .steps li.done .dot { border-color: var(--fresh); background: var(--fresh); color: var(--card); }
+  .steps li.done .dot::after { content: "✓"; }
+  .steps li.fail .dot { border-color: var(--danger); background: var(--danger); color: #fff; }
+  .steps li.fail .dot::after { content: "!"; }
+  .steps strong { display: block; font-size: 13px; font-weight: 600; }
+  .steps small { display: block; font-size: 12px; line-height: 1.45; color: var(--muted); }
+  .hint {
+    margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--soft);
+    color: var(--ink-2); font-size: 12px; line-height: 1.6;
+  }
+  .footer-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  #elapsed { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .actions { display: none; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  body.error .actions, body.offline .actions { display: flex; }
+  body.error .footer-row, body.offline .footer-row { display: none; }
+  button {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 15px; border: 0; border-radius: 9px;
+    background: var(--accent); color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: filter 0.15s ease, transform 0.1s ease;
+  }
+  button:hover { filter: brightness(1.08); }
+  button:active { transform: scale(0.98); }
+  button.secondary { background: var(--track); color: var(--ink); }
+  button:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 2px; }
+  body.offline #choose { display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.75); } }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
 </style>
 </head>
 <body>
-  <div data-tauri-drag-region style="position: fixed; inset: 0 0 auto 0; height: 52px"></div>
-  <main>
-    <img src="icon.png" alt="">
-    <h1>ShareMyMemo</h1>
-    <div class="bar" aria-hidden="true"><span></span></div>
-    <p id="status" role="status">Starting…</p>
-    <p id="detail"></p>
+  <div class="drag" data-tauri-drag-region></div>
+  <main class="card">
+    <div class="brand">
+      <img src="icon.png" alt="">
+      <div>
+        <h1>ShareMyMemo</h1>
+        <p id="tagline">你的 AI 记忆，放在自己的电脑里</p>
+      </div>
+    </div>
+
+    <div class="status-row">
+      <span class="spinner" aria-hidden="true"></span>
+      <span class="icon-state" aria-hidden="true">!</span>
+      <div>
+        <p id="status" role="status" aria-live="polite">正在启动 ShareMyMemo…</p>
+        <p id="detail"></p>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="5" aria-label="Progress">
+        <span id="fill"></span>
+      </div>
+      <div class="meta">
+        <span id="stage-label">准备中</span>
+        <span id="percent">5%</span>
+      </div>
+    </div>
+
+    <ol class="steps" id="steps"></ol>
+
+    <p class="hint" id="hint"></p>
+
+    <div class="footer-row">
+      <span id="elapsed"></span>
+    </div>
     <div class="actions">
-      <button type="button" id="retry">Retry</button>
-      <button type="button" id="choose" class="secondary">Choose another folder…</button>
+      <button type="button" id="retry">重试</button>
+      <button type="button" id="choose" class="secondary">选择其他文件夹…</button>
     </div>
   </main>
   <script>
     // kind: "" while working, "error" (Retry or another folder), "offline" (no internet during the first start: Retry).
-    window.__setStatus = (status, detail, kind) => {
-      document.getElementById("status").textContent = status;
-      document.getElementById("detail").textContent = detail || "";
-      document.body.classList.toggle("error", kind === "error");
-      document.body.classList.toggle("offline", kind === "offline");
-    };
-    // Try again now rather than after the app's own back-off (main.rs retry_start).
-    document.getElementById("retry").addEventListener("click", async () => {
-      window.__setStatus("Trying again…", "", "");
-      try {
-        await window.__TAURI_INTERNALS__.invoke("retry_start");
-      } catch (e) {
-        window.__setStatus("OpenMyMemo couldn't start", String(e), "error");
+    (() => {
+      const zh = (navigator.language || "").toLowerCase().startsWith("zh");
+      document.documentElement.lang = zh ? "zh-CN" : "en";
+      const T = zh ? {
+        tagline: "你的 AI 记忆，放在自己的电脑里",
+        starting: "正在启动 ShareMyMemo…",
+        checking: "正在检查运行环境…",
+        downloading: "正在下载 Python 运行环境（第 1 步，共 2 步）",
+        installing: "正在安装 ShareMyMemo 及其依赖（第 2 步，共 2 步）",
+        updating: "正在更新运行环境…",
+        server: "正在启动本地服务…",
+        offlineCopy: "正在准备离线运行环境…",
+        offlineEnv: "正在创建本地运行环境…",
+        offlineDeps: "正在安装内置依赖…",
+        stages: ["准备中", "下载 Python", "安装依赖", "启动服务"],
+        steps: [
+          ["检查运行环境", "确认本机 Python 与组件是否就绪"],
+          ["下载并安装依赖", "首次启动经国内镜像下载 Python 与依赖（约 25 MB），通常 20–60 秒"],
+          ["启动本地服务", "打开记忆面板；所有记忆只保存在本机"],
+        ],
+        hint: "首次启动需要联网安装一次运行环境，之后启动只需几秒。你的记忆文件始终保存在本机。",
+        elapsed: (s) => `已等待 ${s} 秒`,
+        retry: "重试",
+        choose: "选择其他文件夹…",
+        trying: "正在重试…",
+        startFailed: "ShareMyMemo 无法启动",
+        folderFailed: "该文件夹无法使用",
+        noNet: "无法连接网络",
+        noNetDetail: "首次启动需要下载 Python 和运行依赖（约 25 MB）。请检查网络连接后点击「重试」。",
+        setupFailed: "ShareMyMemo 运行环境安装失败",
+        details: [
+          [/^The first start downloads/i, "首次启动会从国内镜像下载 Python 和运行依赖（约 25 MB），通常不到 1 分钟，只会发生一次。"],
+          [/^Getting this version ready/i, "正在准备这个版本，只需几秒。"],
+          [/^Opening your memory folder/i, "正在打开你的记忆文件夹…"],
+          [/^Copying the bundled Python runtime/i, "正在复制内置 Python 运行时…"],
+          [/^Creating the environment from the bundled Python/i, "正在创建本地运行环境…"],
+          [/^Installing ShareMyMemo and its libraries from the bundled wheels/i, "正在安装 ShareMyMemo 及其依赖…"],
+        ],
+      } : {
+        tagline: "Your AI memory, on your own computer",
+        starting: "Starting ShareMyMemo…",
+        checking: "Checking the runtime…",
+        downloading: "Downloading Python (step 1 of 2)",
+        installing: "Installing ShareMyMemo and its libraries (step 2 of 2)",
+        updating: "Updating the runtime…",
+        server: "Starting the local service…",
+        offlineCopy: "Preparing the offline runtime…",
+        offlineEnv: "Creating the local environment…",
+        offlineDeps: "Installing bundled dependencies…",
+        stages: ["Preparing", "Downloading Python", "Installing dependencies", "Starting service"],
+        steps: [
+          ["Check the runtime", "Make sure Python and the required components are ready"],
+          ["Download and install dependencies", "First start downloads Python and libraries (~25 MB); usually 20–60 seconds"],
+          ["Start the local service", "Open the memory panel; everything stays on this computer"],
+        ],
+        hint: "The first start installs the runtime once; later starts take a few seconds. Your memory files always stay on this computer.",
+        elapsed: (s) => `${s}s elapsed`,
+        retry: "Retry",
+        choose: "Choose another folder…",
+        trying: "Trying again…",
+        startFailed: "ShareMyMemo couldn't start",
+        folderFailed: "That folder can't be used",
+        noNet: "No internet connection",
+        noNetDetail: "The first start downloads Python and the libraries ShareMyMemo runs on (about 25 MB). Connect to the internet, then click Retry.",
+        setupFailed: "ShareMyMemo couldn't set up",
+        details: [],
+      };
+
+      const $ = (id) => document.getElementById(id);
+      $("tagline").textContent = T.tagline;
+      $("hint").textContent = T.hint;
+      $("retry").textContent = T.retry;
+      $("choose").textContent = T.choose;
+
+      const stepsEl = $("steps");
+      T.steps.forEach(([title, sub], i) => {
+        const li = document.createElement("li");
+        li.dataset.step = String(i);
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        const box = document.createElement("div");
+        const strong = document.createElement("strong");
+        strong.textContent = title;
+        const small = document.createElement("small");
+        small.textContent = sub;
+        box.append(strong, small);
+        li.append(dot, box);
+        stepsEl.append(li);
+      });
+
+      let progress = 5;
+      let cap = 16;
+      let stage = 0;
+      let state = "working";
+      const startedAt = performance.now();
+
+      function renderProgress() {
+        const pct = Math.max(0, Math.min(100, Math.round(progress)));
+        $("fill").style.width = pct + "%";
+        $("percent").textContent = pct + "%";
+        $("bar").setAttribute("aria-valuenow", String(pct));
       }
-    });
-    // When the memory folder can't be used, pick another one; the app restarts on it (main.rs choose_vault).
-    const choose = async () => {
-      try {
-        await window.__TAURI_INTERNALS__.invoke("choose_vault");
-      } catch (e) {
-        window.__setStatus("That folder can't be used", String(e), "error");
+
+      function renderSteps() {
+        [...stepsEl.children].forEach((li, i) => {
+          li.classList.toggle("done", state === "working" && i < stage);
+          li.classList.toggle("active", state === "working" && i === stage);
+          li.classList.toggle("fail", state !== "working" && i === stage);
+        });
       }
-    };
-    document.getElementById("choose").addEventListener("click", choose);
-    // Settings… (⌘,) in the menu: the folder is the setting there is before the panel opens.
-    window.addEventListener("openmymemo:command", (e) => e.detail === "settings" && choose());
+
+      function setStage(next, capValue, floor, label) {
+        stage = Math.max(stage, next);
+        cap = Math.max(cap, capValue);
+        progress = Math.max(progress, floor);
+        if (label) $("stage-label").textContent = label;
+        renderProgress();
+        renderSteps();
+      }
+
+      function localizeDetail(detail) {
+        if (!detail) return "";
+        for (const [re, text] of T.details) if (re.test(detail)) return text;
+        return detail;
+      }
+
+      function elapsedText() {
+        const s = Math.floor((performance.now() - startedAt) / 1000);
+        $("elapsed").textContent = T.elapsed(s);
+      }
+
+      window.__setStatus = (status, detail, kind) => {
+        status = String(status || "");
+        detail = String(detail || "");
+        kind = kind || "";
+        if (kind) {
+          state = kind;
+          document.body.classList.toggle("error", kind === "error");
+          document.body.classList.toggle("offline", kind === "offline");
+          let title = status;
+          let body = localizeDetail(detail);
+          if (/No internet connection/i.test(status)) {
+            title = T.noNet;
+            body = T.noNetDetail;
+          } else if (/couldn't set up/i.test(status)) {
+            title = T.setupFailed;
+          } else if (/couldn't start/i.test(status)) {
+            title = T.startFailed;
+          } else if (/folder can't be used/i.test(status)) {
+            title = T.folderFailed;
+          }
+          $("status").textContent = title;
+          $("detail").textContent = body;
+          $("stage-label").textContent = kind === "offline" ? (zh ? "需要网络" : "Network needed") : (zh ? "启动未完成" : "Stopped");
+          $("percent").textContent = "";
+          renderSteps();
+          return;
+        }
+        state = "working";
+        document.body.classList.remove("error", "offline");
+        let title = status;
+        let label = T.stages[0];
+        if (/Downloading Python/i.test(status)) {
+          title = T.downloading; label = T.stages[1];
+          setStage(1, 60, 24, label);
+        } else if (/Setting up without internet/i.test(status)) {
+          title = T.offlineCopy; label = T.stages[1];
+          setStage(1, 80, 22, label);
+        } else if (/Setting up ShareMyMemo/i.test(status)) {
+          title = T.installing; label = T.stages[2];
+          setStage(1, 88, 48, label);
+        } else if (/Updating/i.test(status)) {
+          title = T.updating; label = T.stages[2];
+          setStage(1, 82, 22, label);
+        } else if (/Starting/i.test(status)) {
+          title = T.server; label = T.stages[3];
+          setStage(2, 97, 88, label);
+        } else if (/Checking|Preparing/i.test(status)) {
+          title = T.checking; label = T.stages[0];
+          setStage(0, 18, 8, label);
+        } else {
+          title = title || T.starting;
+          label = T.stages[0];
+          setStage(0, 16, 5, label);
+        }
+        $("status").textContent = title;
+        $("detail").textContent = localizeDetail(detail);
+      };
+
+      // Keep the bar visibly alive between backend status ticks, then settle at the stage cap.
+      setInterval(() => {
+        if (state !== "working") return;
+        if (progress < cap) {
+          progress = Math.min(cap, progress + Math.max(0.12, (cap - progress) * 0.03));
+          renderProgress();
+        }
+      }, 350);
+      setInterval(elapsedText, 1000);
+
+      // Try again now rather than after the app's own back-off (main.rs retry_start).
+      $("retry").addEventListener("click", async () => {
+        window.__setStatus(T.trying, "", "");
+        try {
+          await window.__TAURI_INTERNALS__.invoke("retry_start");
+        } catch (e) {
+          window.__setStatus(T.startFailed, String(e), "error");
+        }
+      });
+      // When the memory folder can't be used, pick another one; the app restarts on it (main.rs choose_vault).
+      $("choose").addEventListener("click", async () => {
+        try {
+          await window.__TAURI_INTERNALS__.invoke("choose_vault");
+        } catch (e) {
+          window.__setStatus(T.folderFailed, String(e), "error");
+        }
+      });
+      // Settings… (⌘,) in the menu: the folder is the setting there is before the panel opens.
+      window.addEventListener("openmymemo:command", (e) => e.detail === "settings" && $("choose").click());
+
+      $("status").textContent = T.starting;
+      $("stage-label").textContent = T.stages[0];
+      renderProgress();
+      renderSteps();
+      elapsedText();
+    })();
   </script>
 </body>
 </html>

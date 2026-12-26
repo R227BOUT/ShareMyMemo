@@ -799,7 +799,7 @@ impl Core {
             if self.child_port().is_none() {
                 return Err(format!("The local server stopped. {}", self.log_tail()).into());
             }
-            if started.elapsed() > Duration::from_secs(4) {
+            if started.elapsed() > Duration::from_secs(1) {
                 status("Starting…", "Opening your memory folder.");
             }
             if started.elapsed() > Duration::from_secs(60) {
@@ -864,7 +864,7 @@ fn setup_message(p: &Paths) -> (&'static str, &'static str) {
     #[cfg(windows)]
     const FIRST: &str = "The first start downloads Python and the libraries ShareMyMemo runs on (about 25 MB) into your AppData folder. It usually takes under a minute and happens only once.";
     if p.current().is_some() {
-        return ("Updating OpenMyMemo…", "Getting this version ready. It takes a few seconds.");
+        return ("Updating ShareMyMemo…", "Getting this version ready. It takes a few seconds.");
     }
     if has_python(p) {
         ("Setting up ShareMyMemo (2 of 2)…", FIRST)

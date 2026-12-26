@@ -128,7 +128,10 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
     <div class="flex min-w-0 flex-1 flex-col">
       <template v-if="!store.state">
         <div class="h-[52px] shrink-0" data-tauri-drag-region />
-        <div class="flex flex-1 items-center justify-center text-muted">{{ t("common.loading") }}</div>
+        <div class="flex flex-1 flex-col items-center justify-center gap-3 text-muted" role="status" aria-live="polite">
+          <span class="spinner" aria-hidden="true" />
+          <span>{{ t("common.loading") }}</span>
+        </div>
       </template>
       <MemoriesDesktopView v-else-if="current.route === 'memories'" :initial-topic="current.param" class="min-h-0 flex-1" />
       <template v-else>
@@ -197,7 +200,10 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
       </div>
 
       <main class="mx-auto w-full max-w-[960px] flex-1 px-4 pt-6 pb-28 sm:px-6 md:px-10 md:pt-8 md:pb-10">
-        <div v-if="!store.state" class="py-24 text-center text-muted">{{ t("common.loading") }}</div>
+        <div v-if="!store.state" class="flex flex-col items-center justify-center gap-3 py-24 text-center text-muted" role="status" aria-live="polite">
+          <span class="spinner" aria-hidden="true" />
+          <span>{{ t("common.loading") }}</span>
+        </div>
         <template v-else>
           <HomeView v-if="current.route === 'home'" />
           <MemoriesView v-else-if="current.route === 'memories'" :initial-topic="current.param" />

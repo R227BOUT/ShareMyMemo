@@ -106,6 +106,14 @@ def test_gemini_extension_runs_the_plugin_server_and_carries_the_instructions():
     assert not (ROOT / "GEMINI.md").exists()
 
 
+def test_first_start_splash_explains_progress_in_chinese_and_english():
+    html = (ROOT / "desktop/splash/index.html").read_text(encoding="utf-8")
+    assert 'role="progressbar"' in html
+    assert "正在下载 Python 运行环境" in html and "Downloading Python (step 1 of 2)" in html
+    assert "正在安装 ShareMyMemo 及其依赖" in html and "__setStatus" in html
+    assert "ShareMyMemo" in html
+
+
 def test_windows_installer_keeps_custom_location_chinese_ui_and_fresh_shortcut_icons():
     conf = load("desktop/src-tauri/tauri.windows.conf.json")
     nsis = conf["bundle"]["windows"]["nsis"]
