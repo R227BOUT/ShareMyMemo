@@ -942,6 +942,8 @@ const strings: Record<string, string> = {
   "onb.finish": "Go to my memories",
   "onb.showGuide": "Show the welcome guide",
   "onb.folder": "Your memory folder",
+  "onb.folder.change": "Change memory folder…",
+  "onb.folder.changeHint": "Picking a new, empty folder first asks whether to copy your current memories into it.",
   "onb.welcome.title": "Your AI memory, on your own computer",
   "onb.welcome.folder.title": "A folder on this computer",
   "onb.welcome.folder.text": "Your memories are plain text files you can open in any editor. No cloud, no account.",

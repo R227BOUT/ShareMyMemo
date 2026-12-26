@@ -65,6 +65,14 @@ async function reveal() {
     toast(e instanceof Error ? e.message : String(e), "error");
   }
 }
+/** ShareMyMemo (2026): pick another memory folder right from the guide; the app asks about copying and restarts. */
+async function changeVault() {
+  try {
+    await shell.chooseVault();
+  } catch (e) {
+    toast(e instanceof Error ? e.message : String(e), "error");
+  }
+}
 
 const POINTS: { id: string; icon: IconName }[] = [
   { id: "folder", icon: "memories" },
@@ -256,12 +264,20 @@ function next() {
           </div>
         </li>
       </ul>
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px]">
-        <span class="text-muted">{{ t("onb.folder") }}</span>
-        <span class="min-w-0 font-mono text-xs break-all">{{ vault }}</span>
-        <button v-if="native" type="button" class="btn btn-sm" @click="reveal">
-          <AppIcon name="memories" :size="14" />{{ t("ins.showInFinder") }}
-        </button>
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px]">
+          <span class="text-muted">{{ t("onb.folder") }}</span>
+          <span class="min-w-0 font-mono text-xs break-all">{{ vault }}</span>
+          <span v-if="native" class="flex flex-wrap items-center gap-2">
+            <button type="button" class="btn btn-sm" @click="reveal">
+              <AppIcon name="memories" :size="14" />{{ t("ins.showInFinder") }}
+            </button>
+            <button type="button" class="btn btn-sm" data-test="change-vault" @click="changeVault">
+              {{ t("onb.folder.change") }}
+            </button>
+          </span>
+        </div>
+        <p v-if="native" class="text-xs text-muted">{{ t("onb.folder.changeHint") }}</p>
       </div>
 
       <div class="space-y-3 border-t border-sep pt-5">
@@ -384,9 +400,14 @@ function next() {
               <p class="text-[13px] text-muted">{{ t("onb.done.folder.text") }}</p>
             </div>
             <p class="font-mono text-xs break-all">{{ vault }}</p>
-            <button v-if="native" type="button" class="btn btn-sm" @click="reveal">
-              <AppIcon name="memories" :size="14" />{{ t("ins.showInFinder") }}
-            </button>
+            <div v-if="native" class="flex flex-wrap items-center gap-2">
+              <button type="button" class="btn btn-sm" @click="reveal">
+                <AppIcon name="memories" :size="14" />{{ t("ins.showInFinder") }}
+              </button>
+              <button type="button" class="btn btn-sm" data-test="change-vault" @click="changeVault">
+                {{ t("onb.folder.change") }}
+              </button>
+            </div>
           </div>
         </li>
       </ul>

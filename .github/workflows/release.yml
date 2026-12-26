@@ -20,8 +20,23 @@ permissions:
   contents: read
 
 jobs:
+  secrets:
+    # ShareMyMemo (2026): gate the builds on scripts/check_secrets.py over the working tree and all history, so a
+    # credential-shaped string (or a new test placeholder that GitHub would flag) is caught before a release is cut.
+    name: Secret scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 scripts/check_secrets.py --history
+
   mac:
     name: Mac app (${{ matrix.arch }})
+    needs: secrets
     # Builds OpenMyMemo-<version>-arm64.dmg for Apple silicon and OpenMyMemo-<version>-x86_64.dmg for Intel, each
     # natively on a runner of that architecture, so the uv that stage_desktop.py bundles is the right one too.
     # GitHub's Intel macOS runner (macos-15-intel) is supported until fall 2027.
@@ -156,6 +171,7 @@ jobs:
 
   windows:
     name: Windows app
+    needs: secrets
     # Builds OpenMyMemo-<version>-x64-setup.exe, an installer for the current user that needs no administrator.
     # It isn't signed yet, so Windows SmartScreen asks once before it runs (README).
     runs-on: windows-latest

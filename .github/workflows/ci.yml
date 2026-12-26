@@ -18,6 +18,18 @@ concurrency:
 # the Mac app, Windows the middle one too (and the Windows app in a job of its own), and the panel job checks the
 # committed build and packs the extension.
 jobs:
+  secrets:
+    # ShareMyMemo (2026): every commit, not just the tip, is scanned for credential-shaped strings. Known test
+    # placeholders (tests/test_assistant_writes_review.py) are listed but do not fail; anything else does.
+    # See scripts/check_secrets.py and tests/test_check_secrets.py.
+    name: Secret scan (working tree and history)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: python3 scripts/check_secrets.py --history
+
   linux:
     name: Python tests (Linux, 3.11 and 3.13)
     runs-on: ubuntu-latest

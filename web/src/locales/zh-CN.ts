@@ -934,6 +934,8 @@ const zhCN: Record<string, string> = {
   "onb.finish": "进入我的记忆",
   "onb.showGuide": "重新显示新手引导",
   "onb.folder": "你的记忆文件夹",
+  "onb.folder.change": "更改记忆文件夹…",
+  "onb.folder.changeHint": "换到新的空文件夹时，会先问你要不要把现在的记忆一起复制过去。",
   "onb.welcome.title": "你的 AI 记忆，放在自己的电脑里",
   "onb.welcome.folder.title": "就是本机的一个文件夹",
   "onb.welcome.folder.text": "你的记忆都是纯文本文件，任何编辑器都能打开。不依赖云端，也不需要账号。",
