@@ -37,7 +37,7 @@ def published(tmp_path: Path, files: list[str]) -> list[str]:
 
 
 RELEASE = ["ShareMyMemo-0.3.0-arm64.dmg", "ShareMyMemo-0.3.0-x86_64.dmg", "ShareMyMemo-0.3.0-x64-setup.exe",
-           "SHA256SUMS.txt"]
+           "ShareMyMemo-0.3.0-x64-portable.zip", "SHA256SUMS.txt"]
 
 
 def test_without_the_updater_key_only_the_release_files_are_uploaded(tmp_path):
@@ -58,3 +58,12 @@ def test_only_standard_builds_are_released():
     names = {s.get("with", {}).get("name") for s in steps if s.get("with", {}).get("name")}
     patterns = {s.get("with", {}).get("pattern") for s in steps if s.get("with", {}).get("pattern")}
     assert names == {"sharemymemo-windows"} and patterns == {"sharemymemo-dmg-*"}
+
+
+def test_windows_job_also_packages_the_portable_zip():
+    jobs = yaml.safe_load((ROOT / ".github/workflows/release.yml").read_text())["jobs"]
+    steps = jobs["windows"]["steps"]
+    [step] = [s for s in steps if s.get("name") == "Build the portable zip"]
+    run = step["run"]
+    assert "portable.flag" in run and "x64-portable.zip" in run
+    assert "openmymemo-desktop.exe" in run and "uv.exe" in run and "openmymemo-launcher.exe" in run

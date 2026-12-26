@@ -218,6 +218,23 @@ jobs:
           if [ -f "${installers[0]}.sig" ]; then
             cp "${installers[0]}.sig" "dist/ShareMyMemo-${VERSION}-x64-setup.exe.sig"
           fi
+      - name: Build the portable zip
+        shell: pwsh
+        run: |
+          $version = $env:VERSION
+          $root = "dist/portable/ShareMyMemo-$version-x64-portable"
+          Remove-Item -Recurse -Force dist/portable -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path "$root/core", "$root/icons" | Out-Null
+          Copy-Item "desktop/src-tauri/target/release/openmymemo-desktop.exe" "$root/openmymemo-desktop.exe"
+          Copy-Item "desktop/src-tauri/binaries/uv-x86_64-pc-windows-msvc.exe" "$root/uv.exe"
+          Copy-Item "desktop/src-tauri/binaries/openmymemo-launcher-x86_64-pc-windows-msvc.exe" "$root/openmymemo-launcher.exe"
+          Copy-Item "desktop/src-tauri/core/*" "$root/core/" -Recurse
+          Copy-Item "desktop/src-tauri/icons/icon.ico" "$root/icons/icon.ico"
+          # The marker switches the app to portable mode: runtime data stays in data\ beside the exe.
+          Set-Content -Path "$root/portable.flag" -Encoding ASCII -Value "ShareMyMemo portable mode. Keep this file next to openmymemo-desktop.exe: runtime data (Python, environments, cache, logs and settings) is stored in the data folder beside it."
+          if (-not (Test-Path "$root/core/pyproject.toml")) { throw "portable bundle is missing core/" }
+          Compress-Archive -Path "$root" -DestinationPath "dist/ShareMyMemo-$version-x64-portable.zip" -CompressionLevel Optimal
+          Remove-Item -Recurse -Force dist/portable
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
         with:
           name: sharemymemo-windows
@@ -267,6 +284,6 @@ jobs:
           updates=(dist/*.app.tar.gz)
           shopt -u nullglob
           if [ -f dist/latest.json ]; then updates+=(dist/latest.json); fi
-          (cd dist && sha256sum *.dmg *.exe > SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" dist/*.dmg dist/*.exe dist/SHA256SUMS.txt \
+          (cd dist && sha256sum *.dmg *.exe *.zip > SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" dist/*.dmg dist/*.exe dist/*.zip dist/SHA256SUMS.txt \
             "${updates[@]}" --title "ShareMyMemo ${GITHUB_REF_NAME#v}" --generate-notes

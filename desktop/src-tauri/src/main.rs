@@ -199,6 +199,19 @@ fn dirs_home() -> PathBuf {
     std::env::var_os(var).map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/"))
 }
 
+/// ShareMyMemo (2026): a Windows portable build carries this file next to the executable. When it is
+/// there, runtime data (Python, environments, cache, logs, settings) stays in `data\` beside the app
+/// instead of %LOCALAPPDATA%, so the whole folder can be moved or copied.
+#[cfg(windows)]
+const PORTABLE_FLAG: &str = "portable.flag";
+#[cfg(windows)]
+const PORTABLE_DATA: &str = "data";
+
+#[cfg(windows)]
+fn portable_data_root(exe_dir: &Path) -> Option<PathBuf> {
+    exe_dir.join(PORTABLE_FLAG).is_file().then(|| exe_dir.join(PORTABLE_DATA))
+}
+
 fn load_settings(path: &Path) -> Settings {
     std::fs::read_to_string(path).map(|text| parse_settings(&text)).unwrap_or_default()
 }
@@ -1220,20 +1233,30 @@ fn main() {
         .setup(|app| {
             let handle = app.handle().clone();
             let path = app.path();
-            // Windows: everything in Local AppData, which isn't copied between computers with a roaming
-            // profile, and uv's cache in a folder of its own there (the app's cache folder is the same folder).
-            #[cfg(windows)]
-            let (support, cache) = {
-                let local = path.app_local_data_dir()?;
-                (local.clone(), local.join("cache"))
-            };
-            #[cfg(not(windows))]
-            let (support, cache) = (path.app_data_dir()?, path.app_cache_dir()?);
-            let settings_path = support.join("settings.json");
-
             // The bundled uv sits next to the executable; the package source is a resource.
             let exe = std::env::current_exe()?;
             let exe_dir = exe.parent().map(PathBuf::from).unwrap_or_default();
+
+            // Windows: everything in Local AppData, which isn't copied between computers with a roaming
+            // profile, and uv's cache in a folder of its own there (the app's cache folder is the same folder).
+            // ShareMyMemo (2026): a portable build (portable.flag beside the exe) keeps the same layout in
+            // data\ beside the executable instead.
+            #[cfg(windows)]
+            let (support, cache, log, portable) = match portable_data_root(&exe_dir) {
+                Some(root) => {
+                    let log = root.join("logs").join("core.log");
+                    (root.clone(), root.join("cache"), log, true)
+                }
+                None => {
+                    let local = path.app_local_data_dir()?;
+                    (local.clone(), local.join("cache"), path.app_log_dir()?.join("core.log"), false)
+                }
+            };
+            #[cfg(not(windows))]
+            let (support, cache) = (path.app_data_dir()?, path.app_cache_dir()?);
+            #[cfg(not(windows))]
+            let log = path.app_log_dir()?.join("core.log");
+            let settings_path = support.join("settings.json");
             let paths = Paths {
                 uv: exe_dir.join(format!("uv{}", std::env::consts::EXE_SUFFIX)),
                 project: path.resource_dir()?.join("core"),
@@ -1243,7 +1266,7 @@ fn main() {
                 launcher: support.join("bin/openmymemo"),
                 support,
                 cache,
-                log: path.app_log_dir()?.join("core.log"),
+                log,
             };
             #[cfg(windows)]
             write_launcher(&paths, &exe_dir);
@@ -1264,7 +1287,7 @@ fn main() {
             #[cfg(not(windows))]
             let replaceable = launcher::bundle_of(&exe).is_some_and(|b| install::transient(&b, install::is_read_only).is_none());
             #[cfg(windows)]
-            let replaceable = true;
+            let replaceable = !portable; // a portable folder is updated by replacing the folder, not in place
             let automatic = replaceable && !cfg!(debug_assertions);
             let updates_handle = handle.clone();
             std::thread::Builder::new()
@@ -1287,6 +1310,18 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(windows)]
+    #[test]
+    fn a_portable_flag_next_to_the_exe_puts_data_beside_it() {
+        let root = std::env::temp_dir().join(format!("openmymemo-desktop-{}-portable", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        assert_eq!(portable_data_root(&root), None);
+        std::fs::write(root.join(PORTABLE_FLAG), "portable").unwrap();
+        assert_eq!(portable_data_root(&root), Some(root.join(PORTABLE_DATA)));
+        let _ = std::fs::remove_dir_all(&root);
+    }
 
     #[test]
     fn reveals_without_opening() {
