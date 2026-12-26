@@ -299,7 +299,7 @@ const chip = "chip min-h-[18px] px-[7px] text-[11px]";
             </span>
             </button>
             <div
-              class="pointer-events-none absolute top-1.5 right-1.5 flex items-center gap-0.5 rounded-md bg-black/60 p-0.5 text-white opacity-0 shadow-[0_2px_8px_rgb(0_0_0/0.25)] backdrop-blur-sm transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
+              class="pointer-events-none absolute top-1/2 right-1.5 flex -translate-y-1/2 items-center gap-0.5 rounded-md bg-black/60 p-0.5 text-white opacity-0 shadow-[0_2px_8px_rgb(0_0_0/0.25)] backdrop-blur-sm transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
               data-test="row-actions"
             >
               <template v-if="m.status === 'active'">
