@@ -129,7 +129,8 @@ const R = 34;
 const CIRC = 2 * Math.PI * R;
 const ringColor = computed(() => {
   const s = data.value?.safety.score ?? 0;
-  return s >= 70 ? "var(--color-fresh)" : s >= 50 ? "var(--color-wait)" : "var(--color-danger)";
+  // ShareMyMemo (2026): healthy = electric cyan (same as the brand); amber when close; red when it is not OK.
+  return s >= 70 ? "var(--color-accent)" : s >= 50 ? "var(--color-wait)" : "var(--color-danger)";
 });
 
 // ---- the memory card ---------------------------------------------------------------------------------------
@@ -237,7 +238,7 @@ function access(a: Overview["apps"][number]): string[] {
           </li>
           <li v-if="data.waiting.unreviewed">
             <a href="#/changes" class="flex items-center gap-2 hover:underline">
-              <span class="size-2 rounded-full bg-fresh" />{{ tn("home.unreviewed", data.waiting.unreviewed) }}
+              <span class="size-2 rounded-full bg-accent" />{{ tn("home.unreviewed", data.waiting.unreviewed) }}
             </a>
           </li>
           <li v-if="data.waiting.review_due">

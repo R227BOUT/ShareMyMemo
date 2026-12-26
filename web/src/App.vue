@@ -13,6 +13,7 @@ import { desktop, onCommand, ui, type Command } from "./desktop";
 import type { IconName } from "./icons";
 import { t } from "./i18n";
 import { refresh, store, toReview } from "./store";
+import AboutView from "./views/AboutView.vue";
 import ActivityView from "./views/ActivityView.vue";
 import ChangesView from "./views/ChangesView.vue";
 import ConnectorsView from "./views/ConnectorsView.vue";
@@ -27,7 +28,7 @@ import WelcomeView from "./views/WelcomeView.vue";
 /** The playbook holds long bilingual prompt texts: load it only when the page is opened. */
 const PlaybookView = defineAsyncComponent(() => import("./views/PlaybookView.vue"));
 
-const ROUTES = ["home", "memories", "documents", "changes", "context", "connectors", "playbook", "activity", "import", "welcome"] as const;
+const ROUTES = ["home", "memories", "documents", "changes", "context", "connectors", "playbook", "activity", "import", "welcome", "about"] as const;
 type Route = (typeof ROUTES)[number];
 /** Old names that links in the wild (MCP results, docs) still use. */
 const ALIASES: Record<string, Route> = { review: "changes" };
@@ -116,6 +117,7 @@ const nav = computed<NavItem[]>(() => [
   { id: "playbook", label: t("nav.playbook"), icon: "chat" },
   { id: "activity", label: t("nav.activity"), icon: "clock" },
   { id: "import", label: t("nav.import"), icon: "download" },
+  { id: "about", label: t("nav.about"), icon: "info" },
 ]);
 
 /** Phones: three tabs, and the rest behind "More". */
@@ -158,6 +160,7 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
             <ActivityView v-else-if="current.route === 'activity'" />
             <ImportView v-else-if="current.route === 'import'" />
             <WelcomeView v-else-if="current.route === 'welcome'" :initial-step="current.param" />
+            <AboutView v-else-if="current.route === 'about'" />
           </div>
         </main>
       </template>
@@ -243,6 +246,7 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
           <ActivityView v-else-if="current.route === 'activity'" />
           <ImportView v-else-if="current.route === 'import'" />
           <WelcomeView v-else-if="current.route === 'welcome'" :initial-step="current.param" />
+          <AboutView v-else-if="current.route === 'about'" />
         </template>
 
         <footer class="mx-auto mt-12 max-w-[820px] text-xs text-muted">

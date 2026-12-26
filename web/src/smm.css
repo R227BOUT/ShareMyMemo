@@ -29,6 +29,11 @@
   --color-accent-ink: #075e75;
   --color-focus: rgb(10 126 155 / 0.38);
 
+  --color-fresh: #0a7e9b;
+  --color-fresh-soft: rgb(10 126 155 / 0.1);
+  --color-fresh-ink: #075e75;
+  --color-plus: #0a7e9b;
+  --color-switch-on: #0a7e9b;
   --color-danger-solid: #d93a32;
   --color-danger-solid-hover: #bf2d26;
   --color-scrollbar: rgb(11 26 44 / 0.18);
@@ -170,9 +175,9 @@
     --color-wait-chip: rgb(255 180 84 / 0.24);
     --color-wait-ink: #ffc878;
 
-    --color-fresh: #4ee1a0;
-    --color-fresh-soft: rgb(78 225 160 / 0.16);
-    --color-fresh-ink: #7cecbb;
+    --color-fresh: #5ce1ff;
+    --color-fresh-soft: rgb(92 225 255 / 0.14);
+    --color-fresh-ink: #9cebff;
     --color-plus: #5ce1ff;
 
     --color-danger: #ff8a84;

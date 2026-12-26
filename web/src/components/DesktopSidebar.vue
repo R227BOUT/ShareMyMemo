@@ -125,7 +125,7 @@ const row = (on: boolean, muted = false) => [
               </span>
               <span class="flex items-center gap-1.5 text-xs font-normal text-ink-2 tabular-nums">
                 <span v-if="waitingTopics.has(slug)" class="dot bg-wait" />
-                <span v-if="freshTopics.has(slug)" class="dot bg-fresh" />
+                <span v-if="freshTopics.has(slug)" class="dot bg-accent" />
                 {{ topicsBySlug[slug]?.count || "" }}
               </span>
             </a>
@@ -147,7 +147,7 @@ const row = (on: boolean, muted = false) => [
       <div class="flex items-center gap-2.5 rounded-[10px] bg-surface/65 py-2 pr-1.5 pl-3 shadow-[0_0_0_1px_var(--color-ring)]">
         <span
           class="size-2 shrink-0 rounded-full"
-          :class="store.offline || !store.state ? 'bg-faint' : 'bg-fresh shadow-[0_0_0_3px_var(--color-fresh-soft)]'"
+          :class="store.offline || !store.state ? 'bg-faint' : 'bg-accent shadow-[0_0_0_3px_var(--color-accent-soft)]'"
           aria-hidden="true"
         />
         <span class="flex min-w-0 flex-1 flex-col leading-tight" role="status">
