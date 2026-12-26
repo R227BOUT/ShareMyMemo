@@ -48,9 +48,9 @@ const en: Playbook = {
           title: "The simplest one-liner: hand a project over",
           when: "You just finished something in one AI and want the next AI to pick it up — no long checklist.",
           prompt:
-            "Save 【project】 into ShareMyMemo so I can continue in another AI.\n- If it is a big project that needs a full handover: write it as a document titled 【project】 (background, progress so far, decisions made, next steps).\n- If it is just a small lesson or tip: store it as one memory.\nWhen done, tell me where you put it and whether anything needs my confirmation.",
+            "Save 【project】 into SMM so I can continue in another AI.\n- If it is a big project that needs a full handover: write it as a document titled 【project】 (background, progress so far, decisions made, next steps).\n- If it is just a small lesson or tip: store it as one memory.\nWhen done, tell me where you put it and whether anything needs my confirmation.",
           again:
-            "You only said that in this chat — other AIs cannot see it. Please actually write it into ShareMyMemo as described (a document for a full project handover, one memory for a small lesson), then tell me when it is saved.",
+            "You only said that in this chat — other AIs cannot see it. Please actually write it into SMM as described (a document for a full project handover, one memory for a small lesson), then tell me when it is saved.",
           expect:
             "It says whether it wrote a document or a memory, under what name, and whether you need to accept something on the Changes page.",
           tip: "Rule of thumb: big project, full handover → document; small lesson → memory.",
@@ -60,9 +60,9 @@ const en: Playbook = {
           title: "The simplest one-liner: pick it up in a new AI",
           when: "Your first message in a new AI for a project you handed over.",
           prompt:
-            "Read what ShareMyMemo has about 【project】 — the document and the related memories — then tell me where we left off and what the next step is, and we will continue from there.",
+            "Read what SMM has about 【project】 — the document and the related memories — then tell me where we left off and what the next step is, and we will continue from there.",
           again:
-            "Do not guess from this chat. Please actually search ShareMyMemo for 【project】, read the latest document and memories, then tell me the latest decisions and the next step.",
+            "Do not guess from this chat. Please actually search SMM for 【project】, read the latest document and memories, then tell me the latest decisions and the next step.",
           expect: "It summarises the latest progress and next step, and asks whether to continue from there.",
           tip: "Keep the same project name every time — that is how both AIs find the same record.",
         },
@@ -351,9 +351,9 @@ const zhCN: Playbook = {
           title: "最简单的一句：把项目交给下一个 AI（交出）",
           when: "在一个 AI 里做完一段，想换另一个接着做，不想背一长串要求。",
           prompt:
-            "把【项目名】写进 ShareMyMemo，方便我换个 AI 接着做。\n- 如果是大项目、需要完整交接的：写成一篇文档，标题就叫【项目名】，把背景、现在做到哪、定过的结论、下一步都写进去。\n- 如果是小经验、小教训：存成一条记忆就行。\n写好后告诉我存在哪、有没有需要我确认的。",
+            "把【项目名】写进 SMM，方便我换个 AI 接着做。\n- 如果是大项目、需要完整交接的：写成一篇文档，标题就叫【项目名】，把背景、现在做到哪、定过的结论、下一步都写进去。\n- 如果是小经验、小教训：存成一条记忆就行。\n写好后告诉我存在哪、有没有需要我确认的。",
           again:
-            "你只是在这里说了一遍，别的 AI 看不到。请真的按上面说的写进 ShareMyMemo（大项目写成文档，小经验存一条记忆），写完告诉我。",
+            "你只是在这里说了一遍，别的 AI 看不到。请真的按上面说的写进 SMM（大项目写成文档，小经验存一条记忆），写完告诉我。",
           expect:
             "它会说清楚是写了文档还是存了记忆、放在哪，以及有没有需要你去「变更确认」页点接受的内容。",
           tip: "一句话规则：大项目要完整交接 → 写成文档；小经验小教训 → 存成记忆。",
@@ -363,9 +363,9 @@ const zhCN: Playbook = {
           title: "最简单的一句：换个 AI 接着做（接续）",
           when: "打开一个新的 AI，想让它接着之前的项目继续。",
           prompt:
-            "读取 ShareMyMemo 里关于【项目名】的文档和记忆，先告诉我做到哪了、下一步该做什么，然后我们接着做。",
+            "读取 SMM 里关于【项目名】的文档和记忆，先告诉我做到哪了、下一步该做什么，然后我们接着做。",
           again:
-            "别凭这段聊天猜。请真的去 ShareMyMemo 搜【项目名】，把最新的文档和相关记忆读一遍，再告诉我最新的结论和下一步。",
+            "别凭这段聊天猜。请真的去 SMM 搜【项目名】，把最新的文档和相关记忆读一遍，再告诉我最新的结论和下一步。",
           expect: "它会复述最新进度和下一步，问你从哪继续。",
           tip: "每次都用同一个项目名，两个 AI 才能找到同一份记录。",
         },
