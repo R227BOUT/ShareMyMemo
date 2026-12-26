@@ -11,15 +11,19 @@ import { t, tn } from "../i18n";
 import { act, copy, importTopicTitle, refresh, store, toast, topicsBySlug, topicTitle } from "../store";
 
 /**
- * The first-run guide (product-design.md §15.3): what OpenMyMemo is, connecting AI apps, bringing memory
- * over, a few things about the person, what happens next. Every step can be skipped. Finishing or skipping
- * sets `onboarded`, which takes the guide out of the navigation and off the home page.
+ * The first-run guide (product-design.md §15.3), shortened by ShareMyMemo (2026) to three steps:
+ * 1. Welcome — what the app is, where the folder lives, and a few things about the person;
+ * 2. Connect — connect the AI apps on this computer, and bring memory over from another AI if wanted;
+ * 3. Done — what happens next. Every step can be skipped. Finishing or skipping sets `onboarded`, which
+ * takes the guide out of the navigation and off the home page.
  */
 const props = defineProps<{ initialStep: string | null }>();
 
-const STEPS = ["welcome", "connect", "import", "about", "done"] as const;
+const STEPS = ["welcome", "connect", "done"] as const;
 type Step = (typeof STEPS)[number];
-const stepOf = (name: string | null): Step => STEPS.find((s) => s === name) ?? "welcome";
+/** Old links and bookmarks that still say `about` or `import` land on the step that now holds that part. */
+const LEGACY: Record<string, Step> = { about: "welcome", import: "connect" };
+const stepOf = (name: string | null): Step => STEPS.find((s) => s === name) ?? (name ? LEGACY[name] : undefined) ?? "welcome";
 
 const step = ref<Step>(stepOf(props.initialStep));
 const index = computed(() => STEPS.indexOf(step.value));
@@ -139,7 +143,7 @@ function forget(id: string) {
   store.memories = store.memories.filter((x) => x.id !== id);
 }
 
-async function saveAbout(next: Step = "done") {
+async function saveAbout(next: Step = "connect") {
   if (saving.value) return; // a second Enter, or key repeat, while the first save or its refresh is on its way
   saving.value = true;
   const from = location.hash; // where the person was; if they move on meanwhile, the save doesn't move them back
@@ -203,14 +207,14 @@ function onFieldEnter(e: KeyboardEvent, i: number) {
   else saveAbout();
 }
 
-/** The step bar: moving on past "About you" saves what was typed there, as Next does, instead of dropping it. */
+/** The step bar: moving on past step 1 saves what was typed there, as Next does, instead of dropping it. */
 function jump(s: Step) {
-  if (step.value === "about" && unsaved.value && STEPS.indexOf(s) > index.value) saveAbout(s);
+  if (step.value === "welcome" && unsaved.value && STEPS.indexOf(s) > index.value) saveAbout(s);
   else go(s);
 }
 
 function next() {
-  if (step.value === "about") saveAbout();
+  if (step.value === "welcome" && unsaved.value) saveAbout("connect");
   else go(STEPS[index.value + 1]);
 }
 </script>
@@ -222,7 +226,7 @@ function next() {
     </PageHeader>
 
     <nav :aria-label="t('onb.steps')">
-      <ol class="grid grid-cols-5 gap-1.5 sm:gap-2">
+      <ol class="grid grid-cols-3 gap-1.5 sm:gap-2">
         <li v-for="(s, i) in STEPS" :key="s">
           <button
             type="button"
@@ -240,7 +244,7 @@ function next() {
       </ol>
     </nav>
 
-    <!-- 1. what OpenMyMemo is, and where the folder is -->
+    <!-- 1. what ShareMyMemo is, where the folder lives, and a few things about the person -->
     <section v-show="step === 'welcome'" data-step="welcome" class="space-y-4">
       <h2 tabindex="-1" class="section-title outline-none">{{ t("onb.welcome.title") }}</h2>
       <ul class="card divide-y divide-sep">
@@ -259,23 +263,51 @@ function next() {
           <AppIcon name="memories" :size="14" />{{ t("ins.showInFinder") }}
         </button>
       </div>
+
+      <div class="space-y-3 border-t border-sep pt-5">
+        <div class="space-y-1">
+          <h3 class="section-title">{{ t("onb.about.title") }}</h3>
+          <p class="text-[13px] text-muted">{{ t("onb.about.lead") }}</p>
+        </div>
+      <div class="card divide-y divide-sep">
+        <div v-for="(f, i) in FIELDS" :key="f.id" class="space-y-1.5 px-4.5 py-3.5">
+          <label :for="`onb-${f.id}`" class="block text-sm font-semibold">{{ t(`onb.about.${f.id}.label`) }}</label>
+          <input
+            :id="`onb-${f.id}`"
+            v-model="answers[f.id]"
+            type="text"
+            maxlength="300"
+            autocomplete="off"
+            class="input"
+            :name="f.id"
+            :placeholder="t(`onb.about.${f.id}.placeholder`)"
+            :aria-describedby="statement(f.id) || plans[f.id].op === 'archive' ? `onb-${f.id}-saved` : undefined"
+            @keydown.enter="onFieldEnter($event, i)"
+          />
+          <p v-if="statement(f.id)" :id="`onb-${f.id}-saved`" class="text-xs text-muted">
+            {{ t("onb.about.savedAs", { topic: topicTitle(f.topic), text: statement(f.id) }) }}
+          </p>
+          <p v-else-if="plans[f.id].op === 'archive'" :id="`onb-${f.id}-saved`" class="text-xs text-muted">
+            {{ t("onb.about.willArchive", { text: plans[f.id].content }) }}
+          </p>
+        </div>
+      </div>
+      </div>
     </section>
 
-    <!-- 2. connect the AI apps on this computer -->
+    <!-- 2. connect the AI apps on this computer, and bring memory over from another AI -->
     <section v-show="step === 'connect'" data-step="connect" class="space-y-4">
       <div class="space-y-1">
         <h2 tabindex="-1" class="section-title outline-none">{{ t("onb.connect.title") }}</h2>
         <p class="text-[13px] text-muted">{{ t("onb.connect.lead") }}</p>
       </div>
       <ConnectApps compact />
-    </section>
 
-    <!-- 3. bring memory over from ChatGPT, Claude, Gemini or anything else -->
-    <section v-show="step === 'import'" data-step="import" class="space-y-4">
-      <div class="space-y-1">
-        <h2 tabindex="-1" class="section-title outline-none">{{ t("onb.import.title") }}</h2>
-        <p class="text-[13px] text-muted">{{ t("onb.import.lead") }}</p>
-      </div>
+      <div class="space-y-4 border-t border-sep pt-5">
+        <div class="space-y-1">
+          <h3 class="section-title">{{ t("onb.import.title") }}</h3>
+          <p class="text-[13px] text-muted">{{ t("onb.import.lead") }}</p>
+        </div>
       <div class="seg" role="radiogroup" :aria-label="t('onb.import.source')">
         <button
           v-for="s in SOURCES"
@@ -315,40 +347,10 @@ function next() {
         </div>
         <ImportPaste :source="source" @imported="imported = { source, ...$event }" />
       </template>
-    </section>
-
-    <!-- 4. a few things about the person -->
-    <section v-show="step === 'about'" data-step="about" class="space-y-4">
-      <div class="space-y-1">
-        <h2 tabindex="-1" class="section-title outline-none">{{ t("onb.about.title") }}</h2>
-        <p class="text-[13px] text-muted">{{ t("onb.about.lead") }}</p>
-      </div>
-      <div class="card divide-y divide-sep">
-        <div v-for="(f, i) in FIELDS" :key="f.id" class="space-y-1.5 px-4.5 py-3.5">
-          <label :for="`onb-${f.id}`" class="block text-sm font-semibold">{{ t(`onb.about.${f.id}.label`) }}</label>
-          <input
-            :id="`onb-${f.id}`"
-            v-model="answers[f.id]"
-            type="text"
-            maxlength="300"
-            autocomplete="off"
-            class="input"
-            :name="f.id"
-            :placeholder="t(`onb.about.${f.id}.placeholder`)"
-            :aria-describedby="statement(f.id) || plans[f.id].op === 'archive' ? `onb-${f.id}-saved` : undefined"
-            @keydown.enter="onFieldEnter($event, i)"
-          />
-          <p v-if="statement(f.id)" :id="`onb-${f.id}-saved`" class="text-xs text-muted">
-            {{ t("onb.about.savedAs", { topic: topicTitle(f.topic), text: statement(f.id) }) }}
-          </p>
-          <p v-else-if="plans[f.id].op === 'archive'" :id="`onb-${f.id}-saved`" class="text-xs text-muted">
-            {{ t("onb.about.willArchive", { text: plans[f.id].content }) }}
-          </p>
-        </div>
       </div>
     </section>
 
-    <!-- 5. what happens next -->
+    <!-- 3. what happens next -->
     <section v-show="step === 'done'" data-step="done" class="space-y-4">
       <h2 tabindex="-1" class="section-title outline-none">{{ t("onb.done.title") }}</h2>
       <ul class="card divide-y divide-sep">
@@ -398,11 +400,11 @@ function next() {
         v-else
         type="button"
         class="btn"
-        :class="(step === 'import' && !imported) || (step === 'connect' && !store.connectors.length) ? '' : 'btn-primary'"
+        :class="step === 'connect' && !store.connectors.length && !imported ? '' : 'btn-primary'"
         :disabled="saving"
         @click="next"
       >
-        {{ step === "about" && unsaved ? t("onb.saveNext") : t("onb.next") }}<AppIcon name="arrowRight" :size="14" />
+        {{ step === "welcome" && unsaved ? t("onb.saveNext") : t("onb.next") }}<AppIcon name="arrowRight" :size="14" />
       </button>
     </div>
   </div>

@@ -885,6 +885,7 @@ fn app_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         .build()?;
     let file = SubmenuBuilder::new(app, "File")
         .item(&item("new-memory", "New Memory", "CmdOrCtrl+N")?)
+        .item(&item("quick-note", "Quick Note…", "CmdOrCtrl+Shift+N")?)
         .separator()
         .close_window()
         .build()?;
@@ -915,7 +916,7 @@ fn app_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
 
 fn on_menu(app: &AppHandle, id: &str) {
     match id {
-        "settings" | "new-memory" | "find" | "toggle-sidebar" | "feedback" => panel_command(app, id),
+        "settings" | "new-memory" | "find" | "toggle-sidebar" | "feedback" | "quick-note" => panel_command(app, id),
         "reload" => {
             if let Some(w) = main_window(app) {
                 let _ = w.eval("location.reload()");
@@ -939,6 +940,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     let update = MenuItemBuilder::with_id("update", "Check for Updates…").build(app)?;
     let menu = MenuBuilder::new(app)
         .text("open", "Open ShareMyMemo")
+        .text("quick-note", "Quick Note…")
         .item(&review)
         .separator()
         .item(&update)

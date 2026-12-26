@@ -6,6 +6,7 @@ import ApprovalSwitch from "../components/ApprovalSwitch.vue";
 import DigestRow from "../components/DigestRow.vue";
 import HistoryDialog from "../components/HistoryDialog.vue";
 import PageHeader from "../components/PageHeader.vue";
+import PageSkeleton from "../components/PageSkeleton.vue";
 import ProposalCard from "../components/ProposalCard.vue";
 import SessionConsent from "../components/SessionConsent.vue";
 import TidyDialog from "../components/TidyDialog.vue";
@@ -82,7 +83,23 @@ async function undoAll(batch: string) {
 }
 
 async function acceptAll() {
+  const n = pending.value.length;
   for (const p of [...pending.value]) await act(() => api.accept(p.id));
+  if (n) toast(tn("chg.acceptedAll", n));
+}
+
+/** ShareMyMemo (2026): inbox action — decline every proposal that is still waiting, in one go. */
+const ignoring = ref(false);
+async function ignoreAll() {
+  const items = [...pending.value];
+  if (!items.length || ignoring.value) return;
+  ignoring.value = true;
+  try {
+    for (const p of items) await act(() => api.reject(p.id));
+    toast(tn("chg.ignoredAll", items.length));
+  } finally {
+    ignoring.value = false;
+  }
 }
 
 // History: every decided proposal, i.e. neither waiting nor still in the digest. Loaded on demand.
@@ -117,6 +134,31 @@ watch([tab, () => store.version], () => tab.value === "history" && loadHistory()
       </button>
     </div>
 
+    <section
+      v-if="tab === 'review' && (pending.length || store.unreviewed.length)"
+      class="card flex flex-wrap items-center gap-x-4 gap-y-2 px-4.5 py-3"
+      data-test="inbox-bar"
+    >
+      <span class="flex items-center gap-2 text-sm font-semibold">
+        <AppIcon name="changes" :size="16" :class="pending.length ? 'text-wait-ink' : 'text-accent'" />
+        {{ tn("chg.inboxWaiting", pending.length) }}
+      </span>
+      <span v-if="store.unreviewed.length" class="text-[13px] text-muted">{{ tn("chg.inboxDigest", store.unreviewed.length) }}</span>
+      <span class="ml-auto flex flex-wrap items-center gap-2">
+        <template v-if="pending.length">
+          <button class="btn btn-primary btn-sm" :disabled="ignoring" data-test="inbox-accept-all" @click="acceptAll">
+            <AppIcon name="check" :size="14" />{{ t("chg.acceptAll") }}
+          </button>
+          <button class="btn btn-sm" :disabled="ignoring" data-test="inbox-ignore-all" @click="ignoreAll">
+            {{ t("chg.ignoreAll") }}
+          </button>
+        </template>
+        <button v-if="store.unreviewed.length" class="btn btn-sm" data-test="inbox-read-all" @click="looksGood">
+          {{ t("chg.looksGood") }}
+        </button>
+      </span>
+    </section>
+
     <div v-if="tab === 'review'" class="space-y-8">
       <div v-if="!pending.length && !store.unreviewed.length" class="card flex flex-col items-center gap-1.5 px-6 py-14 text-center">
         <AppIcon name="changes" :size="34" class="text-fresh" />
@@ -127,7 +169,6 @@ watch([tab, () => store.version], () => tab.value === "history" && loadHistory()
       <section v-if="pending.length" class="space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h2 class="section-title">{{ t("chg.waiting") }} <span class="font-normal text-muted tabular-nums">{{ pending.length }}</span></h2>
-          <button v-if="pending.length > 1" class="btn btn-sm" @click="acceptAll">{{ t("chg.acceptAll") }}</button>
         </div>
         <ProposalCard v-for="p in pending" :key="p.id" :proposal="p" />
       </section>
@@ -135,7 +176,6 @@ watch([tab, () => store.version], () => tab.value === "history" && loadHistory()
       <section v-if="store.unreviewed.length" class="space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h2 class="section-title">{{ t("chg.changed") }} <span class="font-normal text-muted tabular-nums">{{ store.unreviewed.length }}</span></h2>
-          <button class="btn btn-primary btn-sm" @click="looksGood"><AppIcon name="check" :size="14" />{{ t("chg.looksGood") }}</button>
         </div>
         <div v-for="day in days" :key="day.key" class="space-y-2">
           <div class="label px-1 pt-1">{{ day.label }}</div>
@@ -161,7 +201,7 @@ watch([tab, () => store.version], () => tab.value === "history" && loadHistory()
     </div>
 
     <template v-else>
-      <div v-if="decided === null" class="py-16 text-center text-sm text-muted">{{ t("common.loading") }}</div>
+      <PageSkeleton v-if="decided === null" :lines="3" />
       <div v-else-if="!decided.length" class="card px-6 py-14 text-center">
         <p class="font-semibold">{{ t("chg.historyEmpty") }}</p>
         <p class="mt-1 text-[13px] text-muted">{{ t("chg.historyHint") }}</p>

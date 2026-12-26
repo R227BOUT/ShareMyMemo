@@ -82,17 +82,16 @@ describe("the first-run guide", () => {
     history.replaceState(null, "", "#/welcome");
   });
 
-  it("writes `onboarded: false` when it opens, and walks through the five steps", async () => {
+  it("writes `onboarded: false` when it opens, and walks through the three steps", async () => {
     const w = mount(WelcomeView, { props: { initialStep: null } });
     await flushPromises();
     expect(api.patchSettings).toHaveBeenCalledWith({ onboarded: false });
-    expect(w.findAll("nav li")).toHaveLength(5);
+    expect(w.findAll("nav li")).toHaveLength(3);
     expect(w.find('[aria-current="step"]').attributes("aria-label")).toBe("Step 1: Welcome");
     expect(visibleStep(w)).toEqual(["welcome"]);
     expect(w.text()).toContain("/Users/sam/OpenMyMemo");
 
-    for (const [next, hash] of [["connect", "#/welcome/connect"], ["import", "#/welcome/import"], ["about", "#/welcome/about"],
-      ["done", "#/welcome/done"]]) {
+    for (const [next, hash] of [["connect", "#/welcome/connect"], ["done", "#/welcome/done"]]) {
       await button(w, "Next").trigger("click");
       await flushPromises();
       expect(visibleStep(w)).toEqual([next]);
@@ -102,10 +101,14 @@ describe("the first-run guide", () => {
     expect(w.text()).toContain("What do you remember about me?");
     expect(api.addMemory).not.toHaveBeenCalled(); // step 4 left empty
 
-    await button(w, "Back").trigger("click");
-    expect(visibleStep(w)).toEqual(["about"]);
-    await w.setProps({ initialStep: "connect" }); // the browser's back button
+    await button(w, "Back").trigger("click"); // done -> connect
     expect(visibleStep(w)).toEqual(["connect"]);
+    await w.setProps({ initialStep: "welcome" }); // the browser's back button
+    expect(visibleStep(w)).toEqual(["welcome"]);
+    await w.setProps({ initialStep: "import" }); // old links still work
+    expect(visibleStep(w)).toEqual(["connect"]);
+    await w.setProps({ initialStep: "welcome" });
+    expect(visibleStep(w)).toEqual(["welcome"]);
   });
 
   it("leaves `onboarded` alone when reopened after it was finished", async () => {
@@ -134,7 +137,7 @@ describe("the first-run guide", () => {
   });
 
   it("saves each answer about the person as one memory in its topic, once", async () => {
-    const w = mount(WelcomeView, { props: { initialStep: "about" } });
+    const w = mount(WelcomeView, { props: { initialStep: "welcome" } });
     await w.get('input[name="name"]').setValue("  Ethan ");
     await w.get('input[name="answers"]').setValue("简洁，先给结论");
     expect(w.text()).toContain("Saved in Identity as “Prefers to be called Ethan.”");
@@ -146,7 +149,7 @@ describe("the first-run guide", () => {
       { topic: "how-to-work-with-me", content: "Answer style: 简洁，先给结论.", kind: "instruction" },
     ]);
     expect(store.toast?.text).toBe("Saved 2 memories");
-    expect(visibleStep(w)).toEqual(["done"]);
+    expect(visibleStep(w)).toEqual(["connect"]);
 
     await button(w, "Back").trigger("click"); // and on again: nothing is added twice
     await w.get('input[name="work"]').setValue("Runs a bakery in Lyon.");
@@ -159,7 +162,7 @@ describe("the first-run guide", () => {
   });
 
   it("corrects a saved answer instead of adding a second memory, and archives one that is cleared", async () => {
-    const w = mount(WelcomeView, { props: { initialStep: "about" } });
+    const w = mount(WelcomeView, { props: { initialStep: "welcome" } });
     await w.get('input[name="name"]').setValue("Sma");
     await w.get('input[name="work"]').setValue("Baker");
     await button(w, "Save and continue").trigger("click");
@@ -176,14 +179,14 @@ describe("the first-run guide", () => {
     expect(api.patchMemory).toHaveBeenCalledWith("m0", { content: "Prefers to be called Sam.", expected_version: 1 });
     expect(api.archive).toHaveBeenCalledWith("m1", 1);
     expect(saved.map((m) => m.content)).toEqual(["Prefers to be called Sam."]);
-    expect(visibleStep(w)).toEqual(["done"]);
+    expect(visibleStep(w)).toEqual(["connect"]);
 
     await button(w, "Back").trigger("click"); // nothing left to save
     expect(button(w, "Next").exists()).toBe(true);
   });
 
   it("adds a new memory when the one it saved was changed or archived elsewhere meanwhile", async () => {
-    const w = mount(WelcomeView, { props: { initialStep: "about" } });
+    const w = mount(WelcomeView, { props: { initialStep: "welcome" } });
     await w.get('input[name="name"]').setValue("Sma");
     await button(w, "Save and continue").trigger("click");
     await flushPromises();
@@ -198,7 +201,7 @@ describe("the first-run guide", () => {
   });
 
   it("checks the version again when saving, in case the page's copy is behind", async () => {
-    const w = mount(WelcomeView, { props: { initialStep: "about" } });
+    const w = mount(WelcomeView, { props: { initialStep: "welcome" } });
     await w.get('input[name="name"]').setValue("Sma");
     await w.get('input[name="work"]').setValue("Baker");
     await button(w, "Save and continue").trigger("click");
@@ -216,13 +219,13 @@ describe("the first-run guide", () => {
     // Both edits stay; the corrected answer is a memory of its own.
     expect(saved.map((m) => m.content)).toEqual(
       ["Prefers to be called Sammy.", "Work: Baker and teacher.", "Prefers to be called Sam."]);
-    expect(visibleStep(w)).toEqual(["done"]);
+    expect(visibleStep(w)).toEqual(["connect"]);
   });
 
   it("doesn't save again while the refresh after a save is still on its way", async () => {
     let release: () => void = () => {};
     api.memories.mockImplementationOnce(() => new Promise<Memory[]>((r) => (release = () => r([...saved]))));
-    const w = mount(WelcomeView, { props: { initialStep: "about" } });
+    const w = mount(WelcomeView, { props: { initialStep: "welcome" } });
     await w.get('input[name="name"]').setValue("Sam");
     await button(w, "Save and continue").trigger("click");
     await flushPromises(); // the POST is done; the refresh isn't
@@ -240,7 +243,7 @@ describe("the first-run guide", () => {
     api.addMemory.mockImplementationOnce((body: { topic?: string; content: string }) => new Promise((r) => {
       finish = () => r({ id: "m0", topic: body.topic ?? "identity", content: body.content, version: 1 } as Memory);
     }));
-    const w = mount(WelcomeView, { props: { initialStep: "about" } });
+    const w = mount(WelcomeView, { props: { initialStep: "welcome" } });
     await w.get('input[name="name"]').setValue("Sam");
     await button(w, "Save and continue").trigger("click");
     location.hash = "#/memories"; // went to Memories meanwhile
@@ -251,7 +254,7 @@ describe("the first-run guide", () => {
   });
 
   it("saves what was typed when moving on with the step bar", async () => {
-    const w = mount(WelcomeView, { props: { initialStep: "about" } });
+    const w = mount(WelcomeView, { props: { initialStep: "welcome" } });
     await w.get('input[name="name"]').setValue("Sam");
     const bar = w.findAll("nav li button");
     await bar[bar.length - 1].trigger("click"); // "Done" in the step bar
@@ -270,7 +273,7 @@ describe("the first-run guide", () => {
       saved.push(m);
       return m;
     });
-    const w = mount(WelcomeView, { props: { initialStep: "about" } });
+    const w = mount(WelcomeView, { props: { initialStep: "welcome" } });
     await w.get('input[name="name"]').setValue("Sam");
     const last = w.get('input[name="answers"]');
     await last.trigger("keydown", { key: "Enter" });
@@ -283,7 +286,7 @@ describe("the first-run guide", () => {
   });
 
   it("moves to the next field with Enter and saves from the last one", async () => {
-    const w = mount(WelcomeView, { props: { initialStep: "about" }, attachTo: document.body });
+    const w = mount(WelcomeView, { props: { initialStep: "welcome" }, attachTo: document.body });
     await w.get('input[name="name"]').setValue("Sam");
     await w.get('input[name="name"]').trigger("keydown", { key: "Enter" });
     expect(document.activeElement?.getAttribute("name")).toBe("work");

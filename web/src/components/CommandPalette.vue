@@ -8,7 +8,7 @@ import AppIcon from "./AppIcon.vue";
 
 type Item = { id: string; kind: "nav" | "memory" | "action"; label: string; sub?: string; icon: IconName; run: () => void };
 const props = defineProps<{ nav: { id: string; label: string; icon: IconName }[] }>();
-const emit = defineEmits<{ close: []; newTopic: []; settings: [] }>();
+const emit = defineEmits<{ close: []; newTopic: []; settings: []; quickNote: [] }>();
 
 const q = ref("");
 const active = ref(0);
@@ -22,6 +22,7 @@ const items = computed<Item[]>(() => {
     run: () => { location.hash = `#/${n.id}`; },
   }));
   const actions: Item[] = [
+    { id: "act:quick", kind: "action" as const, label: t("quick.title"), icon: "pencil" as IconName, run: () => emit("quickNote") },
     { id: "act:new", kind: "action" as const, label: t("cmd.newTopic"), icon: "plus" as IconName, run: () => emit("newTopic") },
     { id: "act:set", kind: "action" as const, label: t("set.title"), icon: "sliders" as IconName, run: () => emit("settings") },
   ].filter((a) => match(a.label));

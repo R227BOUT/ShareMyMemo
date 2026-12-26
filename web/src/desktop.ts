@@ -58,7 +58,7 @@ export const shell = {
   chooseVault: () => internals?.invoke("choose_vault"),
 };
 
-export type Command = "new-memory" | "find" | "toggle-sidebar" | "settings" | "feedback";
+export type Command = "new-memory" | "find" | "toggle-sidebar" | "settings" | "feedback" | "quick-note";
 
 /**
  * `request`: a "new memory" or "find" command for the Memories screen, which may not be open yet; it
@@ -78,7 +78,8 @@ export function onCommand(handler: (cmd: Command) => void): () => void {
     if (!e.metaKey || e.altKey || e.isComposing) return;
     const key = e.key.toLowerCase();
     const cmd: Command | null =
-      key === "f" && !e.ctrlKey ? "find"
+      key === "n" && e.shiftKey ? "quick-note"
+      : key === "f" && !e.ctrlKey ? "find"
       : key === "s" && e.ctrlKey ? "toggle-sidebar"
       : key === "," && !e.ctrlKey ? "settings"
       : key === "n" && !e.ctrlKey ? "new-memory"

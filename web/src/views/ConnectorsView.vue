@@ -7,6 +7,7 @@ import AssistantSettings from "../components/AssistantSettings.vue";
 import { SHOW_UPSTREAM_CLOUD } from "../config";
 import CloudSettings from "../components/CloudSettings.vue";
 import ConnectApps from "../components/ConnectApps.vue";
+import ConnectWizard from "../components/ConnectWizard.vue";
 import ConnectorPanel from "../components/ConnectorPanel.vue";
 import PageHeader from "../components/PageHeader.vue";
 import { desktop } from "../desktop";
@@ -21,6 +22,8 @@ const props = defineProps<{ initialConnector: string | null }>();
 
 const apps = ref<InstanceType<typeof ConnectApps> | null>(null);
 const openId = ref<string | null>(props.initialConnector);
+/** ShareMyMemo (2026): the guided three-step connection wizard. */
+const wizard = ref(false);
 watch(() => props.initialConnector, (v) => v && (openId.value = v));
 
 function manage(id: string | null) {
@@ -42,6 +45,9 @@ async function remove(app: AppStatus | null, c: Connector, alsoSettings: boolean
 <template>
   <div class="mx-auto max-w-[960px] space-y-5">
     <PageHeader :title="t('nav.connectors')" :subtitle="t('apps.subtitle')">
+      <button class="btn btn-primary" data-test="open-wizard" @click="wizard = true">
+        <AppIcon name="star" :size="14" />{{ t("wiz.open") }}
+      </button>
       <button class="btn" @click="apps?.addOther()">
         <AppIcon name="plus" :size="14" />{{ t("con.add") }}
       </button>
@@ -56,6 +62,12 @@ async function remove(app: AppStatus | null, c: Connector, alsoSettings: boolean
         <ConnectorPanel :connector="live(connector)" :app="app" @remove="(also) => remove(app, connector, also)" />
       </template>
     </ConnectApps>
+
+    <ConnectWizard
+      v-if="wizard"
+      @close="wizard = false; apps?.reload()"
+      @connected="manage"
+    />
 
     <AssistantSettings v-if="!desktop" />
     <CloudSettings v-if="!desktop && SHOW_UPSTREAM_CLOUD" />

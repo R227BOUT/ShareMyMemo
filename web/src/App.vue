@@ -9,6 +9,8 @@ import DropMenu from "./components/DropMenu.vue";
 import FeedbackDialog from "./components/FeedbackDialog.vue";
 import ModalDialog from "./components/ModalDialog.vue";
 import NewTopicDialog from "./components/NewTopicDialog.vue";
+import PageSkeleton from "./components/PageSkeleton.vue";
+import QuickNoteDialog from "./components/QuickNoteDialog.vue";
 import SettingsSheet from "./components/SettingsSheet.vue";
 import { desktop, onCommand, ui, type Command } from "./desktop";
 import type { IconName } from "./icons";
@@ -46,6 +48,8 @@ function parseHash(): { route: Route | null; param: string | null } {
 const current = ref(parseHash());
 const palette = ref(false);
 const shortcutsOpen = ref(false);
+/** ShareMyMemo (2026): quick-capture dialog (tray item, ⌘⇧N / Ctrl+Shift+N, command palette). */
+const quick = ref(false);
 
 /**
  * With no route: the first-run guide while the folder hasn't had it (`onboarded`; "Get started" offers it either
@@ -69,6 +73,7 @@ function onDesktopCommand(cmd: Command) {
   if (cmd === "toggle-sidebar") ui.sidebarHidden = !ui.sidebarHidden;
   else if (cmd === "settings") ui.settingsOpen = true;
   else if (cmd === "feedback") ui.feedbackOpen = true;
+  else if (cmd === "quick-note") quick.value = true;
   else {
     ui.request = cmd;
     if (current.value.route !== "memories") location.hash = "#/memories";
@@ -82,7 +87,11 @@ function openNewTopic(slug: string) {
 function onGlobalKey(e: KeyboardEvent) {
   if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
   const k = e.key.toLowerCase();
-  if (!e.shiftKey && k === "k") {
+  if (e.shiftKey && k === "n") {
+    // ShareMyMemo (2026): quick capture from anywhere in the app.
+    e.preventDefault();
+    quick.value = true;
+  } else if (!e.shiftKey && k === "k") {
     e.preventDefault();
     palette.value = !palette.value;
   } else if (!e.shiftKey && k === "/") {
@@ -99,6 +108,7 @@ function onGlobalKey(e: KeyboardEvent) {
 }
 const KEYS: { keys: string; labelKey: string }[] = [
   { keys: "⌘K / Ctrl K", labelKey: "keys.palette" },
+  { keys: "⌘⇧N / Ctrl Shift N", labelKey: "keys.quick" },
   { keys: "⌘1 – ⌘9 / Ctrl 1 – 9", labelKey: "keys.pages" },
   { keys: "⌘/ / Ctrl /", labelKey: "keys.help" },
   { keys: "⌘, / Ctrl ,", labelKey: "keys.settings" },
@@ -163,9 +173,8 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
     <div class="flex min-w-0 flex-1 flex-col">
       <template v-if="!store.state">
         <div class="h-[52px] shrink-0" data-tauri-drag-region />
-        <div class="flex flex-1 flex-col items-center justify-center gap-3 text-muted" role="status" aria-live="polite">
-          <span class="spinner" aria-hidden="true" />
-          <span>{{ t("common.loading") }}</span>
+        <div class="mx-auto w-full max-w-[880px] px-8 pt-6">
+          <PageSkeleton />
         </div>
       </template>
       <MemoriesDesktopView v-else-if="current.route === 'memories'" :initial-topic="current.param" class="min-h-0 flex-1" />
@@ -202,12 +211,14 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
     />
     <SettingsSheet v-if="ui.settingsOpen" @close="ui.settingsOpen = false" />
     <FeedbackDialog v-if="ui.feedbackOpen" @close="ui.feedbackOpen = false" />
+    <QuickNoteDialog v-if="quick" @close="quick = false" />
     <CommandPalette
       v-if="palette"
       :nav="nav"
       @close="palette = false"
       @new-topic="newTopic = true"
       @settings="ui.settingsOpen = true"
+      @quick-note="quick = true"
     />
     <ModalDialog v-if="shortcutsOpen" :title="t('keys.title')" @close="shortcutsOpen = false">
       <ul class="divide-y divide-sep text-sm">
@@ -261,10 +272,7 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
       </div>
 
       <main class="mx-auto w-full max-w-[960px] flex-1 px-4 pt-6 pb-28 sm:px-6 md:px-10 md:pt-8 md:pb-10">
-        <div v-if="!store.state" class="flex flex-col items-center justify-center gap-3 py-24 text-center text-muted" role="status" aria-live="polite">
-          <span class="spinner" aria-hidden="true" />
-          <span>{{ t("common.loading") }}</span>
-        </div>
+        <PageSkeleton v-if="!store.state" />
         <template v-else>
           <HomeView v-if="current.route === 'home'" />
           <MemoriesView v-else-if="current.route === 'memories'" :initial-topic="current.param" />
@@ -329,12 +337,14 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
     </nav>
 
     <FeedbackDialog v-if="ui.feedbackOpen" @close="ui.feedbackOpen = false" />
+    <QuickNoteDialog v-if="quick" @close="quick = false" />
     <CommandPalette
       v-if="palette"
       :nav="nav"
       @close="palette = false"
       @new-topic="newTopic = true"
       @settings="ui.settingsOpen = true"
+      @quick-note="quick = true"
     />
     <ModalDialog v-if="shortcutsOpen" :title="t('keys.title')" @close="shortcutsOpen = false">
       <ul class="divide-y divide-sep text-sm">

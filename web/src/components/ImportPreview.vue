@@ -29,6 +29,11 @@ async function commit() {
 
 <template>
   <p class="text-[13px] text-muted">{{ t("imp.into", { topic: importTopicTitle(source) }) }}</p>
+  <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]" data-test="import-summary">
+    <span class="font-semibold text-ink">{{ t("imp.summaryTotal", { total: items.length }) }}</span>
+    <span class="text-accent-ink">{{ t("imp.summaryIn", { n: chosen }) }}</span>
+    <span v-if="items.length - chosen" class="text-muted">{{ t("imp.summarySkip", { n: items.length - chosen }) }}</span>
+  </p>
   <p v-if="by" class="flex items-center gap-2 text-[13px]" data-test="split-by">
     <AppIcon :name="by === 'assistant' ? 'star' : 'info'" :size="14" class="text-muted" />{{ t(by === "assistant" ? "imp.byAssistant" : "imp.byRules") }}
   </p>
