@@ -27,7 +27,7 @@ const ZH = {
       h: "为什么会有这个版本",
       p: [
         "底子是开源项目 OpenMyMemo（MyMemoAI/openmymemo，Apache-2.0）。原版做得很扎实，只是面向英文用户：界面和说明是英文，默认推荐的 AI 也多是海外产品，第一次安装还要连海外软件源。",
-        "所以我做了这个中文版：界面翻成中文（英文也留着随时切），首启默认走国内镜像，国产 AI 客户端排在前面，照着国内用户的习惯把界面重画了一遍。代码里没有塞任何人的个人信息。",
+        "所以我照着国内的习惯把它重做了一遍：界面翻成中文（英文也留着随时切），首启默认走国内镜像，国产 AI 客户端排在前面，交互也重画了。代码里干干净净，没夹带任何人的个人信息。",
       ],
     },
     {
@@ -51,7 +51,7 @@ const ZH = {
   license: "Apache-2.0 协议",
   upstreamLabel: "上游项目",
   authorLabel: "中文版改造",
-  authorNote: "我是 R227BOUT。上游是 OpenMyMemo，我做了它的国内适配版，并给这个中文版起名 ShareMyMemo。",
+  authorNote: "R227BOUT，中文版是我照着国内习惯改的，ShareMyMemo 这名字也是我起的。",
   repo: "GitHub 仓库",
   releases: "下载更新",
   guide: "新手引导",
@@ -99,7 +99,7 @@ const EN = {
   license: "Apache-2.0",
   upstreamLabel: "Upstream",
   authorLabel: "Chinese adaptation & rework",
-  authorNote: "I'm R227BOUT. The upstream project is OpenMyMemo; I made this China-adapted edition and named it ShareMyMemo.",
+  authorNote: "R227BOUT — I reworked OpenMyMemo for Chinese users and gave this version its name, ShareMyMemo.",
   repo: "GitHub repository",
   releases: "Download updates",
   guide: "Get started",
