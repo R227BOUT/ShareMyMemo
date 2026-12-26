@@ -467,7 +467,7 @@ def create_api(vault: Vault, port: int, cloud: Cloud | None = None) -> FastAPI:
 
     @api.delete("/api/memories/{memory_id}")
     def delete_memory(memory_id: str) -> dict:
-        """ShareMyMemo (2026): permanently delete an archived memory (metadata and history)."""
+        """ShareMyMemo (2026): permanently delete a memory, active or archived (metadata, history, topic line)."""
         vault.delete_archived(memory_id)
         return {"deleted": True, "id": memory_id}
 

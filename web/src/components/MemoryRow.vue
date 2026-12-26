@@ -3,6 +3,7 @@ import { nextTick, ref } from "vue";
 import { api, type Kind, type Memory } from "../api";
 import AppIcon from "./AppIcon.vue";
 import DropMenu from "./DropMenu.vue";
+import ModalDialog from "./ModalDialog.vue";
 import { relTime, sourceLabel, t } from "../i18n";
 import { srcLabel } from "../memoryList";
 import { SUPERSEDED, saveText, saving } from "../memorySaves";
@@ -60,6 +61,11 @@ const archive = () => act(() => api.archive(m().id));
 const restore = () => act(() => api.restore(m().id));
 const togglePrivate = () => patch({ private: !m().private });
 const move = (topic: string) => patch({ topic });
+const confirming = ref(false);
+async function deleteForever() {
+  confirming.value = false;
+  await act(() => api.deleteMemory(m().id), t("mem.deletedForever"));
+}
 </script>
 
 <template>
@@ -154,12 +160,30 @@ const move = (topic: string) => patch({ topic });
           <button class="menu-item text-danger hover:bg-danger-soft" role="menuitem" @click="archive">
             {{ t("mem.archive") }}
           </button>
+          <button class="menu-item text-danger hover:bg-danger-soft" role="menuitem" @click="confirming = true">
+            <AppIcon name="trash" class="text-muted" />{{ t("mem.deleteForever") }}
+          </button>
         </DropMenu>
       </template>
       <template v-else>
         <button class="btn btn-sm" @click="restore">{{ t("mem.restore") }}</button>
+        <button class="btn btn-danger-solid btn-sm" data-test="row-delete-forever" @click="confirming = true">
+          <AppIcon name="trash" :size="14" />{{ t("mem.deleteForever") }}
+        </button>
         <button class="btn btn-ghost btn-sm" @click="emit('history', memory)">{{ t("mem.history") }}</button>
       </template>
     </div>
   </div>
+  <ModalDialog v-if="confirming" :title="t('mem.deleteTitle')" @close="confirming = false">
+    <div class="space-y-4 text-sm">
+      <p class="text-ink-2">{{ t("mem.deleteBody") }}</p>
+      <p class="line-clamp-3 rounded-[10px] bg-surface px-3 py-2 text-[13px] text-muted">{{ memory.content }}</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" class="btn" @click="confirming = false">{{ t("common.cancel") }}</button>
+        <button type="button" class="btn btn-danger-solid" data-test="confirm-delete" @click="deleteForever">
+          <AppIcon name="trash" :size="14" />{{ t("mem.deleteConfirm") }}
+        </button>
+      </div>
+    </div>
+  </ModalDialog>
 </template>

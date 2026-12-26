@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Modified by ShareMyMemo (2026): two-step permanent delete for archived memories.
+// Modified by ShareMyMemo (2026): two-step permanent delete for any memory, active or archived.
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { api, type HistoryRow, type Kind, type Memory } from "../api";
 import { native, shell } from "../desktop";
@@ -276,10 +276,16 @@ const rollback = (row: HistoryRow) => act(() => api.rollback(m.value.id, row.ver
       <button v-if="m.status === 'active'" type="button" class="btn btn-ghost btn-sm text-ink-2" @click="archive">{{ t("mem.archive") }}</button>
       <template v-else>
         <button type="button" class="btn btn-sm" @click="restore">{{ t("mem.restore") }}</button>
-        <button type="button" class="btn btn-ghost btn-sm text-danger" data-test="delete-forever" @click="deleteForever">
-          {{ confirmingDelete ? t("mem.deleteForeverConfirm") : t("mem.deleteForever") }}
-        </button>
       </template>
+      <button
+        type="button"
+        class="btn btn-sm"
+        :class="confirmingDelete ? 'btn-danger-solid' : (m.status === 'active' ? 'btn-ghost text-danger hover:bg-danger-soft' : 'btn-danger-solid')"
+        data-test="delete-forever"
+        @click="deleteForever"
+      >
+        <AppIcon name="trash" :size="14" />{{ confirmingDelete ? t("mem.deleteForeverConfirm") : t("mem.deleteForever") }}
+      </button>
     </div>
   </aside>
 </template>

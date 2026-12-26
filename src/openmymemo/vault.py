@@ -1,4 +1,4 @@
-# Modified by ShareMyMemo (2026): Vault.delete_archived() permanently removes an archived memory and its history.
+# Modified by ShareMyMemo (2026): Vault.delete_archived() permanently removes a memory (active or archived) and its history.
 """The vault: a folder of Markdown topic files plus a few plain-file sidecars.
 
 Layout::
@@ -1130,11 +1130,11 @@ class Vault:
             return self._memory(memory_id, e)
 
     def delete_archived(self, memory_id: str) -> None:
-        """Permanently delete an archived memory: its metadata entry and every history row.
+        """Permanently delete a memory (active or archived): metadata, history and its topic-file line.
 
-        ShareMyMemo (2026): the panel offers "Delete permanently" for archived memories. Only an archived
-        memory can be deleted (an active one raises Conflict), documents are refused, and the Markdown
-        topic files never hold archived memories, so only meta.json and history.jsonl change.
+        ShareMyMemo (2026): any memory can be deleted directly, without archiving it first. An active
+        memory is also removed from its Markdown topic file; an archived one only lives in meta.json and
+        history.jsonl. Documents are refused. The method name stays for compatibility with the API route.
         """
         if is_document_id(memory_id):
             raise VaultError("Documents cannot be deleted here")
@@ -1143,8 +1143,8 @@ class Vault:
             entry = self._meta["memories"].get(memory_id)
             if entry is None:
                 raise NotFound(f"No memory with id {memory_id}")
-            if entry.get("status") != "archived":
-                raise Conflict("Archive this memory before deleting it permanently")
+            if entry.get("status", "active") == "active":
+                self._edit_file(entry["topic"], lambda mf: mf.remove(memory_id))
             del self._meta["memories"][memory_id]
             if self.history_path.exists():
                 keep: list[str] = []

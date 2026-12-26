@@ -3,6 +3,7 @@
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import AppIcon from "./components/AppIcon.vue";
 import AppToast from "./components/AppToast.vue";
+import CommandPalette from "./components/CommandPalette.vue";
 import DesktopSidebar from "./components/DesktopSidebar.vue";
 import DropMenu from "./components/DropMenu.vue";
 import FeedbackDialog from "./components/FeedbackDialog.vue";
@@ -41,6 +42,7 @@ function parseHash(): { route: Route | null; param: string | null } {
 }
 
 const current = ref(parseHash());
+const palette = ref(false);
 
 /**
  * With no route: the first-run guide while the folder hasn't had it (`onboarded`; "Get started" offers it either
@@ -74,11 +76,18 @@ function openNewTopic(slug: string) {
   newTopic.value = false;
   location.hash = `#/memories/${encodeURIComponent(slug)}`;
 }
+function onGlobalKey(e: KeyboardEvent) {
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    palette.value = !palette.value;
+  }
+}
 let stopCommands: (() => void) | undefined;
 
 let timer: number | undefined;
 onMounted(async () => {
   window.addEventListener("hashchange", onHash);
+  window.addEventListener("keydown", onGlobalKey);
   if (desktop) stopCommands = onCommand(onDesktopCommand);
   await refresh();
   // AI apps and the user's editor change the vault behind our back; keep the panel fresh.
@@ -88,6 +97,7 @@ onMounted(async () => {
 });
 onBeforeUnmount(() => {
   window.removeEventListener("hashchange", onHash);
+  window.removeEventListener("keydown", onGlobalKey);
   stopCommands?.();
   window.clearInterval(timer);
 });
@@ -124,6 +134,7 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
       :route="current.route"
       :topic="current.route === 'memories' ? current.param : null"
       @new-topic="newTopic = true"
+      @open-palette="palette = true"
     />
     <div class="flex min-w-0 flex-1 flex-col">
       <template v-if="!store.state">
@@ -166,6 +177,13 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
     />
     <SettingsSheet v-if="ui.settingsOpen" @close="ui.settingsOpen = false" />
     <FeedbackDialog v-if="ui.feedbackOpen" @close="ui.feedbackOpen = false" />
+    <CommandPalette
+      v-if="palette"
+      :nav="nav"
+      @close="palette = false"
+      @new-topic="newTopic = true"
+      @settings="ui.settingsOpen = true"
+    />
     <AppToast />
   </div>
 
@@ -176,6 +194,16 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
         <img src="/logo.png" alt="" class="size-7 rounded-lg" />
         ShareMyMemo
       </a>
+      <button
+        type="button"
+        class="flex min-h-9 w-full items-center gap-2 rounded-[9px] px-2.5 text-left text-[13px] text-muted shadow-[0_0_0_1px_var(--color-ring)] transition-colors hover:bg-hover hover:text-ink"
+        data-test="open-palette"
+        @click="palette = true"
+      >
+        <AppIcon name="search" :size="15" />
+        <span class="flex-1">{{ t("cmd.placeholderShort") }}</span>
+        <kbd class="kbd">⌘K</kbd>
+      </button>
       <nav :aria-label="t('nav.sections')" class="flex flex-col gap-0.5">
         <a
           v-for="item in nav"
@@ -267,6 +295,13 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
     </nav>
 
     <FeedbackDialog v-if="ui.feedbackOpen" @close="ui.feedbackOpen = false" />
+    <CommandPalette
+      v-if="palette"
+      :nav="nav"
+      @close="palette = false"
+      @new-topic="newTopic = true"
+      @settings="ui.settingsOpen = true"
+    />
     <AppToast />
   </div>
 </template>

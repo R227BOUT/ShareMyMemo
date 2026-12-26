@@ -51,18 +51,24 @@ def test_memory_crud_over_api(vault, api):
     assert api.get("/api/memories/zzzzz/history", headers=H).status_code == 404
 
 
-def test_delete_archived_memory_permanently(vault, api):
+def test_delete_memory_permanently(vault, api):
+    # ShareMyMemo (2026): an active memory can be deleted directly, without archiving it first.
     m = api.post("/api/memories", headers=H, json={"topic": "work", "content": "Temporary fact"}).json()
     mid = m["id"]
-    # Active memories are protected: archive first.
-    assert api.delete(f"/api/memories/{mid}", headers=H).status_code == 409
-    api.post(f"/api/memories/{mid}/archive", headers=H)
     r = api.delete(f"/api/memories/{mid}", headers=H)
     assert r.status_code == 200 and r.json() == {"deleted": True, "id": mid}
-    assert all(x["id"] != mid for x in api.get("/api/memories?status=archived", headers=H).json())
+    assert all(x["id"] != mid for x in api.get("/api/memories", headers=H).json())
+    assert "Temporary fact" not in (vault.root / "memories" / "work.md").read_text(encoding="utf-8")
     assert api.get(f"/api/memories/{mid}/history", headers=H).status_code == 404
     assert vault.history(memory_id=mid) == []
     assert api.delete(f"/api/memories/{mid}", headers=H).status_code == 404
+    # An archived memory can still be deleted permanently.
+    m2 = api.post("/api/memories", headers=H, json={"topic": "work", "content": "Archived fact"}).json()
+    mid2 = m2["id"]
+    api.post(f"/api/memories/{mid2}/archive", headers=H)
+    r = api.delete(f"/api/memories/{mid2}", headers=H)
+    assert r.status_code == 200 and r.json() == {"deleted": True, "id": mid2}
+    assert all(x["id"] != mid2 for x in api.get("/api/memories?status=archived", headers=H).json())
     doc = api.post("/api/documents", headers=H, json={"title": "Working with me", "content": "hello"}).json()
     api.post(f"/api/documents/{doc['slug']}/archive", headers=H)
     assert api.delete("/api/memories/doc:" + doc["slug"], headers=H).status_code == 400

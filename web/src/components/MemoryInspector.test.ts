@@ -217,11 +217,11 @@ describe("the inspector's text field", () => {
     expect(btn.text()).toBe("Delete permanently");
     await btn.trigger("click");
     expect(api.deleteMemory).not.toHaveBeenCalled();
-    expect(btn.text()).toBe("Confirm permanent deletion");
+    expect(btn.text()).toBe("Click again to delete");
     await btn.trigger("click");
     await flushPromises();
     expect(api.deleteMemory).toHaveBeenCalledWith("m1");
-    expect(store.toast?.text).toBe("Archived memory permanently deleted");
+    expect(store.toast?.text).toBe("Memory permanently deleted");
   });
 
   it("writes nothing when the text is typed back to what it was", async () => {

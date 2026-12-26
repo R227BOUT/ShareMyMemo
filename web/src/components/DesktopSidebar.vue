@@ -10,7 +10,7 @@ import AppIcon from "./AppIcon.vue";
 /** The Mac app's sidebar: sections, topics by group, and whether the local server is running. */
 type NavItem = { id: string; label: string; icon: IconName; badge?: number | null; alert?: boolean };
 const props = defineProps<{ nav: NavItem[]; route: string | null; topic: string | null }>();
-const emit = defineEmits<{ newTopic: [] }>();
+const emit = defineEmits<{ newTopic: []; openPalette: [] }>();
 
 /** Collapsed groups, remembered in this browser only. */
 const KEY = "openmymemo.collapsed";
@@ -67,6 +67,17 @@ const row = (on: boolean, muted = false) => [
     </a>
 
     <div class="-mx-2.5 min-h-0 flex-1 overflow-y-auto px-2.5">
+      <!-- ShareMyMemo (2026): command palette entry (⌘K / Ctrl+K) -->
+      <button
+        type="button"
+        class="mb-2 flex min-h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-xs text-muted shadow-[0_0_0_1px_var(--color-ring)] transition-colors hover:bg-hover hover:text-ink"
+        data-test="open-palette"
+        @click="emit('openPalette')"
+      >
+        <AppIcon name="search" :size="14" />
+        <span class="flex-1">{{ t("cmd.placeholderShort") }}</span>
+        <kbd class="kbd">⌘K</kbd>
+      </button>
       <nav :aria-label="t('nav.sections')" class="flex flex-col gap-px">
         <a
           v-for="item in nav"

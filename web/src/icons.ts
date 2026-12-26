@@ -13,6 +13,7 @@ export const ICONS = {
   star: `<path ${S} d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7z"/>`,
   starFill: `<path fill="currentColor" d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7z"/>`,
   pencil: `<path ${S} d="M4 20h4l10-10-4-4L4 16z"/>`,
+  trash: `<path ${S} d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5"/>`,
   more: `<g fill="currentColor"><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/></g>`,
   search: `<circle ${S} cx="11" cy="11" r="6"/><path ${S} d="m16 16 4 4"/>`,
   plus: `<path ${S} d="M12 5v14M5 12h14"/>`,
