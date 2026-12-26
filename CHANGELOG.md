@@ -2,6 +2,16 @@
 
 What changed in each release, for people who use ShareMyMemo (upstream history below 0.5.1 is kept as-is). Every release is also on [GitHub](https://github.com/R227BOUT/ShareMyMemo/releases).
 
+## 0.5.3 — 2026-12-27 (ShareMyMemo Phase 1)
+
+- **Changing the memory folder now carries your memories over.** When you pick a new or empty folder in Settings → Change…, ShareMyMemo asks whether to copy everything from the current memory folder (memories, documents, history, settings and connected apps) into it, and copies it before switching. The original folder is left untouched. A folder that already holds a memory folder, or is nested inside the current one, is never copied over. (`desktop/src-tauri/src/main.rs`: `needs_migration`, `copy_folder`, bilingual dialog; unit test `changing_to_a_new_folder_carries_the_memories_over`.)
+- **Connection messages now say ShareMyMemo.** Every user-facing message and setup snippet in `clients.py` (the "Added … to <config>" toast, manual snippets, error messages) now names ShareMyMemo instead of OpenMyMemo; the upstream cloud product name, the `openmymemo` config key, the `X-OpenMyMemo` header and the `~/OpenMyMemo` folder path are unchanged.
+- **Clearer memory editing.** The memory inspector on the right has a labelled **Edit memory** section with a short save hint (saves when you click away or press Enter, Esc undoes; archived memories show why they can't be edited), a taller text area, and a wider panel (400 px instead of 340 px).
+- **Move-to-topic menus no longer clip their lower entries.** The dropdown was clipped by its `overflow-hidden` card, so the topics near the bottom (the two under "My world") never showed up; the menu is now rendered at the document body with fixed positioning, flips above the button when there is no room below, and scrolls inside the window. Both move menus (inspector and row ⋯ menu) now list topics under their group headings.
+- **Where the old versions and backups live, said in the app.** The History section of the memory inspector now says every past version is kept in `<memory folder>/.openmymemo/history.jsonl` with a "Show the history file" button; Settings → General explains that the memory folder itself is a complete backup and points to Export for other formats.
+- **README rewritten fully in Chinese**, updated to the current app (prompt templates), with the upstream body translated and every link kept.
+- **Tests:** fixed `App.test.ts`, whose suite had been aborting because the static `<img src="/logo.png">` was rewritten into an asset import under vitest (`web/src/logo.ts` now binds the logo URL dynamically); updated `tests/test_clients.py` for the ShareMyMemo wording.
+
 ## 0.5.2 — 2026-12-26 (ShareMyMemo Phase 1)
 
 - Fork baseline from upstream OpenMyMemo v0.5.1 (`ba82be39`), retaining full git history and Apache-2.0 `LICENSE`, adding `NOTICE` and upstream attribution in `README.md`.

@@ -1,6 +1,6 @@
 // Modified by ShareMyMemo (2026): test for the two-step permanent delete.
 import { flushPromises, mount } from "@vue/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, ref } from "vue";
 import type { Memory } from "../api";
 import { store } from "../store";
@@ -231,5 +231,37 @@ describe("the inspector's text field", () => {
     await field.trigger("blur");
     await flushPromises();
     expect(api.patchMemory).not.toHaveBeenCalled();
+  });
+});
+
+describe("the move-to-topic menu", () => {
+  afterEach(() => {
+    store.state = null;
+  });
+
+  it("lists every topic under its group, including groups lower in the list", async () => {
+    store.state = {
+      groups: [
+        { id: "who", name: "Who I am", topics: ["identity"] },
+        { id: "world", name: "My world", topics: ["people", "lifestyle"] },
+      ],
+      topics: [],
+      kinds: ["fact"],
+      counts: { active: 1, archived: 0, pending: 0, unreviewed: 0, review_due: 0 },
+      settings: {}, version: "test", vault: "/v", mcp_url: "", documents: [],
+    } as never;
+    const w = mount(MemoryInspector, { props: { memory: memory("A", { topic: "identity" }) } });
+    await w.get("dl button[aria-haspopup='menu']").trigger("click");
+    await flushPromises();
+    // the menu is rendered at the document body, outside the panel's own DOM
+    const menu = document.body.querySelector(".menu");
+    expect(menu?.textContent).toContain("Who I am");
+    expect(menu?.textContent).toContain("My world");
+    const items = Array.from(menu?.querySelectorAll("button.menu-item") ?? []);
+    expect(items.map((b) => b.textContent?.trim())).toEqual(["identity", "people", "lifestyle"]);
+    (items.find((b) => b.textContent?.trim() === "lifestyle") as HTMLButtonElement).click();
+    await flushPromises();
+    expect(api.patchMemory).toHaveBeenCalledWith("m1", { topic: "lifestyle" });
+    w.unmount();
   });
 });

@@ -84,7 +84,8 @@ def test_the_privacy_policy_is_where_directories_look_for_it():
     """Claude's directory rejects a local server without a "Privacy Policy" section in its README and HTTPS links
     in the manifest's privacy_policies; both lead to PRIVACY.md."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert re.search(r"^## Privacy Policy$", readme, re.M)
+    # ShareMyMemo (2026): the README is Chinese; the section keeps the same meaning and links to PRIVACY.md.
+    assert re.search(r"^## (Privacy Policy|隐私政策)$", readme, re.M)
     policies = load("integrations/claude-desktop/manifest.json")["privacy_policies"]
     assert policies == ["https://github.com/R227BOUT/ShareMyMemo/blob/main/PRIVACY.md"]
     assert policies[0] in readme and (ROOT / "PRIVACY.md").is_file()

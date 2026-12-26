@@ -470,11 +470,50 @@ async fn choose_vault(app: AppHandle) -> Result<(), String> {
     let picked = app
         .dialog()
         .file()
-        .set_title("Choose your memory folder")
+        .set_title(tr("选择记忆文件夹", "Choose your memory folder"))
         .set_directory(current.parent().unwrap_or(&current))
         .blocking_pick_folder();
     let Some(picked) = picked else { return Ok(()) };
-    use_vault(&shared, picked.into_path().map_err(|e| e.to_string())?).map(|_| ())
+    let picked = picked.into_path().map_err(|e| e.to_string())?;
+    // ShareMyMemo (2026): a new or empty folder would start blank; offer to carry the current memories
+    // over, so changing the folder never strands them in the old one.
+    if picked != current {
+        core::check_folder(&picked)?;
+        if needs_migration(&current, &picked) {
+            let message = tr(
+                &format!(
+                    "新文件夹是空的。\n\n要把当前记忆文件夹的全部内容（记忆、文档、历史、设置和已连接的应用）复制过去吗？\n\n从：{}\n到：{}\n\n原文件夹保持不变。",
+                    current.display(),
+                    picked.display()
+                ),
+                &format!(
+                    "The new folder is empty.\n\nCopy everything from your current memory folder (memories, documents, history, settings and connected apps) into it?\n\nFrom: {}\nTo: {}\n\nThe original folder is left as it is.",
+                    current.display(),
+                    picked.display()
+                ),
+            );
+            use tauri_plugin_dialog::MessageDialogButtons;
+            let yes = dialog_on_window(
+                &app,
+                &tr("把现有记忆复制到新文件夹？", "Copy your memories to the new folder?"),
+                &message,
+            )
+            .buttons(MessageDialogButtons::OkCancelCustom(
+                tr("复制并切换", "Copy and switch"),
+                tr("仅切换（空文件夹）", "Switch without copying"),
+            ))
+            .blocking_show();
+            if yes {
+                copy_folder(&current, &picked).map_err(|e| {
+                    tr(
+                        &format!("无法把记忆复制到新文件夹：{e}"),
+                        &format!("Couldn't copy your memories to the new folder: {e}"),
+                    )
+                })?;
+            }
+        }
+    }
+    use_vault(&shared, picked).map(|_| ())
 }
 
 /// Switch to `picked`, unless the server would refuse it: then nothing is saved, and the current folder
@@ -488,6 +527,65 @@ fn use_vault(shared: &Shared, picked: PathBuf) -> Result<bool, String> {
     *shared.vault.lock().unwrap() = picked;
     shared.restart.store(true, Ordering::SeqCst);
     Ok(true)
+}
+
+/// ShareMyMemo (2026): whether switching from `current` to `picked` would leave memories behind — the
+/// current folder is a memory folder with content, and `picked` is new or empty (so copying into it loses
+/// nothing). A folder that already holds a memory folder, or one nested inside the other, isn't copied.
+fn needs_migration(current: &Path, picked: &Path) -> bool {
+    fn is_vault(p: &Path) -> bool {
+        p.join(".openmymemo").join("topics.yaml").is_file() && p.join("memories").is_dir()
+    }
+    fn is_empty_target(p: &Path) -> bool {
+        match std::fs::read_dir(p) {
+            Err(e) => e.kind() == std::io::ErrorKind::NotFound, // a folder the app will create
+            Ok(entries) => entries
+                .filter_map(Result::ok)
+                .all(|e| e.file_name().to_string_lossy().starts_with('.')),
+        }
+    }
+    fn has_content(p: &Path) -> bool {
+        let indexed = std::fs::read_to_string(p.join(".openmymemo").join("meta.json"))
+            .ok()
+            .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+            .and_then(|v| v.get("memories").and_then(|m| m.as_object().map(|o| !o.is_empty())))
+            .unwrap_or(false);
+        if indexed {
+            return true;
+        }
+        // A folder edited by hand may not have been indexed yet: look at the topic files themselves.
+        let Ok(entries) = std::fs::read_dir(p.join("memories")) else { return false };
+        entries.filter_map(Result::ok).any(|e| {
+            e.path().extension().is_some_and(|x| x == "md")
+                && std::fs::read_to_string(e.path()).is_ok_and(|t| {
+                    t.lines().any(|l| l.starts_with("- ") || l.trim() == "type: document")
+                })
+        })
+    }
+    current != picked
+        && is_vault(current)
+        && has_content(current)
+        && !is_vault(picked)
+        && is_empty_target(picked)
+        && !picked.starts_with(current)
+        && !current.starts_with(picked)
+}
+
+/// ShareMyMemo (2026): copy a memory folder's whole contents into `to`, hidden files such as
+/// `.openmymemo/` included. The caller has checked `to` holds no memory folder yet.
+fn copy_folder(from: &Path, to: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(to)?;
+    for entry in std::fs::read_dir(from)? {
+        let entry = entry?;
+        let target = to.join(entry.file_name());
+        let kind = entry.file_type()?;
+        if kind.is_dir() {
+            copy_folder(&entry.path(), &target)?;
+        } else if kind.is_file() {
+            std::fs::copy(entry.path(), &target)?;
+        }
+    }
+    Ok(())
 }
 
 // ---- the monitor: keep the server up, follow it, badge and notify ----------------------------------
@@ -1561,6 +1659,48 @@ mod tests {
         assert_eq!(saved.vault, fresh);
         assert!(shared.restart.load(Ordering::SeqCst));
         assert_eq!(use_vault(&shared, fresh), Ok(false));
+    }
+
+    #[test]
+    fn changing_to_a_new_folder_carries_the_memories_over() {
+        let root = std::env::temp_dir().join(format!("openmymemo-desktop-{}-migrate", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let current = root.join("current");
+        std::fs::create_dir_all(current.join("memories")).unwrap();
+        std::fs::create_dir_all(current.join(".openmymemo").join("proposals")).unwrap();
+        std::fs::write(current.join(".openmymemo").join("topics.yaml"), "format: 1\n").unwrap();
+        std::fs::write(current.join(".openmymemo").join("meta.json"), r#"{"format":1,"memories":{"m1":{}}}"#).unwrap();
+        std::fs::write(current.join("memories").join("identity.md"), "- lives in Lyon ^m1\n").unwrap();
+        std::fs::write(current.join("connectors.yaml"), "format: 1\nconnectors: []\n").unwrap();
+
+        // A new or empty folder is the one that gets a copy.
+        let fresh = root.join("fresh");
+        assert!(needs_migration(&current, &fresh));
+        copy_folder(&current, &fresh).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(fresh.join("memories").join("identity.md")).unwrap(),
+            "- lives in Lyon ^m1\n"
+        );
+        assert!(fresh.join(".openmymemo").join("topics.yaml").is_file());
+        assert!(fresh.join("connectors.yaml").is_file());
+        assert!(current.join("memories").join("identity.md").is_file(), "the old folder is left as it is");
+
+        // Once it holds a memory folder it's an existing vault: switching to it copies nothing over.
+        assert!(!needs_migration(&current, &fresh));
+        // Same folder, a folder inside it, or its parent: never copied.
+        assert!(!needs_migration(&current, &current));
+        assert!(!needs_migration(&current, &current.join("nested")));
+        assert!(!needs_migration(&current, &root));
+        // An empty vault has nothing to carry over.
+        let blank = root.join("blank");
+        std::fs::create_dir_all(blank.join("memories")).unwrap();
+        std::fs::create_dir_all(blank.join(".openmymemo")).unwrap();
+        std::fs::write(blank.join(".openmymemo").join("topics.yaml"), "format: 1\n").unwrap();
+        assert!(!needs_migration(&blank, &root.join("another")));
+        // Content only in the files (not indexed yet) still counts.
+        std::fs::write(blank.join("memories").join("work.md"), "- lead at Acme\n").unwrap();
+        assert!(needs_migration(&blank, &root.join("another")));
+        let _ = std::fs::remove_dir_all(&root);
     }
 }
 

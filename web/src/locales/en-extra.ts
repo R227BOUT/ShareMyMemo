@@ -69,6 +69,10 @@ const enExtra: Record<string, string> = {
 
   "keys.quick": "Quick note",
   "mem.deleteRow": "Delete",
+  "ins.historyWhere": "Every past version (v1, v2…) is kept in full in .openmymemo/history.jsonl inside your memory folder.",
+  "ins.historyOpen": "Show the history file",
+  "set.backupTitle": "Where is the backup?",
+  "set.backupHelp": "This memory folder is itself a complete backup: memories, old version history and settings all live inside it. Copy the whole folder to back it up, or keep it in cloud storage or a git repository. To hand your memory to another AI in a different format, use Export on the Import / Export page.",
   "ins.editTitle": "Edit memory",
   "ins.editHint": "Type here — it saves when you click away or press Enter. Esc undoes.",
   "ins.editReadonly": "Archived memories can't be edited. Restore it below first.",

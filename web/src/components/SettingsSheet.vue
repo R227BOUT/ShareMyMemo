@@ -71,6 +71,10 @@ const setAppearance = (a: Appearance) => run(() => applyAppearance(a));
               <button type="button" class="btn btn-sm" @click="chooseVault">{{ t("set.change") }}</button>
             </div>
           </div>
+          <div class="space-y-1 px-4.5 py-3.5">
+            <div class="font-semibold">{{ t("set.backupTitle") }}</div>
+            <p class="text-[13px] text-muted">{{ t("set.backupHelp") }}</p>
+          </div>
           <div v-if="native && app" class="flex items-center gap-4 px-4.5 py-3">
             <div class="min-w-0 flex-1 space-y-0.5">
               <div class="font-semibold">{{ t("set.autostart") }}</div>

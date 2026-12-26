@@ -3,7 +3,7 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { api, type HistoryRow, type Kind, type Memory } from "../api";
 import { native, shell } from "../desktop";
-import { relTime, sourceLabel, t } from "../i18n";
+import { groupTitle, relTime, sourceLabel, t } from "../i18n";
 import { srcLabel } from "../memoryList";
 import { SUPERSEDED, saveText, saving, waiting } from "../memorySaves";
 import { act, connectorName, copy, store, toast, topicsBySlug, topicTitle } from "../store";
@@ -110,6 +110,7 @@ function actor(a: string) {
 
 const filePath = computed(() => `memories/${m.value.topic}.md`);
 const reveal = () => shell.reveal(`${store.state?.vault}/${filePath.value}`);
+const revealHistory = () => shell.reveal(`${store.state?.vault}/.openmymemo/history.jsonl`);
 const archive = () => act(() => api.archive(m.value.id));
 const restore = () => act(() => api.restore(m.value.id));
 
@@ -191,18 +192,19 @@ const rollback = (row: HistoryRow) => act(() => api.rollback(m.value.id, row.ver
       <div class="flex min-h-[38px] items-center justify-between gap-3 pr-1.5 pl-3">
         <dt class="text-muted">{{ t("ins.topic") }}</dt>
         <dd>
-          <DropMenu v-if="m.status === 'active'" :label="t('mem.moveTo')" width="w-52" button-class="inline-flex min-h-7 items-center gap-1 rounded-md bg-fill px-2 text-[13px] hover:bg-fill-strong">
+          <DropMenu v-if="m.status === 'active'" :label="t('mem.moveTo')" width="w-56" button-class="inline-flex min-h-7 items-center gap-1 rounded-md bg-fill px-2 text-[13px] hover:bg-fill-strong">
             <template #button>{{ topicTitle(m.topic) }}<AppIcon name="chevronDown" :size="12" class="text-muted" /></template>
-            <div class="max-h-64 overflow-y-auto">
+            <template v-for="g in store.state?.groups" :key="g.id">
+              <div class="px-2.5 pt-1.5 pb-0.5 text-[11px] font-semibold text-muted">{{ groupTitle(g) }}</div>
               <button
-                v-for="tp in store.state?.topics"
-                :key="tp.slug"
+                v-for="slug in g.topics"
+                :key="slug"
                 class="menu-item py-1 text-[13px]"
-                :class="tp.slug === m.topic ? 'font-semibold' : ''"
+                :class="slug === m.topic ? 'font-semibold' : ''"
                 role="menuitem"
-                @click="tp.slug !== m.topic && patch({ topic: tp.slug })"
-              >{{ topicTitle(tp.slug) }}</button>
-            </div>
+                @click="slug !== m.topic && patch({ topic: slug })"
+              >{{ topicTitle(slug) }}</button>
+            </template>
           </DropMenu>
           <span v-else class="pr-1.5">{{ topicTitle(m.topic) }}</span>
         </dd>
@@ -272,6 +274,10 @@ const rollback = (row: HistoryRow) => act(() => api.rollback(m.value.id, row.ver
           </div>
         </li>
       </ol>
+      <p class="text-[11px] leading-snug text-muted">
+        {{ t("ins.historyWhere") }}
+        <button v-if="native" type="button" class="font-medium text-accent hover:text-accent-hover" @click="revealHistory">{{ t("ins.historyOpen") }}</button>
+      </p>
     </section>
 
     <div class="mt-auto flex flex-wrap items-center gap-1 pt-1">

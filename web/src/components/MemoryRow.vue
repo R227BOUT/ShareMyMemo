@@ -4,7 +4,7 @@ import { api, type Kind, type Memory } from "../api";
 import AppIcon from "./AppIcon.vue";
 import DropMenu from "./DropMenu.vue";
 import ModalDialog from "./ModalDialog.vue";
-import { relTime, sourceLabel, t } from "../i18n";
+import { groupTitle, relTime, sourceLabel, t } from "../i18n";
 import { srcLabel } from "../memoryList";
 import { SUPERSEDED, saveText, saving } from "../memorySaves";
 import { act, connectorName, store, toast, topicTitle } from "../store";
@@ -147,15 +147,18 @@ async function deleteForever() {
           </button>
           <div class="menu-sep" />
           <div class="px-2.5 py-1 text-xs text-muted">{{ t("mem.moveTo") }}</div>
-          <div class="max-h-48 overflow-y-auto">
-            <button
-              v-for="tp in store.state?.topics.filter((x) => x.slug !== memory.topic)"
-              :key="tp.slug"
-              class="menu-item py-1 text-[13px]"
-              role="menuitem"
-              @click="move(tp.slug)"
-            >{{ topicTitle(tp.slug) }}</button>
-          </div>
+          <template v-for="g in store.state?.groups" :key="g.id">
+            <template v-if="g.topics.some((s) => s !== memory.topic)">
+              <div class="px-2.5 pt-1.5 pb-0.5 text-[11px] font-semibold text-muted">{{ groupTitle(g) }}</div>
+              <button
+                v-for="slug in g.topics.filter((s) => s !== memory.topic)"
+                :key="slug"
+                class="menu-item py-1 text-[13px]"
+                role="menuitem"
+                @click="move(slug)"
+              >{{ topicTitle(slug) }}</button>
+            </template>
+          </template>
           <div class="menu-sep" />
           <button class="menu-item text-danger hover:bg-danger-soft" role="menuitem" @click="archive">
             {{ t("mem.archive") }}
