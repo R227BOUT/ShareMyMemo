@@ -221,4 +221,21 @@ describe("ConnectApps", () => {
     expect(page.text()).toContain("Permissions");
     expect(page.text()).toContain("manage cursor");
   });
+
+  it("shows how each app connects: stdio for local processes, HTTP for connectors", async () => {
+    api.apps.mockImplementation(async () => ({
+      ...catalog(),
+      apps: [
+        app("workbuddy", "WorkBuddy", { installed: true, transport: "stdio", note: "Tencent WorkBuddy" }),
+        app("doubao-work", "Doubao Work", { method: "manual", transport: "http" }),
+      ],
+    }));
+    const w = mount(ConnectApps);
+    await flushPromises();
+    const pills = w.findAll('[data-test="transport"]');
+    expect(pills.map((p) => p.text())).toEqual(["stdio", "HTTP"]);
+    expect(pills[0].attributes("title")).toContain("stdio");
+    expect(pills[1].attributes("title")).toContain("HTTP");
+    w.unmount();
+  });
 });

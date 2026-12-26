@@ -524,6 +524,8 @@ def app_status(vault: Vault, client: Client, env: Env, known: dict | None = None
     return {
         "id": client.id, "name": client.name, "method": client.method, "docs": client.docs, "site": client.site,
         "note": _text(client.note, client.note_zh) or None, "session": client.session,
+        # ShareMyMemo (2026): how the app talks to ShareMyMemo, shown as a pill on every card.
+        "transport": "http" if client.http_manual else "stdio",
         "restart_name": client.restart_as or client.name,
         "installed": installed(client, env) or bool(via),
         "connected": bool(via) and (active or connector is None),
@@ -546,7 +548,8 @@ def _account_status(vault: Vault, client: Client) -> dict:
     linked = link is not None and link.serves(vault.root)
     return {
         "id": client.id, "name": client.name, "method": client.method, "docs": client.docs, "site": client.site,
-        "note": _text(client.note, client.note_zh) or None, "session": False, "restart_name": client.name,
+        "note": _text(client.note, client.note_zh) or None, "session": False, "transport": "cloud",
+        "restart_name": client.name,
         "installed": False, "connected": linked, "via": "account" if linked else None, "plugin": None,
         "broken": False, "revoked": False, "in_use": False, "last_seen": None, "has_connector": False,
         "description": _text(client.description, client.description_zh) or None, "domestic": False,
@@ -1208,13 +1211,13 @@ CLIENTS: list[Client] = [
     Client("workbuddy", "WorkBuddy", "file", docs="https://www.workbuddy.cn/docs/workbuddy/Overview",
            site="https://www.workbuddy.cn", dirs=(".workbuddy",),
            config=lambda e: e.home / ".workbuddy/mcp.json", domestic=True,
-           note="Tencent WorkBuddy · stdio", note_zh="腾讯 WorkBuddy · stdio",
+           note="Tencent WorkBuddy", note_zh="腾讯 WorkBuddy",
            description="Tencent's desktop AI agent", description_zh="腾讯出品的桌面 AI 智能体"),
     # WorkBuddy.AI: the same layout under ~/.workbuddy-ai/mcp.json (checked on a real Windows install).
     Client("workbuddy-ai", "WorkBuddy.AI", "file", docs="https://www.workbuddy.cn/docs/workbuddy/Overview",
            site="https://www.workbuddy.cn", dirs=(".workbuddy-ai",),
            config=lambda e: e.home / ".workbuddy-ai/mcp.json", domestic=True,
-           note="WorkBuddy.AI · stdio", note_zh="WorkBuddy.AI · stdio",
+           note="WorkBuddy.AI", note_zh="WorkBuddy.AI",
            description="WorkBuddy's international build", description_zh="WorkBuddy 国际版"),
     # Doubao Work (ByteDance): custom connectors take an HTTP server (URL + bearer token) in the app.
     Client("doubao-work", "豆包工作", "manual", docs="https://www.doubao.com/work/docs/zh-cn/articles/705018132598",
@@ -1229,7 +1232,7 @@ CLIENTS: list[Client] = [
     Client("zcode", "ZCode", "file", docs="https://zcode.z.ai", site="https://zcode.z.ai",
            dirs=(".zcode",), config=lambda e: e.home / ".zcode/cli/config.json", fmt="jsonc",
            key=("mcp", "servers"), domestic=True,
-           note="Zhipu AI · stdio", note_zh="智谱 AI · stdio",
+           note="Zhipu AI", note_zh="智谱 AI",
            description="Zhipu AI's coding agent", description_zh="智谱 AI 编程智能体"),
     # Qoder (international, Alibaba): one-click install through its official DeepLink.
     Client("qoder", "Qoder", "manual", docs="https://docs.qoder.com/zh/user-guide/deeplink",

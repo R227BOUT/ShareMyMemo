@@ -77,6 +77,8 @@ function live(a: AppStatus): AppStatus {
 }
 
 const mac = computed(() => catalog.value?.system === "darwin");
+/** ShareMyMemo (2026): the pill showing how each app talks to ShareMyMemo (most are a local stdio process). */
+const TRANSPORT_LABEL = { stdio: "stdio", http: "HTTP", cloud: "Cloud" } as const;
 const FILTERS = ["all", "domestic", "overseas"] as const;
 type AppFilter = (typeof FILTERS)[number];
 const FILTER_LABELS: Record<AppFilter, string> = {
@@ -306,7 +308,7 @@ defineExpose({ addOther, disconnect, reload: load });
             <div class="flex items-center gap-3 px-4.5 py-3 transition-colors hover:bg-hover">
               <span class="avatar size-[34px] text-sm" :class="{ 'avatar-on': a.connected, 'bg-accent-soft text-accent': !a.connected && a.domestic }" aria-hidden="true">{{ a.name.slice(0, 1) }}</span>
               <div class="min-w-0 flex-1">
-                <div class="truncate font-semibold">{{ a.name }}<span v-if="a.domestic" class="ml-1.5 inline-block rounded-full bg-accent-soft px-1.5 py-px align-middle text-[10px] font-medium text-accent">{{ t("apps.domesticGroup") }}</span><span v-if="a.note" class="font-normal text-muted"> · {{ a.note }}</span></div>
+                <div class="truncate font-semibold">{{ a.name }}<span v-if="a.domestic" class="ml-1.5 inline-block rounded-full bg-accent-soft px-1.5 py-px align-middle text-[10px] font-medium text-accent">{{ t("apps.domesticGroup") }}</span><span v-if="a.note" class="font-normal text-muted"> · {{ a.note }}</span><span v-if="a.transport" class="ml-1.5 inline-block rounded-full px-1.5 py-px align-middle text-[10px] font-medium text-muted shadow-[0_0_0_1px_var(--color-ring)]" :title="t(`apps.transport.${a.transport}Hint`)" data-test="transport">{{ TRANSPORT_LABEL[a.transport] }}</span></div>
                 <div class="flex items-center gap-1.5 text-[13px] text-muted">
                   <span class="dot" :class="DOT[status(a).tone]" aria-hidden="true" />
                   <span class="truncate">{{ status(a).text }}</span>

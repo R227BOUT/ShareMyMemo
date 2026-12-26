@@ -220,6 +220,9 @@ export interface AppStatus {
   docs: string;
   site: string | null;
   note: string | null;
+  /** ShareMyMemo (2026): how the app talks to ShareMyMemo — a local process over stdio (most apps), an HTTP
+   *  connector (豆包工作), or the upstream cloud relay. Shown as a small pill on each card. */
+  transport?: "stdio" | "http" | "cloud";
   /** Popular in mainland China: listed first in the panel and filterable. */
   domestic?: boolean;
   /** A command-line app: "start a new session" rather than "restart". */
