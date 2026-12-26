@@ -116,7 +116,7 @@ async function deleteForever() {
       </div>
     </div>
 
-    <div class="flex shrink-0 items-start gap-0.5 transition-opacity md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 md:has-[[aria-expanded=true]]:opacity-100">
+    <div class="flex shrink-0 items-start gap-0.5 opacity-70 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 has-[[aria-expanded=true]]:opacity-100">
       <template v-if="memory.status === 'active'">
         <button class="btn btn-ghost btn-icon max-md:hidden" :title="t('mem.edit')" :aria-label="t('mem.edit')" @click="startEdit">
           <AppIcon name="pencil" />

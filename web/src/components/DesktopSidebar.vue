@@ -30,6 +30,24 @@ watch(collapsed, (v) => {
   }
 });
 const toggle = (id: string) => (collapsed.has(id) ? collapsed.delete(id) : collapsed.add(id));
+/** ShareMyMemo (2026): the four nav sections can also be folded (remembered in this browser only). */
+const NKEY = "sharemymemo.navCollapsed";
+const navCollapsed = reactive(new Set<string>(readKey(NKEY)));
+function readKey(key: string): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? "[]");
+  } catch {
+    return [];
+  }
+}
+watch(navCollapsed, (v) => {
+  try {
+    localStorage.setItem(NKEY, JSON.stringify([...v]));
+  } catch {
+    /* private window: not remembered */
+  }
+});
+const toggleNav = (id: string) => (navCollapsed.has(id) ? navCollapsed.delete(id) : navCollapsed.add(id));
 const groupCount = (slugs: string[]) => slugs.reduce((n, s) => n + (topicsBySlug.value[s]?.count ?? 0), 0);
 
 /** ShareMyMemo (2026): nav sections with plain names — common / content / connections / more. */
@@ -91,7 +109,16 @@ const row = (on: boolean, muted = false) => [
       </button>
       <nav :aria-label="t('nav.sections')" class="flex flex-col gap-px">
         <template v-for="g in navGroups" :key="g.id">
-          <div class="mt-2.5 mb-0.5 px-2 text-[11px] font-semibold tracking-[0.04em] text-faint first:mt-0">{{ g.label }}</div>
+          <button
+            type="button"
+            class="mt-2.5 mb-0.5 flex min-h-5 w-full items-center gap-1 rounded-md px-2 text-left text-[11px] font-semibold tracking-[0.04em] text-faint transition-colors first:mt-0 hover:text-ink-2"
+            :aria-expanded="!navCollapsed.has(g.id)"
+            @click="toggleNav(g.id)"
+          >
+            <AppIcon :name="navCollapsed.has(g.id) ? 'chevronRight' : 'chevronDown'" :size="9" class="stroke-[3]" />
+            <span class="flex-1">{{ g.label }}</span>
+          </button>
+          <template v-if="!navCollapsed.has(g.id)">
           <a
             v-for="item in g.items"
             :key="item.id"
@@ -105,6 +132,7 @@ const row = (on: boolean, muted = false) => [
             <span v-if="item.badge && item.alert" class="badge min-h-[18px] text-[11px]">{{ item.badge }}</span>
             <span v-else-if="item.badge" class="text-xs font-normal text-ink-2 tabular-nums">{{ item.badge }}</span>
           </a>
+          </template>
         </template>
       </nav>
 

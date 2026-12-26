@@ -7,6 +7,7 @@ import CommandPalette from "./components/CommandPalette.vue";
 import DesktopSidebar from "./components/DesktopSidebar.vue";
 import DropMenu from "./components/DropMenu.vue";
 import FeedbackDialog from "./components/FeedbackDialog.vue";
+import ModalDialog from "./components/ModalDialog.vue";
 import NewTopicDialog from "./components/NewTopicDialog.vue";
 import SettingsSheet from "./components/SettingsSheet.vue";
 import { desktop, onCommand, ui, type Command } from "./desktop";
@@ -44,6 +45,7 @@ function parseHash(): { route: Route | null; param: string | null } {
 
 const current = ref(parseHash());
 const palette = ref(false);
+const shortcutsOpen = ref(false);
 
 /**
  * With no route: the first-run guide while the folder hasn't had it (`onboarded`; "Get started" offers it either
@@ -78,11 +80,31 @@ function openNewTopic(slug: string) {
   location.hash = `#/memories/${encodeURIComponent(slug)}`;
 }
 function onGlobalKey(e: KeyboardEvent) {
-  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") {
+  if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (!e.shiftKey && k === "k") {
     e.preventDefault();
     palette.value = !palette.value;
+  } else if (!e.shiftKey && k === "/") {
+    e.preventDefault();
+    shortcutsOpen.value = !shortcutsOpen.value;
+  } else if (!e.shiftKey && /^[1-9]$/.test(k)) {
+    // ShareMyMemo (2026): Ctrl/⌘ + 1..9 jumps straight to the n-th page in the sidebar.
+    const item = nav.value[Number(k) - 1];
+    if (item) {
+      e.preventDefault();
+      location.hash = `#/${item.id}`;
+    }
   }
 }
+const KEYS: { keys: string; labelKey: string }[] = [
+  { keys: "⌘K / Ctrl K", labelKey: "keys.palette" },
+  { keys: "⌘1 – ⌘9 / Ctrl 1 – 9", labelKey: "keys.pages" },
+  { keys: "⌘/ / Ctrl /", labelKey: "keys.help" },
+  { keys: "⌘, / Ctrl ,", labelKey: "keys.settings" },
+  { keys: "⌘ / Ctrl + Enter", labelKey: "keys.preview" },
+  { keys: "Esc", labelKey: "keys.esc" },
+];
 let stopCommands: (() => void) | undefined;
 
 let timer: number | undefined;
@@ -187,6 +209,14 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
       @new-topic="newTopic = true"
       @settings="ui.settingsOpen = true"
     />
+    <ModalDialog v-if="shortcutsOpen" :title="t('keys.title')" @close="shortcutsOpen = false">
+      <ul class="divide-y divide-sep text-sm">
+        <li v-for="k in KEYS" :key="k.labelKey" class="flex items-center justify-between gap-3 py-2.5">
+          <span>{{ t(k.labelKey) }}</span>
+          <kbd class="kbd shrink-0">{{ k.keys }}</kbd>
+        </li>
+      </ul>
+    </ModalDialog>
     <AppToast />
   </div>
 
@@ -306,6 +336,14 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
       @new-topic="newTopic = true"
       @settings="ui.settingsOpen = true"
     />
+    <ModalDialog v-if="shortcutsOpen" :title="t('keys.title')" @close="shortcutsOpen = false">
+      <ul class="divide-y divide-sep text-sm">
+        <li v-for="k in KEYS" :key="k.labelKey" class="flex items-center justify-between gap-3 py-2.5">
+          <span>{{ t(k.labelKey) }}</span>
+          <kbd class="kbd shrink-0">{{ k.keys }}</kbd>
+        </li>
+      </ul>
+    </ModalDialog>
     <AppToast />
   </div>
 </template>
