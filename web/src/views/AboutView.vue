@@ -27,7 +27,7 @@ const ZH = {
       h: "为什么会有这个版本",
       p: [
         "底子是开源项目 OpenMyMemo（MyMemoAI/openmymemo，Apache-2.0）。原版做得很扎实，只是面向英文用户：界面和说明是英文，默认推荐的 AI 也多是海外产品，第一次安装还要连海外软件源。",
-        "所以我照着国内的习惯把它重做了一遍：界面翻成中文（英文也留着随时切），首启默认走国内镜像，国产 AI 客户端排在前面，交互也重画了。代码里干干净净，没夹带任何人的个人信息。",
+        "所以我照着国内的习惯把它重做了一遍：界面翻成中文（英文也留着随时切），首启默认走国内镜像，国产 AI 客户端排在前面，交互也重画了。你写下的记忆只存在自己电脑里，不上传云端。",
       ],
     },
     {
@@ -75,7 +75,7 @@ const EN = {
       h: "Why it exists",
       p: [
         "The upstream project OpenMyMemo (MyMemoAI/openmymemo, Apache-2.0) is a great piece of work, built for an English and overseas audience: English-first text, overseas AI clients first, overseas download sources on first start.",
-        "ShareMyMemo is a Chinese-community adaptation built on top of it by R227BOUT: fully localised Chinese interface with English kept, mainland China mirrors by default on first start, domestic AI clients listed first, a clearer interface and interaction for local users, and no personal information baked into the code.",
+        "ShareMyMemo is a Chinese-community adaptation built on top of it by R227BOUT: fully localised Chinese interface with English kept, mainland China mirrors by default on first start, domestic AI clients listed first, a clearer interface and interaction for local users. Your memories stay on your own computer and are never uploaded to the cloud.",
       ],
     },
     {
