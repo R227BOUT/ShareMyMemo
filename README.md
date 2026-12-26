@@ -124,14 +124,23 @@ openmymemo review                            # AI 自你上次查看后改了什
 
 **装几个都行：它们共享同一份记忆。** 每个插件默认都用同一个 `~/OpenMyMemo` 文件夹（首次使用时创建），所以你告诉 Claude 的事，Codex 下个会话就知道，反之亦然。在应用支持的前提下，每个插件都会把记忆载入新会话——开头是一行「AI 自你上次查看后改了什么」的摘要——并在应用运行期间于 `http://127.0.0.1:8787` 提供面板。除特别注明外都需要 [uv](https://docs.astral.sh/uv/)。
 
-| 应用 | 安装方式 |
+| 应用 | 接入方式 |
 | --- | --- |
+| **WorkBuddy / WorkBuddy.AI（腾讯）** | 面板 → 连接 AI 应用 → **连接**（stdio 本地进程，写入 `~/.workbuddy/mcp.json` / `~/.workbuddy-ai/mcp.json`）。随后在 WorkBuddy 左侧打开「连接器」，找到 **ShareMyMemo（SMM）** 点「信任」授权启用，重启 WorkBuddy 生效。 |
+| **豆包工作（字节跳动）** | 面板 → 连接 AI 应用 → **连接**（HTTP 连接器：本机地址 + 访问令牌，端口随面板实际端口生成）。按卡片提示到 豆包工作 → 插件·技能·伙伴 → 连接器 → 添加 → 新建自定义连接器，填入 URL 与令牌即可。 |
+| **ZCode（智谱）** | 面板 → 连接 AI 应用 → **连接**（stdio 本地进程，写入 `~/.zcode/cli/config.json` 的 `mcp.servers`）。 |
+| **Qoder / Qoder CN（阿里巴巴）** | 面板 → 连接 AI 应用 → **连接**（官方 DeepLink 一键添加；深链失败时复制 JSON，在应用的 MCP 服务里手动添加）。 |
+| **LobsterAI（网易有道）** | 面板 → 连接 AI 应用 → **连接**，复制 JSON 到 LobsterAI → 设置 → MCP 服务 → 添加（粘贴后点「测试」）。 |
+| **DuMate（百度）** | 面板 → 连接 AI 应用 → **连接**，复制 JSON 到 DuMate → 插件·技能 → + 添加 → 自定义连接器 → JSON 导入。 |
+| **Trae / Cherry Studio / Qwen Code** | 面板 → 连接 AI 应用 → **连接**（一键添加链接，或复制 JSON 手动粘贴）。 |
 | **Claude Desktop** | 从 [最新 Release](https://github.com/MyMemoAI/openmymemo/releases/latest) 下载 `openmymemo-<version>.mcpb`（或用 `uv run python scripts/build_mcpb.py` 自行构建），双击安装（或 设置 → 扩展）。什么都不用填：记忆文件夹留空即用 `~/OpenMyMemo`。装完完全退出 Claude Desktop 再打开。它自带 Python 与依赖安装，不需要 uv。 |
 | **Claude Code** | `/plugin marketplace add MyMemoAI/openmymemo`，然后 `/plugin install openmymemo@openmymemo`，重启 Claude Code。会添加 `/openmymemo:memory` 和 `/openmymemo:remember`。 |
 | **Codex** | 三步，见下文 [Codex](#codex)。 |
 | **Gemini CLI** | `gemini extensions install https://github.com/MyMemoAI/openmymemo`，重启 Gemini CLI。默认用 `~/OpenMyMemo`；换其他文件夹请改用 `openmymemo connect gemini-cli`。 |
 | **Cursor** | 面板 → 连接 AI 应用 → **连接**，或 `openmymemo connect cursor`。 |
 | **VS Code** | 面板 → 连接 AI 应用 → **连接**，或 `openmymemo connect vscode`。 |
+
+> 国产应用都走面板里的一键「连接」；面板的卡片上会标出每个应用的接入方式：**stdio**（应用直接启动本机的 ShareMyMemo 本地进程，绝大多数应用都是这种，推荐）或 **HTTP**（本机地址 + 访问令牌，豆包工作使用）。
 
 **装完插件后请完全退出应用再重新打开**，让它加载 OpenMyMemo。首次启动会下载 Python 及依赖（快网约 5 秒；Codex 给 MCP 服务器的时限是 10 秒）。如果应用随后提示 OpenMyMemo 服务器启动失败，再重启一次。
 
@@ -177,6 +186,12 @@ AI 应用可见的工具：`memory_context`、`memory_search`、`memory_get`、`
 
 | 应用 | 状态 |
 | --- | --- |
+| WorkBuddy / WorkBuddy.AI（腾讯） | ✅ 面板一键连接（stdio 本地进程）；连接后在应用内「连接器」点「信任」 |
+| 豆包工作（字节跳动） | ✅ 面板一键连接（HTTP 连接器：本机地址 + 访问令牌） |
+| ZCode（智谱） | ✅ 面板一键连接（stdio，写入 `~/.zcode/cli/config.json`） |
+| Qoder / Qoder CN（阿里巴巴） | ✅ 官方 DeepLink 一键添加，或复制 JSON 手动添加 |
+| LobsterAI（网易有道）、DuMate（百度） | ✅ 复制 JSON 在应用内粘贴接入 |
+| Trae、Cherry Studio、Qwen Code | ✅ 一键添加链接，或复制 JSON 粘贴 |
 | Claude Desktop（Chat、Cowork、Code） | ✅ 扩展 |
 | Claude Code | ✅ 插件 |
 | Codex（CLI，以及 ChatGPT 桌面应用内置的 Codex） | ✅ 插件 |
