@@ -1,28 +1,26 @@
 # ShareMyMemo
 
-> 面向国内用户的多 AI 本地共享记忆库：中英双语界面、国内网络加速、原生适配 WorkBuddy / 豆包工作 / ZCode / Qoder 等国产 AI 客户端。
-> A local-first shared AI memory folder for multiple AI apps — built for China networks, domestic MCP clients, and a native Chinese/English interface.
+> 面向国内用户的多 AI 本地共享记忆库（下文简称 SMM）：中英双语界面、国内网络加速、原生适配 WorkBuddy / 豆包工作 / ZCode / Qoder 等国产 AI 客户端。你的 AI 记忆就是一个本地文件夹——任何模型都能读写它，每一次改动你都看得见、可撤销。
 
 <!-- mcp-name: io.github.MyMemoAI/openmymemo -->
 <!-- ShareMyMemo is an Apache-2.0 fork/community edition of MyMemoAI/openmymemo. The mcp-name marker above and the Python package name `openmymemo` are kept unchanged for format/protocol compatibility; ShareMyMemo is not an official MyMemoAI release. -->
 
-> v0.5.2. Based on [OpenMyMemo](https://github.com/MyMemoAI/openmymemo) `v0.5.1`. Changelog: [CHANGELOG.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/CHANGELOG.md). Folder format: [docs/MEMORY_FORMAT.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/docs/MEMORY_FORMAT.md). Upstream changelog: [upstream CHANGELOG](https://github.com/MyMemoAI/openmymemo/blob/main/CHANGELOG.md).
+> 当前版本 v0.5.2，基于上游 [OpenMyMemo](https://github.com/MyMemoAI/openmymemo) `v0.5.1`。本仓库更新记录见 [CHANGELOG.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/CHANGELOG.md)，记忆文件夹格式见 [docs/MEMORY_FORMAT.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/docs/MEMORY_FORMAT.md)，上游更新记录见 [上游 CHANGELOG](https://github.com/MyMemoAI/openmymemo/blob/main/CHANGELOG.md)。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/R227BOUT/ShareMyMemo/main/docs/images/panel-memories-dark.png">
-  <img alt="ShareMyMemo panel: memories grouped by topic, with review and undo for AI changes" src="https://raw.githubusercontent.com/R227BOUT/ShareMyMemo/main/docs/images/panel-memories-light.png">
+  <img alt="ShareMyMemo 面板：记忆按主题分组展示，AI 的修改可逐条查看与撤销" src="https://raw.githubusercontent.com/R227BOUT/ShareMyMemo/main/docs/images/panel-memories-light.png">
 </picture>
 
-## 与上游的关系与当前状态（Upstream & Status）
+## 与上游的关系与当前状态
 
-- **当前阶段：Phase 1（0.5.2 首个内测版）**。ShareMyMemo 正在将国内汉化补丁版验证过的能力升级为源码原生实现，并已完成如下核心改造：原生中英双语切换（界面 + 后端提示 + 默认分组显示名映射）、国内 PyPI / Python 镜像加速（设置页可关）、WorkBuddy / 豆包工作 / ZCode / Qoder / LobsterAI / DuMate 等国产客户端默认卡片、「场景话术 / Playbook」页（内置 4 大类场景可复制提示词），以及手型光标、不乱弹浏览器、归档彻底删除等交互修复。**正式安装包请从本仓库的 [Releases](https://github.com/R227BOUT/ShareMyMemo/releases) 获取 `v0.5.2` 及以上版本**（ShareMyMemo 0.5.2 是首个内测版，请勿把上游安装包当作 ShareMyMemo 使用）。
+- **当前阶段：Phase 1（0.5.2 首个内测版）**。ShareMyMemo 正在把国内汉化补丁版验证过的能力升级为源码原生实现，已完成的核心改造：原生中英双语切换（界面 + 后端提示 + 默认分组显示名映射）、国内 PyPI / Python 镜像加速（设置页可关）、WorkBuddy / 豆包工作 / ZCode / Qoder / LobsterAI / DuMate 等国产客户端默认卡片、「提示词模板」页（内置 4 大类场景的可复制提示词），以及手型光标、不乱弹浏览器、归档后可彻底删除等交互修复。**正式安装包请从本仓库的 [Releases](https://github.com/R227BOUT/ShareMyMemo/releases) 获取 `v0.5.2` 及以上版本**（ShareMyMemo 0.5.2 是首个内测版，请勿把上游安装包当作 ShareMyMemo 使用）。
 - **上游来源（Attribution）**：本项目基于原作者 **Leo / MyMemo** 的开源项目 [https://github.com/MyMemoAI/openmymemo](https://github.com/MyMemoAI/openmymemo) 二次开发，基线版本 **v0.5.1**（commit `ba82be39c4dda60faf3d2ee95f17b1474776c3fd`），遵循 **Apache License 2.0**（见根目录 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)）。
-- **非官方声明（Non-affiliation）**：ShareMyMemo 是独立维护的社区版本，与 MyMemoAI 官方无隶属或背书关系。所有核心记忆读写与检索均在本机完成。
-- **记忆目录兼容**：默认记忆文件夹仍为 `~/OpenMyMemo`（Windows 为 `C://Users//<用户名>//OpenMyMemo`），纯文本 Markdown 格式与上游完全一致，因此你在上游版积累的现有记忆可直接沿用、也可与兼容工具共享。
+- **非官方声明**：ShareMyMemo 是独立维护的社区版本，与 MyMemoAI 官方无隶属或背书关系。所有核心记忆读写与检索均在本机完成。
+- **记忆目录兼容**：默认记忆文件夹仍为 `~/OpenMyMemo`（Windows 为 `C:\Users\<用户名>\OpenMyMemo`），纯文本 Markdown 格式与上游完全一致，你在上游版积累的现有记忆可直接沿用，也可与兼容工具共享。
+- **macOS 首次打开说明**：ShareMyMemo 为 Apple Silicon（`arm64`）与 Intel（`x86_64`）分别原生构建，当前版本采用 ad hoc 签名（未做 Apple 公证）。首次打开如被 Gatekeeper 拦截，请在 **系统设置 → 隐私与安全性 → 安全性** 中点击 **仍要打开**（或按住 Control 点应用图标选「打开」）放行一次即可。macOS 上的自动化测试、双架构编译校验与后端真实启动冒烟测试均在 GitHub 原生 macOS runner 上执行；实体 Mac 的桌面交互与客户端连接反馈欢迎提交 Issue。
 
-- **macOS 首次打开说明**：ShareMyMemo 为 Apple Silicon（`arm64`）与 Intel（`x86_64`）分别原生构建，当前版本采用 ad hoc 签名（未做 Apple 公证）。首次打开如被 Gatekeeper 拦截，请在 **系统设置 → 隐私与安全性 → 安全性** 中点击 **仍要打开**（或按住 Control 点应用图标选「打开」）放行一次即可。 macOS 上的自动化测试、双架构编译校验与后端真实启动冒烟测试均在 GitHub 原生 macOS runner 上执行；实体 Mac 的桌面交互与客户端连接反馈欢迎提交 Issue。
-
-> 说明：以下英文正文主体保留自上游 v0.5.1 README，供产品设计、记忆格式、权限与安全机制参考；其中的下载链接在首个 ShareMyMemo Release 发布后会替换为本仓库地址与中文上手教程。
+> 以下正文由上游 v0.5.1 README 完整中译，并已按本仓库的实际构建与发布情况调整。
 
 ---
 
@@ -30,11 +28,11 @@
 
 ### 默认接入的国产 AI 客户端
 
-打开面板 **连接 / Connectors** 页，默认就能看到「国内常用 / Popular in China」筛选标签，国产卡片排在前面；点 **一键连接** 即可写入配置（或按卡片提示一键安装/复制配置），无需手改 JSON。
+打开面板 **连接 AI 应用** 页，默认就能看到「国内常用」筛选标签，国产卡片排在前面；点 **连接** 即可写入配置（或按卡片提示一键安装 / 复制配置），无需手改 JSON。
 
 | 客户端 | 默认接入方式 | 说明 |
 | --- | --- | --- |
-| WorkBuddy / WorkBuddy.AI | 本地 MCP 配置文件（一键写入） | 与上游同一记忆库，连接后点「信任」 |
+| WorkBuddy / WorkBuddy.AI | 本地 MCP 配置文件（一键写入） | 与上游同一记忆库，连接后记得在应用里点「信任」 |
 | 豆包工作（豆包） | HTTP MCP 连接器（写入当前面板实际端口） | 端口不是写死的 8787，面板动态端口会真实写入 |
 | ZCode（智谱） | 写入 `~/.zcode/cli/config.json` 的 `mcp.servers` | 上游无官方插件时的原生配置接入 |
 | Qoder（国际版） | 官方 DeepLink 一键安装 + 手动片段兜底 | 深链失败时卡片内可直接复制 JSON |
@@ -45,323 +43,322 @@
 
 ### 网络与安装包
 
-- **国内镜像默认开启**：首次安装/更新 Python 环境时默认走阿里云 PyPI 镜像与 npmmirror 的 Python 运行时镜像；若你已设置 `UV_DEFAULT_INDEX` / `UV_PYTHON_INSTALL_MIRROR` 环境变量，以你的环境变量为准。开关位置：**设置 → 常规 → 从国内镜像下载（China mirrors）**。
-- **Release 只提供轻量标准安装包**：每次正式 Release 只发布 3 个标准安装包（体积小，首次启动时联网经国内镜像安装一次 Python 运行环境；装好后日常使用记忆、面板与本地 MCP 服务均在本机运行，不依赖云端）：
+- **国内镜像默认开启**：首次安装 / 更新 Python 环境时默认走阿里云 PyPI 镜像与 npmmirror 的 Python 运行时镜像；若你已设置 `UV_DEFAULT_INDEX` / `UV_PYTHON_INSTALL_MIRROR` 环境变量，以你的环境变量为准。开关位置：**设置 → 常规 → 从国内镜像下载**。
+- **Release 只提供轻量标准安装包**：每次正式发布只发布下列标准包（体积小；首次启动时联网经国内镜像安装一次 Python 运行环境，装好后日常使用记忆、面板与本地 MCP 服务均在本机运行，不依赖云端）：
   - Windows：`ShareMyMemo-<version>-x64-setup.exe`（安装版）、`ShareMyMemo-<version>-x64-portable.zip`（便携版，解压即用，数据放在同目录 `data\`）
   - macOS：`ShareMyMemo-<version>-arm64.dmg`（Apple 芯片）、`ShareMyMemo-<version>-x86_64.dmg`（Intel 芯片）
-  - 安装包大小约 14–22 MB；自动更新只针对标准包（`latest.json`），所有安装包都列入 Release 的 `SHA256SUMS.txt` 供核对。
-  - 源码保留了离线安装能力（`scripts/stage_offline.py` 与桌面端离线分支代码），仅供有内网/断网需求的团队自行构建内嵌 Python 环境的定制包；官方 `release.yml` 不再构建和发布离线安装包。
-- **场景话术（Playbook）页**：左栏新增「场景话术 / Playbook」，内置交接班、记忆找回、写文档、纠错与排查等场景的可直接复制提示词，以及一份可粘贴进各 AI「自定义指令」的规矩模板；中英双语随界面语言切换。
+  - 安装包约 14–22 MB；自动更新只针对标准包（`latest.json`），所有安装包都列入 Release 的 `SHA256SUMS.txt` 供核对。
+  - 源码保留了离线安装能力（`scripts/stage_offline.py` 与桌面端离线分支代码），仅供有内网 / 断网需求的团队自行构建内嵌 Python 环境的定制包；官方 `release.yml` 不再构建和发布离线安装包。
+- **提示词模板页**：左栏「提示词模板」内置交接班、记忆找回、写文档、纠错与排查等场景的可直接复制提示词，以及一份可粘贴进各 AI「自定义指令」的规矩模板；中英双语随界面语言切换。提示词中使用简称 SMM 指代 ShareMyMemo——通过 MCP 连接的 AI 也能识别（服务器自述中已写明）。
 
-## Why I built this
+## 缘起（译自上游作者 Leo）
 
-My OpenAI account was banned on October 2, 2026, with no warning and no specific explanation. I had used ChatGPT since it launched in late 2022, and its year-end recap put me in the top 1% of users. I appealed and never got a reply. Nearly four years of conversations, and everything ChatGPT had learned about me, went with the account.
+2026 年 10 月 2 日，我的 OpenAI 账号在没有警告、没有具体解释的情况下被封禁。我从 2022 年底 ChatGPT 发布起一路用到封号那天，它的年度总结显示我的使用量排在用户前 1%。我提交了申诉，再也没有收到回复。近四年的对话，以及 ChatGPT 对我的全部了解，随账号一起消失了。
 
-I had thought of that memory as mine. It wasn't. It lived on OpenAI's servers, in an account they could close at any time, and when they did, the memory went with it, with no one to ask for it back.
+我曾以为那份记忆是我的。但它不是。它存在 OpenAI 的服务器上，挂在一个他们随时可以关闭的账号里；账号一关，记忆就没了，你连找谁要回都不知道。
 
-OpenMyMemo is what I wish I'd had: my AI memory as a folder on my own computer. Any model can read it, I can see and undo every change a model makes, and no single company can take it away.
+OpenMyMemo 就是我当时希望拥有的东西：AI 记忆作为自己电脑上的一个文件夹。任何模型都能读它，模型做的每一次改动我都看得见、可撤销，没有任何一家公司能把它拿走。
 
-— Leo
+## 开始使用
 
-## Get started
+有两条路。两条路用的是同一个记忆文件夹、同一个面板、同一个核心，可以切换，也可以同时用。
 
-There are two ways in. Both use the same memory folder, the same panel and the same core, so you can switch or use both.
+### Mac 应用
 
-### The Mac app
+面向所有人：不用终端、不用改配置文件、不用自己装 Python。
 
-For everyone: no terminal, no config files, no Python to install.
+1. 从 [Releases](https://github.com/R227BOUT/ShareMyMemo/releases) 下载对应你 Mac 的磁盘镜像：Apple 芯片（M1 及以后）用 `ShareMyMemo-<version>-arm64.dmg`，Intel 芯片用 `ShareMyMemo-<version>-x86_64.dmg`（macOS 12 或更新；不确定型号看  → 关于本机："芯片：Apple …" 或 "处理器：… Intel …"）。
+2. 打开镜像，把 ShareMyMemo 拖进「应用程序」（直接从镜像打开时，它会主动提议帮你搬过去）。
+3. 从「应用程序」启动。上游正式版有签名和公证；**ShareMyMemo 目前为 ad hoc 签名**（没有付费 Apple Developer ID），首次打开：macOS 15 及以后，先试着打开，然后到 系统设置 → 隐私与安全性 点 **仍要打开**；更早版本右键应用选 **打开**。
+4. 首次启动会在 `~/Library/Application Support/io.github.r227bout.sharemymemo/` 下准备 Python 及运行库，默认经国内镜像下载。只有这一次需要联网；之后应用几秒内启动，日常记忆使用全在本地。
+5. 简短引导会把 Mac 上的 AI 应用逐个一键连上，并把 ChatGPT、Claude 或 Gemini 已有的记忆搬进来。你的记忆存放在 `~/OpenMyMemo`。
 
-1. Download the disk image for your Mac from the [ShareMyMemo releases](https://github.com/R227BOUT/ShareMyMemo/releases) page : `ShareMyMemo-<version>-arm64.dmg` for Apple silicon (M1 and later) or `ShareMyMemo-<version>-x86_64.dmg` for an Intel Mac, macOS 12 or later. (Apple menu → About This Mac shows which: "Chip: Apple …" or "Processor: … Intel …".)
-2. Open it and drag ShareMyMemo to Applications. (Opened straight from the disk image, it offers to move itself there.)
-3. Open ShareMyMemo from Applications. Upstream release builds are signed and notarized; **ShareMyMemo builds are currently signed ad hoc** (no paid Apple Developer ID), so the first time you open one: on macOS 15 and later, try to open it, then go to System Settings → Privacy & Security and click **Open Anyway**; on earlier versions, right-click the app and choose **Open**.
-4. The first start sets up Python and the libraries ShareMyMemo runs on in `~/Library/Application Support/io.github.r227bout.sharemymemo/`, downloading them through the China mirrors by default. It needs a network connection this one time; after that the app starts in a couple of seconds and day-to-day memory use runs locally.
-5. A short guide connects the AI apps on your Mac with one click each and brings over the memory ChatGPT, Claude or Gemini already have. Your memories live in `~/OpenMyMemo`.
+应用在独立窗口里展示面板，菜单栏图标会显示待查看的变更数；AI 应用改动记忆时会发通知。还可以按你选的时间发送昨日摘要、变更积压超过 3 天时提醒、出现新的安全问题（比如记忆里存了密码）时提示。每类通知在 设置 → 常规 各有独立开关；通知只带数量和应用名，绝不包含记忆内容。应用每天检查一次新版本，安装前会先征求同意（设置 → 常规 可关闭；菜单 ShareMyMemo → 检查更新… 可立即检查）。更新只替换应用本体并重启，不会动你的记忆文件夹。0.2.9 及更早版本无法自更新：重新下载磁盘镜像拖进「应用程序」即可。
 
-The app shows the panel in its own window and puts the number of changes to review in the menu bar. It notifies you when an AI app changes something. It can also send yesterday's brief at a time you choose, a reminder when changes have waited more than 3 days, and a note when there's a new safety issue, such as a password in a memory. Each kind has its own switch in Settings → General, and notifications carry counts and app names, never what a memory says. It looks for a new version once a day and asks before installing it (Settings → General turns that off; "Check for Updates…" in the ShareMyMemo menu checks at once). An update replaces the app and restarts it; your memory folder isn't touched. Versions up to 0.2.9 can't update themselves: download the new disk image once more and drag it to Applications.
+应用还会安装一个 `openmymemo` 命令，供它连接的 AI 应用调用（位置见 设置 → 高级）。它就是下面「命令行」一节的完整工具，你在终端里也能直接用。
 
-The app also installs an `openmymemo` command, which the AI apps it connects run (Settings → Advanced shows where). It is the full command line below, so you can use it in Terminal too.
+### Windows 应用
 
-### The Windows app (preview)
+支持 Windows 10 / 11（64 位 x64）。
 
-The same app for Windows 10 and 11 (64-bit, x64).
+1. 从 [Releases](https://github.com/R227BOUT/ShareMyMemo/releases) 下载 `ShareMyMemo-<version>-x64-setup.exe`（标准安装版，首次启动经国内镜像下载 Python 环境）并运行。不想安装？改用 `ShareMyMemo-<version>-x64-portable.zip`：解压到任意位置，运行 `openmymemo-desktop.exe`；`portable.flag` 会让 Python、虚拟环境、缓存、日志和设置全部放在同级 `data\` 目录，整个文件夹可以随意搬走或装进 U 盘（首次启动同样只需联网下载一次 Python 环境）。安装界面提供简体中文 / English，可在 **选择安装位置** 页自定义目录（默认 `%LOCALAPPDATA%\ShareMyMemo`），仅安装给当前用户、不需要管理员权限。也支持静默安装指定目录：`ShareMyMemo-<version>-x64-setup.exe /S /D=D:\Apps\ShareMyMemo`（`/D=` 必须是最后一个参数）。安装包尚未签名，Windows SmartScreen 可能提示「已保护你的电脑」：点 **更多信息** → **仍要运行**。桌面与开始菜单快捷方式使用 ShareMyMemo 图标，安装器还会刷新资源管理器的图标缓存，从旧版升级不会残留旧图标。
+2. 首次启动会在 `%LOCALAPPDATA%\io.github.r227bout.sharemymemo\` 下准备 Python 及运行库（默认走国内镜像，只有这一次需要联网）。启动页会分阶段显示进度（检查运行时 → 下载 Python 与依赖 → 启动本地服务），带进度条和已等待时间，不会看起来像卡死。之后应用几秒内启动，日常使用全在本地。
+3. 同样的引导会连接你的 AI 应用、搬运其他助手已有的记忆。你的记忆存放在 `%USERPROFILE%\OpenMyMemo`。
 
-1. Download `ShareMyMemo-<version>-x64-setup.exe` (standard installer; downloads the Python environment from China mirrors on first start) from the [ShareMyMemo releases](https://github.com/R227BOUT/ShareMyMemo/releases) page and run it. Prefer no install? Grab `ShareMyMemo-<version>-x64-portable.zip` instead: unzip it anywhere and run `openmymemo-desktop.exe`; the `portable.flag` file keeps Python, environments, cache, logs and settings in the `data\` folder beside the app, so the whole folder can be moved or carried on a USB drive (the first start still downloads the Python environment once). The installer speaks Simplified Chinese and English, lets you pick any install folder on the **Choose Install Location** page (default `%LOCALAPPDATA%\ShareMyMemo`), and installs for your user only without asking for an administrator. Silent install with a custom folder is also supported: `ShareMyMemo-<version>-x64-setup.exe /S /D=D:\Apps\ShareMyMemo` (`/D=` must be the last argument). It isn't signed yet, so Windows SmartScreen may say it protected your PC: click **More info**, then **Run anyway**. Desktop and Start menu shortcuts use the bundled ShareMyMemo icon; the installer also refreshes Explorer's icon cache so upgrading from an older build doesn't leave the old icon behind.
-2. The first start sets up Python and the libraries ShareMyMemo runs on into `%LOCALAPPDATA%\io.github.r227bout.sharemymemo\` (via China mirrors by default, so a network connection is needed this once). A progress page shows each stage (checking the runtime → downloading Python and dependencies → starting the local service) with a progress bar and elapsed time, so the first start never looks frozen. After that the app starts in a couple of seconds and day-to-day memory use runs locally.
-3. The same guide connects your AI apps and brings over the memory other assistants have. Your memories live in `%USERPROFILE%\OpenMyMemo`.
+关闭窗口后应用驻留系统托盘，从托盘退出。它的 `openmymemo` 命令位于 `%LOCALAPPDATA%\io.github.r227bout.sharemymemo\bin\openmymemo.exe`。自更新方式与 Mac 版相同（先征求同意）；卸载走 设置 → 应用。无论更新还是卸载，都不会动你的记忆文件夹。
 
-The app keeps running in the notification area when you close its window; quit it from there. Its `openmymemo` command is `%LOCALAPPDATA%\io.github.r227bout.sharemymemo\bin\openmymemo.exe`. It updates itself like the Mac app, asking first; to remove it, use Settings → Apps. Your memory folder isn't touched either way.
+### 命令行
 
-### The command line
-
-For developers, and anyone who prefers a terminal. Nothing is fenced in: everything the app does is a command, and the folder format ([docs/MEMORY_FORMAT.md](https://github.com/MyMemoAI/openmymemo/blob/main/docs/MEMORY_FORMAT.md)) is the interface. Requires [uv](https://docs.astral.sh/uv/). **Note for ShareMyMemo users:** ShareMyMemo does not publish to PyPI (to avoid occupying MyMemoAI's namespace); `uv tool install openmymemo` below installs the upstream English package from PyPI. To install ShareMyMemo's command line with this fork's bilingual panel and China mirrors, use:
+面向开发者，以及习惯终端的人。没有任何功能是关在应用里的：应用做的每件事都是命令，文件夹格式（[docs/MEMORY_FORMAT.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/docs/MEMORY_FORMAT.md)）就是接口。需要 [uv](https://docs.astral.sh/uv/)。**ShareMyMemo 用户注意**：本项目不发布到 PyPI（避免占用 MyMemoAI 的命名空间），`uv tool install openmymemo` 装的是上游英文包。要安装带中英双语面板和国内镜像的 ShareMyMemo 命令行，请用：
 
 ```bash
 uv tool install git+https://github.com/R227BOUT/ShareMyMemo.git
 ```
 
-Upstream's PyPI commands (kept for reference):
+上游的 PyPI 安装方式（保留备查）：
 
 ```bash
-uv tool install openmymemo                   # from PyPI; `uv tool upgrade openmymemo` updates it
+uv tool install openmymemo                   # 来自 PyPI；`uv tool upgrade openmymemo` 更新
 ```
 
-`uvx openmymemo …` runs it without installing; the AI apps it connects then start it with `uvx openmymemo` too. For the latest code, install from a clone instead: `uv tool install ./openmymemo`.
+`uvx openmymemo …` 免安装直接运行；它连接的 AI 应用也会用 `uvx openmymemo` 启动服务。想用最新代码，克隆仓库后 `uv tool install ./openmymemo`。
 
 ```bash
-openmymemo init                              # create ~/OpenMyMemo with 14 default topics
-openmymemo apps                              # the AI apps on this computer, and which are connected
-openmymemo connect cursor                    # connect one: claude-desktop, claude-code, codex, cursor, vscode, …
-openmymemo disconnect cursor                 # remove its OpenMyMemo entry and revoke its access
-openmymemo import chatgpt                    # paste ChatGPT's "Manage memories" page; it lands in "From ChatGPT"
-openmymemo import auto ~/.claude/CLAUDE.md   # another app's memory file: CLAUDE.md, AGENTS.md, GEMINI.md, rules, memory.md
-openmymemo import auto ~/.claude/CLAUDE.md --document  # or keep it whole, as one document
-openmymemo sort                              # file imported memories into topics, one suggestion at a time
-openmymemo serve                             # open the panel at http://127.0.0.1:8787
-openmymemo status                            # the Memory safety score and the three things that cost the most
-openmymemo brief                             # what happened in your memory yesterday (--date for another day)
-openmymemo review                            # what AI changed since you last looked: keep, edit or undo
+openmymemo init                              # 创建 ~/OpenMyMemo，含 14 个默认主题
+openmymemo apps                              # 列出本机 AI 应用及连接状态
+openmymemo connect cursor                    # 连接其中一个：claude-desktop、claude-code、codex、cursor、vscode …
+openmymemo disconnect cursor                 # 移除它的 OpenMyMemo 条目并收回访问权限
+openmymemo import chatgpt                    # 粘贴 ChatGPT「管理记忆」页面，导入到「From ChatGPT」主题
+openmymemo import auto ~/.claude/CLAUDE.md   # 其他应用的记忆文件：CLAUDE.md、AGENTS.md、GEMINI.md、rules、memory.md
+openmymemo import auto ~/.claude/CLAUDE.md --document  # 或整份保留，作为一个文档导入
+openmymemo sort                              # 把导入的记忆逐条归档到主题
+openmymemo serve                             # 打开面板 http://127.0.0.1:8787
+openmymemo status                            # 记忆安全分，以及扣分最多的三项
+openmymemo brief                             # 昨天记忆里发生了什么（--date 查其他日期）
+openmymemo review                            # AI 自你上次查看后改了什么：保留、编辑或撤销
 ```
 
-`connect` edits only the app's own MCP config (keeping a backup) or runs the app's own `mcp add` command, and tells you to restart the app; where it can't do that safely it prints the config to paste. More: `doctor` (checks the setup and says what to fix when an app doesn't see your memory; it prints no memories), `status`, `approval on|off` (on: every AI change waits for you), `context --connector <id>` (what an AI actually receives), `export --format claude|chatgpt|markdown|json`, `search`, `add`, `connector add|list|config|rotate|remove` (configs by hand), `setup codex` (load your memory at the start of every Codex session). Use `--vault` or `OPENMYMEMO_HOME` to put the folder elsewhere.
+`connect` 只改应用自己的 MCP 配置（先备份）或运行应用自己的 `mcp add` 命令，并提示你重启该应用；无法安全代改时，会打印出可粘贴的配置。更多命令：`doctor`（应用读不到记忆时检查环境并给出修法，不打印记忆内容）、`approval on|off`（开启后每条 AI 变更都等你确认）、`context --connector <id>`（某个 AI 实际收到什么）、`export --format claude|chatgpt|markdown|json`、`search`、`add`、`connector add|list|config|rotate|remove`（手工管理配置）、`setup codex`（每次 Codex 会话开头自动载入记忆）。用 `--vault` 或 `OPENMYMEMO_HOME` 可以把记忆文件夹放到别处。
 
-#### Plugins
+#### 插件
 
-**Install as many as you like: they all share one memory.** Every plugin uses the same `~/OpenMyMemo` folder by default (created on first use), so something you tell Claude, Codex knows in its next session, and the other way round. Each plugin loads your memory into new sessions where the app supports it — starting with a one-line summary of what AI changed since you last looked — and serves the panel at `http://127.0.0.1:8787` while the app is running. They need [uv](https://docs.astral.sh/uv/) except where noted.
+**装几个都行：它们共享同一份记忆。** 每个插件默认都用同一个 `~/OpenMyMemo` 文件夹（首次使用时创建），所以你告诉 Claude 的事，Codex 下个会话就知道，反之亦然。在应用支持的前提下，每个插件都会把记忆载入新会话——开头是一行「AI 自你上次查看后改了什么」的摘要——并在应用运行期间于 `http://127.0.0.1:8787` 提供面板。除特别注明外都需要 [uv](https://docs.astral.sh/uv/)。
 
-| App | Install |
+| 应用 | 安装方式 |
 | --- | --- |
-| **Claude Desktop** | Download `openmymemo-<version>.mcpb` from the [latest release](https://github.com/MyMemoAI/openmymemo/releases/latest) (or build it with `uv run python scripts/build_mcpb.py`), then double-click it (or Settings → Extensions). Nothing to fill in: leave the memory folder empty to use `~/OpenMyMemo`. Then quit Claude Desktop and open it again. Claude Desktop installs Python and the dependencies itself; no uv needed. |
-| **Claude Code** | `/plugin marketplace add MyMemoAI/openmymemo`, then `/plugin install openmymemo@openmymemo`, then restart Claude Code. Adds `/openmymemo:memory` and `/openmymemo:remember`. |
-| **Codex** | Three steps, see [Codex](#codex) below. |
-| **Gemini CLI** | `gemini extensions install https://github.com/MyMemoAI/openmymemo`, then restart Gemini CLI. It uses `~/OpenMyMemo`; for another folder, use `openmymemo connect gemini-cli` instead. |
-| **Cursor** | Panel → Connectors → **Connect**, or `openmymemo connect cursor`. |
-| **VS Code** | Panel → Connectors → **Connect**, or `openmymemo connect vscode`. |
+| **Claude Desktop** | 从 [最新 Release](https://github.com/MyMemoAI/openmymemo/releases/latest) 下载 `openmymemo-<version>.mcpb`（或用 `uv run python scripts/build_mcpb.py` 自行构建），双击安装（或 设置 → 扩展）。什么都不用填：记忆文件夹留空即用 `~/OpenMyMemo`。装完完全退出 Claude Desktop 再打开。它自带 Python 与依赖安装，不需要 uv。 |
+| **Claude Code** | `/plugin marketplace add MyMemoAI/openmymemo`，然后 `/plugin install openmymemo@openmymemo`，重启 Claude Code。会添加 `/openmymemo:memory` 和 `/openmymemo:remember`。 |
+| **Codex** | 三步，见下文 [Codex](#codex)。 |
+| **Gemini CLI** | `gemini extensions install https://github.com/MyMemoAI/openmymemo`，重启 Gemini CLI。默认用 `~/OpenMyMemo`；换其他文件夹请改用 `openmymemo connect gemini-cli`。 |
+| **Cursor** | 面板 → 连接 AI 应用 → **连接**，或 `openmymemo connect cursor`。 |
+| **VS Code** | 面板 → 连接 AI 应用 → **连接**，或 `openmymemo connect vscode`。 |
 
-**After installing, quit the app completely and open it again** so it loads OpenMyMemo. The first launch downloads Python and the dependencies (about 5 seconds on a fast connection; Codex gives MCP servers 10). If an app then says the OpenMyMemo server failed to start, restart it once more.
+**装完插件后请完全退出应用再重新打开**，让它加载 OpenMyMemo。首次启动会下载 Python 及依赖（快网约 5 秒；Codex 给 MCP 服务器的时限是 10 秒）。如果应用随后提示 OpenMyMemo 服务器启动失败，再重启一次。
 
-**Then open the panel at [http://127.0.0.1:8787](http://127.0.0.1:8787)** in your browser (the page pictured at the top); bookmark it. It's there whenever Claude Desktop, Claude Code, Codex or Gemini CLI is running. It has Home (the box to tell OpenMyMemo what's new, what's waiting for you and the Memory safety score), your memories, what AI changed (Changes), the exact text each app gets (What AI sees) and the connected apps (Connectors). Without a plugin, `openmymemo serve` starts it and opens the browser.
+**然后在浏览器打开面板 [http://127.0.0.1:8787](http://127.0.0.1:8787)**（就是文首截图那个页面），建议收藏。Claude Desktop、Claude Code、Codex 或 Gemini CLI 运行期间它一直在。面板包含：首页（告诉 OpenMyMemo 有什么新变化的输入框、等你决定的变更、记忆安全分）、你的记忆、AI 改了什么（变更确认）、每个应用实际收到的原文（AI 能读到什么）、已连接的应用（连接 AI 应用）。不用插件时，`openmymemo serve` 也会启动面板并打开浏览器。
 
-**What a plugin runs and changes.** Each plugin runs OpenMyMemo from its own folder with `uv run --frozen`, so the libraries are the exact versions in `uv.lock`. They are downloaded once from PyPI, and Python too from python-build-standalone on GitHub if uv needs one. The Claude Code plugin adds:
+**插件运行和改动了什么。** 每个插件都在自己目录内用 `uv run --frozen` 启动 OpenMyMemo，库版本与 `uv.lock` 完全一致；依赖从 PyPI 一次性下载，uv 缺 Python 时从 GitHub 的 python-build-standalone 下载。Claude Code 插件会增加：
 
-- an MCP server with the tools listed under [Connecting AI apps by hand](#connecting-ai-apps-by-hand). It reads and writes your memory folder (`~/OpenMyMemo`, created on first use) and serves the panel on `127.0.0.1:8787`, which other devices can't reach;
-- a session-start hook (`integrations/hooks/session-start.sh`) that adds the memory Claude Code may read to each new session (the text `openmymemo context --connector claude-code` prints) and the one-line summary of what AI changed. It adds nothing when OpenMyMemo isn't set up;
-- a session-end hook (`integrations/hooks/session-end.sh`) that prints nothing and does nothing unless you turned on the Assistant's session reading and allowed it for Claude Code. Then a background process sends parts of the session to the model you chose ([OpenMyMemo Assistant](#openmymemo-assistant-optional));
-- the `memory` and `remember` skills, and `codex-setup`, which only does something in Codex: it adds OpenMyMemo's session hook to `~/.codex/hooks.json` when you ask it to.
+- 一个 MCP 服务器，工具列表见下文[手动连接 AI 应用](#手动连接-ai-应用)。它读写你的记忆文件夹（`~/OpenMyMemo`，首次使用时创建），并在 `127.0.0.1:8787` 提供面板，其他设备无法访问；
+- 会话开始钩子（`integrations/hooks/session-start.sh`）：为每个新会话注入 Claude Code 有权读取的记忆（即 `openmymemo context --connector claude-code` 的输出）和一行 AI 变更摘要；OpenMyMemo 未配置时什么都不加；
+- 会话结束钩子（`integrations/hooks/session-end.sh`）：除非你开启了助手的「读取会话」并允许 Claude Code，否则它不输出、不执行任何事。开启后，后台进程会把会话片段发给你选的模型（见[助手（可选）](#助手可选)）；
+- `memory` 和 `remember` 技能，以及 `codex-setup`——它只在 Codex 里有作用：经你同意后，把 OpenMyMemo 的会话钩子写进 `~/.codex/hooks.json`。
 
-A plugin never changes an app's settings or permissions by itself. Another AI app's MCP settings change only when you select Connect for it in the panel or run `openmymemo connect`, and OpenMyMemo keeps a backup of the file first. Nothing else goes online unless you turn on one of the optional features in [Privacy Policy](#privacy-policy).
+插件从不擅自修改应用的设置或权限。其他 AI 应用的 MCP 设置，只有当你在面板里对它点了「连接」或运行了 `openmymemo connect` 才会被改动，且改之前会先备份。除[隐私政策](#隐私政策)列出的可选功能外，没有任何东西会上网。
 
 ##### Codex
 
-You need [uv](https://docs.astral.sh/uv/). Steps 2 and 3 are needed only once: Codex doesn't run hooks that plugins ship, so OpenMyMemo adds its own session-start hook.
+需要 [uv](https://docs.astral.sh/uv/)。第 2、3 步只需做一次：Codex 不执行插件自带的钩子，所以 OpenMyMemo 要注册自己的会话开始钩子。
 
-1. **Install the plugin.** In a terminal:
+1. **安装插件。** 在终端执行：
 
    ```bash
    codex plugin marketplace add MyMemoAI/openmymemo
    codex plugin add openmymemo@openmymemo
    ```
 
-   Then restart Codex: quit the ChatGPT desktop app and open it again, or start `codex` again in the terminal.
+   然后重启 Codex：完全退出 ChatGPT 桌面应用再打开，或终端里重新运行 `codex`。
 
-2. **Set up the hook.** Start a new Codex session and ask it to "set up OpenMyMemo". It adds a hook to `~/.codex/hooks.json` and leaves your other hooks alone. If you installed the CLI, `openmymemo setup codex` does the same.
-3. **Trust the hook.** In the ChatGPT desktop app, open Settings → Coding → Hooks and trust "Loading your OpenMyMemo memory". Or open Codex in a terminal (`codex`), type `/hooks`, select SessionStart and trust it there. The app and the terminal share these settings, so trusting it in either place covers both.
+2. **配置钩子。** 新开一个 Codex 会话，让它「set up OpenMyMemo」。它会把钩子加进 `~/.codex/hooks.json`，不动你已有的钩子。装过命令行版的话，`openmymemo setup codex` 效果相同。
+3. **信任钩子。** ChatGPT 桌面应用里：设置 → Coding → Hooks，信任 "Loading your OpenMyMemo memory"。或在终端运行 `codex`，输入 `/hooks`，选中 SessionStart 信任。两处共享同一份设置，任一处信任即全局生效。
 
-From your next new session on, Codex starts with your memory. The plugin also adds the `memory`, `remember` and `codex-setup` skills.
+从下一个新会话开始，Codex 每次都会带着你的记忆启动。插件同时提供 `memory`、`remember` 和 `codex-setup` 技能。
 
-#### Connecting AI apps by hand
+#### 手动连接 AI 应用
 
-- **Local process (recommended):** Claude Desktop, Claude Code, Cursor, Codex and other stdio MCP clients. `openmymemo connect <app>` writes the app's config for you (`openmymemo apps` lists them); for anything else, `openmymemo connector add <name>` prints a config with absolute paths to paste in. Give each app its own `--connector` so permissions and logs stay separate.
-- **From the MCP Registry:** OpenMyMemo is listed in the official [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.MyMemoAI/openmymemo`, so MCP clients that browse it can install it from there (it runs with `uvx`).
-- **Local HTTP:** `openmymemo connector add <name> --http` creates a token (shown once) for use with `openmymemo serve` at `http://127.0.0.1:8787/mcp`.
-- **ChatGPT and claude.ai on the web, through OpenMyMemo Cloud (optional):** they can only reach MCP servers on the public internet, so they can't start OpenMyMemo on your computer the way the apps above do. With MyMemo Pro, Ultra or Lifetime, OpenMyMemo Cloud relays their calls to OpenMyMemo on your computer: sign in from the panel (Connectors → On the web → OpenMyMemo Cloud) or with `openmymemo cloud link`, then add the URL it shows as a custom connector in claude.ai (Settings → Connectors) or in ChatGPT (with Developer Mode on). It is a relay, not hosting: your memory stays on your computer, the web apps reach it only while OpenMyMemo runs there, and MyMemo passes each call through without keeping your memory. If your MyMemo account also has MyMemo Memory on, the web apps use that instead of this computer; MyMemo Memory sync brings their changes into your folder. It does nothing until you sign in, and you can hide it in Settings. On the OpenAI side, Codex works without it, including the Codex built into the ChatGPT desktop app.
+- **本地进程（推荐）：** Claude Desktop、Claude Code、Cursor、Codex 等 stdio MCP 客户端。`openmymemo connect <app>` 会替你写好配置（`openmymemo apps` 列出支持的应用）；其他应用用 `openmymemo connector add <name>` 生成带绝对路径的配置粘贴。给每个应用独立的 `--connector`，权限和日志才能分开。
+- **从 MCP Registry：** OpenMyMemo 已收录在官方 [MCP Registry](https://registry.modelcontextprotocol.io)，标识为 `io.github.MyMemoAI/openmymemo`，支持浏览 Registry 的客户端可以直接安装（以 `uvx` 运行）。
+- **本地 HTTP：** `openmymemo connector add <name> --http` 生成令牌（只显示一次），配合 `openmymemo serve` 在 `http://127.0.0.1:8787/mcp` 使用。
+- **网页版 ChatGPT 与 claude.ai，经 OpenMyMemo Cloud（可选）：** 它们只能访问公网 MCP 服务器，没法像上面那样在你电脑里启动 OpenMyMemo。如果你有 MyMemo Pro / Ultra / 终身版，OpenMyMemo Cloud 会把它们的调用中继回你本机的 OpenMyMemo：在面板登录（连接 AI 应用 → 网页端 → OpenMyMemo Cloud）或运行 `openmymemo cloud link`，然后把它给出的 URL 添加为 claude.ai（设置 → Connectors）或 ChatGPT（需开启 Developer Mode）的自定义连接器。它是中继，不是托管：记忆始终在你电脑里，网页应用只在 OpenMyMemo 运行时才能访问，MyMemo 逐个转发调用、不留存你的记忆。如果你的 MyMemo 账号同时开着 MyMemo Memory，网页应用会优先用那份云端副本，其修改由 MyMemo Memory 同步带回你的文件夹。未登录前它什么都不做，也可以在设置里隐藏。OpenAI 一侧，Codex 不需要它——包括 ChatGPT 桌面应用内置的 Codex。
 
-Tools AI apps see: `memory_context`, `memory_search`, `memory_get`, `memory_propose`, `memory_proposals`, plus the `recall` prompt.
+AI 应用可见的工具：`memory_context`、`memory_search`、`memory_get`、`memory_propose`、`memory_proposals`，外加 `recall` 提示词。
 
-## Works with
+## 支持的应用
 
-| App | Status |
+| 应用 | 状态 |
 | --- | --- |
-| Claude Desktop (Chat, Cowork and Code) | ✅ Extension |
-| Claude Code | ✅ Plugin |
-| Codex (the CLI, and Codex in the ChatGPT desktop app) | ✅ Plugin |
-| Gemini CLI | ✅ Extension |
-| Cursor, VS Code, Zed, Cline, Kiro, LM Studio, opencode, GitHub Copilot CLI and other MCP apps | ✅ One click in the app, `openmymemo connect`, or a config to paste (`openmymemo apps` lists them all) |
-| ChatGPT and claude.ai on the web | ✅ Through OpenMyMemo Cloud (optional; MyMemo Pro, Ultra or Lifetime): MyMemo relays their calls to OpenMyMemo on your computer, which has to be running. Your memory stays on your computer. If your MyMemo account has MyMemo Memory on, they use that instead, even while your computer is off. |
-| ChatGPT chat in its desktop and mobile apps, Claude's mobile apps | Not tested with OpenMyMemo Cloud yet. You can always bring your ChatGPT memories over with `openmymemo import chatgpt`. |
+| Claude Desktop（Chat、Cowork、Code） | ✅ 扩展 |
+| Claude Code | ✅ 插件 |
+| Codex（CLI，以及 ChatGPT 桌面应用内置的 Codex） | ✅ 插件 |
+| Gemini CLI | ✅ 扩展 |
+| Cursor、VS Code、Zed、Cline、Kiro、LM Studio、opencode、GitHub Copilot CLI 等 MCP 应用 | ✅ 应用内一键、`openmymemo connect`，或粘贴配置（`openmymemo apps` 列出全部） |
+| 网页版 ChatGPT 与 claude.ai | ✅ 经 OpenMyMemo Cloud（可选；需 MyMemo Pro / Ultra / 终身版）：MyMemo 把调用中继到你本机的 OpenMyMemo，因此电脑上的服务必须在运行，记忆仍留在本机。若账号开着 MyMemo Memory，则优先使用那份副本（电脑关机也能用）。 |
+| ChatGPT 桌面 / 移动应用的聊天、Claude 移动应用 | 尚未在 OpenMyMemo Cloud 下实测。随时可用 `openmymemo import chatgpt` 把 ChatGPT 的记忆搬过来。 |
 
-## Principles
+## 设计原则
 
-1. Local files are the only source of truth — Markdown with YAML frontmatter you can open in any editor and keep in iCloud, git or an Obsidian vault.
-2. AI writes; you see everything and can undo. Additions land right away and show up in a digest. Changes to what you wrote yourself, and anything in a private topic, wait for you. One switch makes every change wait.
-3. What you see is what it gets — the panel shows the exact text an AI receives, and who read what.
-4. Zero dependencies — no database, Docker, account, API key or telemetry.
-5. Open protocols and open conventions — standard MCP, Markdown + frontmatter (an [Open Knowledge Format](https://github.com/GoogleCloudPlatform/open-knowledge-format) bundle), Obsidian block ids, open import and export formats, no vendor lock-in.
+1. 本地文件是唯一事实来源——Markdown + YAML frontmatter，任何编辑器都能打开，可放 iCloud、git 或 Obsidian 库。
+2. AI 负责写；你全看得见、可撤销。新增立即生效并进入摘要；改动你亲手写的内容、以及私密主题里的一切，都等你确认。一个开关可让所有变更都等待确认。
+3. 所见即所得——面板展示 AI 实际收到的原文，以及谁读过什么。
+4. 零依赖——没有数据库、Docker、账号、API key，也没有遥测。
+5. 开放协议与开放约定——标准 MCP、Markdown + frontmatter（[Open Knowledge Format](https://github.com/GoogleCloudPlatform/open-knowledge-format) 束）、Obsidian 块 ID、开放的导入导出格式，无厂商锁定。
 
-## Home
+## 首页
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MyMemoAI/openmymemo/main/docs/images/panel-home-dark.png">
-  <img alt="The panel's Home page: the Tell OpenMyMemo box, two changes waiting for a decision and four not looked at yet, and a Memory safety score of 79 with the two issues that cost the most and a fix for each" src="https://raw.githubusercontent.com/MyMemoAI/openmymemo/main/docs/images/panel-home-light.png">
+  <img alt="面板首页：告诉 OpenMyMemo 新变化的输入框、两项待决定与四项未查看的变更，以及 79 分的记忆安全分、扣分最多的两项问题和对应修法" src="https://raw.githubusercontent.com/MyMemoAI/openmymemo/main/docs/images/panel-home-light.png">
 </picture>
 
-The panel opens on Home: what needs you, and how your memory is doing. Like the rest of OpenMyMemo, it is worked out on your computer by rules, and private topics only ever show as a count.
+面板默认打开首页：什么需要你处理、记忆状态如何。和 OpenMyMemo 的一切一样，这些由本机规则算出，私密主题永远只显示数量。
 
-- **Tell OpenMyMemo.** Say what's new in your own words: "I moved to Berlin last month", "I don't drink coffee any more". Press Preview and you see every change before anything is saved. Untick or edit any change, then save the rest; they're saved as your own edits. With the [Assistant](#openmymemo-assistant-optional) on, it also updates or archives what you already have, and the box names where the text goes before you press Preview. Without it, what you type is kept as new memories, filed by rules.
-- **Memory safety score**, 0 to 100, with a fix for each issue it finds, such as a password, key or card number in a memory outside a private topic, an app that can read your private topics, changes that have waited more than a week, or no backup in the last 30 days. "All checks" shows or dismisses every one. `openmymemo status` gives the same, and `--json` gives the details.
-- **What's waiting:** changes that need your decision and AI changes you haven't looked at.
-- **Today:** yesterday's brief. It shows what each AI app saved, who read your memory and which topics, and one older memory to check is still true, with Keep, Edit and Archive. `openmymemo brief` prints it.
-- **Your memory at a glance** (growth over 30 days, groups, where memories came from), each connected app's use and access, and reads and changes over the last 7 days.
+- **告诉 OpenMyMemo。** 用自己的话说有什么新情况："我上个月搬到上海了"、"我不再喝咖啡了"。点「预览」，保存前能看到每一条变更；不想存的取消勾选或直接改文字，存下来的都记为你自己的编辑。开了[助手](#助手可选)时，它还会更新或归档旧条目，并在你点预览前就写明文字会落到哪里；不开助手，你输入的按规则作为新记忆保存。
+- **记忆安全分**（0–100）：每个问题附修法，例如非私密主题里存了密码 / 密钥 / 卡号、某个应用能读你的私密主题、变更积压超过一周、30 天内没有备份。「全部检查」可展开或收起所有项。`openmymemo status` 给出同样结果，`--json` 给明细。
+- **等你处理：** 需要你决定的变更，以及你还没查看的 AI 变更。
+- **今天：** 昨日摘要。列出每个 AI 应用存了什么、谁读过哪些主题的记忆，并挑一条较老的记忆请你确认是否仍然成立，可保留、编辑、归档。`openmymemo brief` 输出同样内容。
+- **记忆概览**（30 天增长、分组、来源分布）、每个已连接应用的使用与权限、近 7 天的读取与变更。
 
-## OpenMyMemo Assistant (optional)
+## 助手（可选）
 
-OpenMyMemo needs no model. If you want help with the work rules do badly, turn on the Assistant in Settings → Assistant (in a browser: at the bottom of the Connectors page), or from the terminal:
+OpenMyMemo 不需要任何模型。如果你想让模型帮忙做规则做不好的事，可在 设置 → 助手 打开（浏览器面板：连接 AI 应用页底部），或终端执行：
 
 ```bash
-openmymemo assistant set --kind local --model llama3.2          # Ollama or another server on this computer
-openmymemo assistant set --kind key --protocol anthropic --model claude-haiku-5-5 --key   # your own API key
-openmymemo assistant signin                                      # MyMemo's hosted model (a MyMemo plan, below)
-openmymemo assistant test                                        # one tiny request: which model, how fast
+openmymemo assistant set --kind local --model llama3.2          # 本机 Ollama 或其他服务
+openmymemo assistant set --kind key --protocol anthropic --model claude-haiku-5-5 --key   # 自备 API key
+openmymemo assistant signin                                      # MyMemo 托管模型（需 MyMemo 套餐，见下）
+openmymemo assistant test                                        # 发一个最小请求：看是哪个模型、多快
 openmymemo assistant status | off
 ```
 
-**MyMemo's hosted model** is the choice for no keys and no model to run: choose "MyMemo" in Settings → Assistant (or `openmymemo assistant signin`) and sign in with a MyMemo account. It runs Claude Haiku 5.5 through MyMemo's service, on the OpenMyMemo Assistant plan: $5 a month, which includes $5 of Claude Haiku 5.5 use a month. As a limited-time launch offer it includes double that, $10 a month, until MyMemo ends the offer. Settings → Assistant shows a meter of this month's use, and `openmymemo assistant plan` shows it as a bar (`[██████░░░░] 62%  $6.20 of $10.00 used this month`) and says while an offer is on. When the month's included use runs out, OpenMyMemo goes back to its rules until it resets. Nothing goes to MyMemo until you choose it and sign in; MyMemo and Anthropic process the text of each request to answer it, and MyMemo's service keeps none of that text ([PRIVACY.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/PRIVACY.md#mymemos-hosted-model)).
+**MyMemo 托管模型**适合不想配 key、也不想本机跑模型的人：在 设置 → 助手 选 "MyMemo"（或 `openmymemo assistant signin`），用 MyMemo 账号登录。它经 MyMemo 服务调用 Claude Haiku 5.5，走 OpenMyMemo Assistant 套餐：$5/月，含每月 $5 的 Claude Haiku 5.5 用量；限时开荒活动期内翻倍为 $10/月，直到 MyMemo 结束活动。设置 → 助手 有本月用量表；`openmymemo assistant plan` 以进度条显示（`[██████░░░░] 62%  $6.20 of $10.00 used this month`），活动期间也会注明。当月额度用完，OpenMyMemo 自动退回纯规则模式，下月重置。未选择并登录前不会向 MyMemo 发送任何东西；MyMemo 与 Anthropic 仅为回答请求处理请求文本本身，MyMemo 不留存任何文本（见 [PRIVACY.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/PRIVACY.md#mymemos-hosted-model)）。
 
-With it on, imports are split into memories by the model (the preview flags any line it left out), and "Sort into topics" gets the model's suggestions. AI apps' searches and `openmymemo recall` get related words and translations added and the best matches put first. It also:
+开启助手后：导入由模型切分成条（预览会标出它漏掉的行），「整理进主题」采用模型建议；AI 应用的搜索和 `openmymemo recall` 会扩展同义词与翻译，并把最佳匹配排前。它还负责：
 
-- **checks what AI apps propose** before it is filed: duplicates and contradictions that word overlap misses, a topic when the app gave none, and anything that looks like health, money or credentials goes to a private topic or waits for you. It gets 2 seconds (`openmymemo assistant set --check-budget 3` to change); if it takes longer or fails, the change is filed as without it, and the app is never held up.
-- **reads chat exports and agent sessions** on the Import page's Chats tab or from the terminal, newest first, with the cost shown before it starts. Each suggestion comes with the words it came from, in the usual preview:
+- **在归档前检查 AI 应用的提案**：字面重叠查不出的重复与矛盾、应用没给主题时补一个主题、疑似健康 / 财务 / 凭据的内容改入私密主题或转为等你确认。检查预算 2 秒（`openmymemo assistant set --check-budget 3` 可调）；超时或失败则按无助手的方式归档，绝不卡住应用。
+- **读取聊天导出与 Agent 会话**（导入页「聊天」标签或终端），从最新开始，开始前先显示预计花费；每条建议都附带出处原文，照常进入预览：
 
   ```bash
-  openmymemo import chatgpt-export ~/Downloads/chatgpt-export.zip   # or the conversations.json inside it
+  openmymemo import chatgpt-export ~/Downloads/chatgpt-export.zip   # 或其中的 conversations.json
   openmymemo import claude-export ~/Downloads/claude-export.zip
-  openmymemo import claude-code-sessions                             # ~/.claude/projects, or one project or session file
-  openmymemo import codex-sessions --max-calls 20                    # ~/.codex/sessions, the newest 20 parts
+  openmymemo import claude-code-sessions                             # ~/.claude/projects，或单个项目/会话文件
+  openmymemo import codex-sessions --max-calls 20                    # ~/.codex/sessions，最新 20 段
   ```
-- **turns what you tell OpenMyMemo into changes** on Home: new memories, and updates or archives of the ones it replaces. Only memories that may be sent go with it, never private topics, and nothing is saved until you do.
-- **saves what a Claude Code or Codex session taught** that the app didn't, when the session ends (off until you turn on "Reading sessions", then asked per app: `openmymemo assistant sessions --allow claude-code`). The plugin's session-end hook and the Codex hook from `openmymemo setup codex` run it; the transcript is read on your computer and never stored, and what it saves are the Assistant's proposals, each with your quoted words.
+- **把你在首页说的话变成变更**：新增记忆，以及对被替代旧条目的更新或归档。只有允许发送的记忆会随请求出去，私密主题从不发送；未经你确认什么都不保存。
+- **在 Claude Code / Codex 会话结束时，保存「应用没记、但会话教会了」的内容**：默认关闭，开启「读取会话」后按应用逐个授权（`openmymemo assistant sessions --allow claude-code`）。由插件的会话结束钩子或 `openmymemo setup codex` 装的 Codex 钩子执行；转录文本只在本机读取、从不存储；产出的是助手提案，每条都带你的原话引用。
 
-**Tidy up** (turn it on with `--feature tidy=on` or its switch in Settings → Assistant) looks through your memories and files one batch of changes: merging near-duplicates, replacing a memory a later one contradicts, adding review dates to time-bound memories, rewriting memories that are too long, and asking about memories that may be outdated (those only go if you say so). Changes to memories you wrote wait for you too; the rest apply and can be undone. The batch shows up as "Tidy-up, <date>: N changes" with Keep all / Undo all on the Changes page and in `openmymemo review`, and a suggestion you rejected or undid isn't made again. Private topics are never included.
-
-```bash
-openmymemo tidy --dry-run          # no calls: what would be sent, likely duplicates, estimated calls and tokens
-openmymemo tidy [--topic work]     # run it ("Tidy up" on the Changes page does the same)
-openmymemo tidy --schedule weekly  # off (the default), daily, weekly or monthly
-```
-
-One run makes at most 20 calls; on a large folder the next run continues where it stopped. A schedule runs on this computer while OpenMyMemo's panel is running (the Mac app, `openmymemo serve`, or an AI app's plugin); nothing runs when none of them is. Each feature has its own switch and a fallback to the rules. With a model on this computer or your own key you can set monthly limits on calls and tokens; with MyMemo's hosted model, the plan's monthly allowance is the limit. A model on this computer keeps everything on the computer; with your own key, the memories a feature uses go to that provider, never private topics. Every request is in the activity log, without its text.
-
-### Search by meaning
-
-Keyword search won't find "Prefers tea over coffee" for "What do I like to drink?". Turn on **Search by meaning on this computer** in Settings → Assistant, or:
+**整理记忆库**（`--feature tidy=on` 或 设置 → 助手 的开关）通读你的记忆并归档一批变更：合并近似重复、用后来的记忆替换被它否定的旧记忆、给时效性记忆加复查日期、改写过长条目、询问可能过时的记忆（这类只有你点头才动）。改动你亲手写的记忆同样等你确认，其余立即生效且可撤销。整批变更在变更页和 `openmymemo review` 里显示为「整理记忆库，<日期>：N 项」，可一键全部保留 / 全部撤销；被你拒绝或撤销过的建议不会再提。私密主题永不参与。
 
 ```bash
-openmymemo semantic status                      # the models: size, languages, license
-openmymemo semantic on                          # downloads multilingual-e5-small (recommended), builds the index
-openmymemo semantic on --model qwen3-embedding-0.6b   # best quality, larger download
-openmymemo semantic off                         # deletes the model and the index
-openmymemo recall "what do I like to drink?" --max-chars 1500   # ranked, ready for a prompt or a hook
+openmymemo tidy --dry-run          # 不发请求：将发送什么、疑似重复、预计调用与 token 数
+openmymemo tidy [--topic work]     # 执行（变更页的「整理记忆库」按钮相同）
+openmymemo tidy --schedule weekly  # 默认关闭，可选 daily / weekly / monthly
 ```
 
-It downloads an embedding model (and ONNX Runtime, the `openmymemo[semantic]` extra, if it isn't installed) into OpenMyMemo's settings folder on this computer, never into your memory folder, and checks each file's SHA-256. Memory text never leaves the computer. On an Intel Mac it needs macOS 13 or later, and uses ONNX Runtime 1.23, its last release for Intel Macs; on older ones, an embeddings model at the Assistant's endpoint (below) works instead. It works with or without the Assistant, and search uses it everywhere: AI apps' `memory_search`, `openmymemo search` and the panel. The index in `.openmymemo/index/` is a cache: it keeps itself out of git and can be deleted at any time. With the Assistant on a server on this computer or your own key, you can instead set an embeddings model at that endpoint (`openmymemo assistant set --embeddings-model nomic-embed-text`).
+单次最多 20 次调用；大文件夹下次继续。定时任务只在面板运行期间（Mac 应用、`openmymemo serve` 或某应用的插件）于本机执行，都不在跑时什么都不做。每个功能有独立开关和规则兜底。用本机模型或自备 key 时可设每月调用与 token 上限；用 MyMemo 托管模型时，套餐月额度即上限。本机模型保证一切留在本机；自备 key 时，功能用到的记忆文本会发给该服务商，私密主题除外。每个请求都记入活动日志，但不记录文本。
 
-## What happens when an AI writes
+### 按含义搜索
 
-![The Changes page: an AI's change to a memory you wrote and an addition to a private topic wait for you, with Accept, Edit and accept, and Reject](https://raw.githubusercontent.com/MyMemoAI/openmymemo/main/docs/images/panel-changes.png)
+关键词搜索找不到「我喜欢喝什么？」对应的"喝茶不喝咖啡"。在 设置 → 助手 打开 **本机按含义搜索**，或：
 
-- **An addition applies right away.** It is marked as new until you look at it: on the panel's Changes page, in `openmymemo review`, or in the one-line summary at the start of your next Claude Code or Codex session.
-- **A change to a memory you wrote, imported or approved yourself waits for you.** So does anything in a private topic (`health` and `finance` by default). AI never silently changes what you wrote.
-- **Undo is one click** for as long as the change is the memory's latest version; after that, the memory's version history.
-- **"Require my approval for AI changes"** makes every change wait. Each connected app can also be set to read-only, or trusted to write directly.
-- **Decide right in the app.** When a change waits and the AI app can show a question (MCP elicitation), OpenMyMemo asks you there: Accept applies it (it shows up in your digest, where you can still undo it), Decline turns it down, Cancel leaves it waiting. Private topics are always decided in OpenMyMemo. Each app has a switch for it on the Connectors page.
-- **A document is changed as a whole.** An app proposes a document's new text, and you see the change as a diff of its lines. It waits for you unless an app wrote the document last; a private document's changes always wait. Apps can't create or archive documents.
+```bash
+openmymemo semantic status                      # 查看模型：大小、语言、许可证
+openmymemo semantic on                          # 下载 multilingual-e5-small（推荐）并建索引
+openmymemo semantic on --model qwen3-embedding-0.6b   # 质量最好，下载更大
+openmymemo semantic off                         # 删除模型与索引
+openmymemo recall "我喜欢喝什么？" --max-chars 1500   # 排好序、可直接进提示词或钩子的结果
+```
 
-## The memory folder
+开启时把一个嵌入模型（缺 ONNX Runtime 时装 `openmymemo[semantic]` 附加包）下载到 OpenMyMemo 的本机设置目录——绝不进你的记忆文件夹——并校验每个文件的 SHA-256。记忆文本从不离开电脑。Intel Mac 需 macOS 13+，使用 ONNX Runtime 1.23（其 Intel Mac 最后一版）；更老的机器可改用助手端点上的嵌入模型（见下）。有无助手都能用，且所有搜索入口都受益：AI 应用的 `memory_search`、`openmymemo search` 和面板。`.openmymemo/index/` 里的索引只是缓存：已自动排除在 git 外，随时可删。助手用本机模型或自备 key 时，也可以直接指定该端点上的嵌入模型（`openmymemo assistant set --embeddings-model nomic-embed-text`）。
+
+## AI 写入时会发生什么
+
+![变更页：AI 对你亲手写的记忆的修改、以及往私密主题里加的内容，都在等你决定，可接受、编辑后接受、拒绝](https://raw.githubusercontent.com/MyMemoAI/openmymemo/main/docs/images/panel-changes.png)
+
+- **新增立即生效。** 在你查看前标记为「新增」：可在面板变更页、`openmymemo review`，或下个 Claude Code / Codex 会话开头的一行摘要里看到。
+- **改动你亲手写、导入或确认过的记忆，会等你确认。** 私密主题（默认 `health`、`finance`）里的一切同样等你。AI 永远不会悄悄改你写的内容。
+- **撤销只需一次点击**——只要该变更仍是这条记忆的最新版本；之后可走记忆的版本历史回滚。
+- **「AI 变更需要我确认」** 让所有变更都等待。每个已连接应用还可单独设为只读，或信任它直接写入。
+- **在应用里当场决定。** 变更在等待、且该 AI 应用支持提问（MCP elicitation）时，OpenMyMemo 会直接在应用里问你：接受即生效（仍会进入摘要、仍可撤销），拒绝即驳回，取消则继续等待。私密主题一律回 OpenMyMemo 决定。每个应用此开关在连接 AI 应用页设置。
+- **文档作为整体变更。** 应用提交文档的新全文，你看到的是逐行 diff。除非该文档上次由应用写入，否则都等你确认；私密文档的变更永远等待。应用不能创建或归档文档。
+
+## 记忆文件夹
 
 ```
 ~/OpenMyMemo/
-├── memories/            # one file per topic: frontmatter, then one memory per line
-│   ├── work.md          # - Engineering lead at Acme <!-- until: 2026-12 --> ^m7f3a
-│   ├── from-chatgpt.md  # what you imported, in its original order, until you sort it
-│   └── working-with-me.md  # a document (`type: document`): prose kept whole, as written
-├── MEMORY.md            # generated: what an AI sees with the default scope
-├── log.md               # generated: what changed, by whom, newest day first
-├── connectors.yaml      # connected apps and their permissions (tokens stored as hashes)
-└── .openmymemo/         # settings, metadata, history, activity, proposals — all plain text
+├── memories/            # 每个主题一个文件：frontmatter 之后一行一条记忆
+│   ├── work.md          # - Acme 工程技术负责人 <!-- until: 2026-12 --> ^m7f3a
+│   ├── from-chatgpt.md  # 导入的内容，保持原顺序，直到你整理
+│   └── working-with-me.md  # 文档（`type: document`）：整篇散文原样保留
+├── MEMORY.md            # 生成：默认范围下 AI 看到的全文
+├── log.md               # 生成：谁改了什么，最新在前
+├── connectors.yaml      # 已连接应用与权限（令牌只存哈希）
+└── .openmymemo/         # 设置、元数据、历史、活动、提案——全部纯文本
 ```
 
-Each topic file starts with YAML frontmatter (`type`, `title`, `description`, `group`, `private`). Edit `memories/*.md` in any editor: a new line is a new memory, a deleted line is archived, a line moved to another file changes topic. OpenMyMemo adds the `^id` and records the change in history on its next read.
+每个主题文件以 YAML frontmatter 开头（`type`、`title`、`description`、`group`、`private`）。用任何编辑器改 `memories/*.md` 都行：加一行就是新增记忆，删一行就是归档，把一行挪到别的文件就是换主题。OpenMyMemo 下次读取时补上 `^id` 并把变更记入历史。
 
-A file with `type: document` is a document instead: a page of prose, such as how you like to work or a project's background, of up to 20,000 characters. Its text is one memory, `doc:<file name>`, and AI apps get it whole, before your other memories. Create and edit documents on the panel's Documents page, with `openmymemo doc`, or in any editor; an app's read access and the `private` switch work as for a topic. Other tools can read and write the folder by following [docs/MEMORY_FORMAT.md](https://github.com/MyMemoAI/openmymemo/blob/main/docs/MEMORY_FORMAT.md).
+`type: document` 的文件是文档：一整篇散文（比如你的协作偏好、某个项目的背景），上限 20,000 字符。它的正文是一条记忆，编号 `doc:<文件名>`，AI 应用拿到的是完整原文，且排在其他记忆之前。在面板文档页、`openmymemo doc` 或任何编辑器里创建和修改；应用的读取权限与 `private` 开关和主题的行为一致。其他工具按 [docs/MEMORY_FORMAT.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/docs/MEMORY_FORMAT.md) 即可读写这个文件夹。
 
-Upgrading from v0.1: open the folder once with v0.2. The files get their frontmatter, nothing else in them changes, and your approval setting is kept as it was.
+从 v0.1 升级：用 v0.2 打开一次文件夹，文件会补上 frontmatter，其余内容不变，你的审批设置照旧保留。
 
-## Security
+## 安全
 
-The server listens on 127.0.0.1 only. The panel API checks `Host`, `Origin` and a header that cross-site pages can't add; `/mcp` requires a connector token. The `health` and `finance` topics are hidden from every AI by default, and AI changes to private topics always wait for you, whatever the approval switch or an app's write mode says.
+服务只监听 127.0.0.1。面板 API 校验 `Host`、`Origin` 和跨站页面无法伪造的请求头；`/mcp` 必须携带连接器令牌。`health` 与 `finance` 主题默认对所有 AI 隐藏；无论审批开关或应用的写入模式如何设置，AI 对私密主题的改动一律等你确认。
 
-Found a vulnerability? Please report it privately as described in [SECURITY.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/SECURITY.md).
+发现漏洞？请按 [SECURITY.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/SECURITY.md) 的方式私密报告。
 
-## Privacy Policy
+## 隐私政策
 
-Your memory stays on your computer: MyMemo doesn't receive it unless you turn on MyMemo Memory sync, and OpenMyMemo has no account, telemetry or analytics. AI apps you connect read the topics you allow (never `health` or `finance` unless you say so) and send what they read to their own model provider under their own policies. OpenMyMemo goes online only to download Python and its libraries when it is installed or first started, for the Mac and Windows apps' daily look for a new version (which sends nothing about you and can be turned off), and for OpenMyMemo Cloud, which does nothing until you sign in and link this computer; then the memories web apps read pass through the MyMemo service in transit. MyMemo Memory sync, a separate consent on a linked computer, keeps a copy of your memories in MyMemo (private topics only if you pick them) until you delete it. The optional OpenMyMemo Assistant sends memory text to the model you choose, and only when you turn it on: a model on your own computer keeps it there, and MyMemo's hosted model passes it through MyMemo to Anthropic's Claude models, with MyMemo keeping none of the text. Search by meaning on this computer downloads its model from Hugging Face when you turn it on, and sends nothing. The full policy, including what is stored where: [PRIVACY.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/PRIVACY.md).
+你的记忆留在你自己的电脑里：不开启 MyMemo Memory 同步，MyMemo 收不到它；OpenMyMemo 没有账号、遥测和统计。你连接的 AI 应用只读取你允许的主题（`health`、`finance` 未经你同意不读），并按各自政策把读到的内容发给自己的模型服务商。OpenMyMemo 联网只发生在：安装或首次启动时下载 Python 及其库；Mac / Windows 应用每天一次检查新版本（不发送任何关于你的信息，可关闭）；以及 OpenMyMemo Cloud——未登录并绑定本机前什么都不做，绑定后网页应用读取的记忆在传输途中经 MyMemo 服务中转。MyMemo Memory 同步是绑定电脑上另一个独立同意项，开启后 MyMemo 保留你记忆的一份副本（私密主题仅在你勾选时），直到你删除。可选的助手功能只在你开启后，把功能用到的记忆文本发给你选的模型：本机模型留在本机；MyMemo 托管模型经 MyMemo 中转给 Anthropic 的 Claude，MyMemo 不留存文本。本机按含义搜索在开启时从 Hugging Face 下载模型，不发送任何内容。完整政策（含各项数据存在哪里）见 [PRIVACY.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/PRIVACY.md)。
 
-## Development
+## 开发
 
 ```bash
-uv sync                                # Python dependencies
-uv run pytest                          # tests
+uv sync                                # Python 依赖
+uv run pytest                          # 测试
 uv run ruff check src tests scripts
 uv run python scripts/demo_vault.py /tmp/omm-demo && uv run openmymemo --vault /tmp/omm-demo serve
-cd web && pnpm install && pnpm build   # builds the panel into src/openmymemo/static/ (committed)
-cd web && pnpm test                    # panel tests
+cd web && pnpm install && pnpm build   # 构建面板到 src/openmymemo/static/（随仓库提交）
+cd web && pnpm test                    # 面板测试
 ```
 
-Panel development: run `openmymemo serve --no-open`, then `pnpm dev` in `web/` (port 5173, proxies `/api` to 8787, or to `OPENMYMEMO_PORT`). Add `?desktop=1` to the URL to see the Mac app's layout.
+面板开发：先 `openmymemo serve --no-open`，再在 `web/` 里 `pnpm dev`（端口 5173，`/api` 代理到 8787，或到 `OPENMYMEMO_PORT` 指定的端口）。URL 加 `?desktop=1` 查看桌面应用布局。
 
-### Mac app
+### 桌面应用
 
-`desktop/` is a [Tauri](https://tauri.app) shell around the same panel. It bundles `uv` and this package; on first launch uv downloads Python and the dependencies into `~/Library/Application Support/io.github.r227bout.sharemymemo/`, then the app runs `openmymemo serve`. If a server for the same folder already runs (Claude Desktop's extension, or `openmymemo serve`), the app uses it. Needs Rust (`rustup`) and Node.
+`desktop/` 是用 [Tauri](https://tauri.app) 给同一面板套的壳，内嵌 `uv` 与本包；首次启动 uv 把 Python 与依赖下载到 `~/Library/Application Support/io.github.r227bout.sharemymemo/`（Windows 为 `%LOCALAPPDATA%\io.github.r227bout.sharemymemo\`），随后应用运行 `openmymemo serve`。若同一记忆文件夹已有服务在跑（某应用的插件，或 `openmymemo serve`），应用直接复用。需要 Rust（`rustup`）和 Node。
 
 ```bash
-cd web && pnpm build                   # the panel the app shows
+cd web && pnpm build                   # 应用展示的面板
 cd desktop && pnpm install
-pnpm tauri dev                         # run it; OPENMYMEMO_HOME=/tmp/omm-demo to use another folder
-CI=true pnpm tauri build --bundles app,dmg  # → desktop/src-tauri/target/release/bundle/
+pnpm tauri dev                         # 运行；OPENMYMEMO_HOME=/tmp/omm-demo 可换文件夹
+CI=true pnpm tauri build --bundles app,dmg  # macOS 产物 → desktop/src-tauri/target/release/bundle/
+pnpm tauri build --bundles nsis        # Windows 安装包（需 Python 与 Rust 所用的 VS C++ 构建工具）
 ```
 
-Release builds sign their update files with the updater key in the repository secrets (`.github/workflows/release.yml`); without the key, add `--config '{"bundle":{"createUpdaterArtifacts":false}}'` to `pnpm tauri build`.
+正式 Release 会用仓库密钥里的更新签名密钥签署更新文件（见 `.github/workflows/release.yml`）；没有密钥时，给 `pnpm tauri build` 加 `--config '{"bundle":{"createUpdaterArtifacts":false}}'`。
 
-To pull a new upstream OpenMyMemo release into this fork, run `python scripts/sync_upstream.py check` and follow [docs/UPSTREAM_SYNC.md](docs/UPSTREAM_SYNC.md): this is a manual, local-only helper (nothing runs on a schedule and nothing ships in the app). ShareMyMemo's brand/theme/i18n layers live in separate `smm.*` / locale files so upstream updates merge cleanly; after resolving conflicts, `python scripts/sync_upstream.py verify` (also run by `finish`) checks that every ShareMyMemo customisation survived.
+把上游 OpenMyMemo 新版本并入本 fork：运行 `python scripts/sync_upstream.py check`，按 [docs/UPSTREAM_SYNC.md](docs/UPSTREAM_SYNC.md) 操作。这是一个纯手动、纯本地的辅助脚本（没有任何定时任务，也不随应用分发）。ShareMyMemo 的品牌 / 主题 / i18n 定制都隔离在独立的 `smm.*` 与 locale 文件里，上游更新可以干净合并；解决冲突后运行 `python scripts/sync_upstream.py verify`（`finish` 也会跑）检查所有 ShareMyMemo 定制是否完好。
 
-To build an offline variant locally, stage the runtime and wheelhouse first and then add `offline/` to `bundle.resources`:
+如需本地构建离线版，先预置运行时与 wheel 缓存，再把 `offline/` 加进 `bundle.resources`：
 
 ```bash
-python3 scripts/stage_offline.py       # needs Python 3.9+ and uv on PATH; writes desktop/src-tauri/offline/
+python3 scripts/stage_offline.py       # 需 PATH 上有 Python 3.9+ 和 uv；写入 desktop/src-tauri/offline/
 cd desktop
 pnpm tauri build --bundles app,dmg --config '{"bundle":{"resources":{"core/":"core/","offline/":"offline/"},"createUpdaterArtifacts":false}}'   # macOS
 pnpm tauri build --bundles nsis --config '{"bundle":{"resources":{"core/":"core/","offline/":"offline/"},"createUpdaterArtifacts":false,"windows":{"webviewInstallMode":{"type":"embedBootstrapper","silent":true}}}}'  # Windows
 ```
 
-Note: the offline bundle folders (`offline/`, `.offline-stage/`) are gitignored. Official releases built by `release.yml` publish only the standard builds (`mac`, `windows`), which are also the only builds in `latest.json`; offline bundles are only produced by local/custom builds that stage `offline/` themselves. On Windows, the same commands build an installer (`pnpm tauri build --bundles nsis`, needs Python and the Visual Studio C++ build tools that Rust uses); `scripts/stage_desktop.py` also builds `desktop/launcher`, the `openmymemo.exe` the app installs for AI apps, since Windows has no `sh` for the Mac app's launcher script.
+说明：离线构建目录（`offline/`、`.offline-stage/`）已加入 gitignore。`release.yml` 构建的官方 Release 只发布标准包（`mac`、`windows`），`latest.json` 也只列标准包；离线包仅由自行预置 `offline/` 的本地 / 定制构建产出。Windows 上 `scripts/stage_desktop.py` 还会构建 `desktop/launcher`——即应用为 AI 应用安装的 `openmymemo.exe`（Windows 没有 sh，无法用 Mac 版的启动脚本方式）。
 
-Local builds are signed ad hoc, so macOS asks once before opening them (see [The Mac app](#the-mac-app)); the release workflow signs and notarizes when the Apple Developer secrets are set (`.github/workflows/release.yml` lists them). `CI=true` makes Tauri skip the Finder scripting that lays out the disk image window, which otherwise asks for permission to control Finder. On every start the app writes the `openmymemo` launcher AI apps run to `~/Library/Application Support/io.github.r227bout.sharemymemo/bin/`; it keeps working when the app is moved. The server's log is in `~/Library/Logs/io.github.r227bout.sharemymemo/core.log`.
+本地构建为 ad hoc 签名，macOS 首次打开会询问（见 [Mac 应用](#mac-应用)）；Release 工作流在配置了 Apple Developer 密钥时会签名并公证（所需密钥见 `.github/workflows/release.yml`）。`CI=true` 让 Tauri 跳过磁盘镜像窗口的 Finder 排版脚本，否则会弹出控制 Finder 的授权请求。应用每次启动都会把 AI 应用调用的 `openmymemo` 启动器写到 `~/Library/Application Support/io.github.r227bout.sharemymemo/bin/`，应用搬家后依旧可用。服务日志在 `~/Library/Logs/io.github.r227bout.sharemymemo/core.log`（Windows 为 `%LOCALAPPDATA%\io.github.r227bout.sharemymemo\logs\core.log`）。
 
-## Help and contributing
+## 求助与贡献
 
-- **Something not working?** Run `openmymemo doctor`. It checks the memory folder, uv, the panel and each AI app, and says what to fix, without printing your memories. If that doesn't solve it, [open an issue](https://github.com/R227BOUT/ShareMyMemo/issues/new/choose) and paste its output.
-- **Ideas and questions** are welcome as issues too. Bigger changes start as a proposal.
-- **Feedback:** "Send feedback" at the bottom of the panel (in the Mac and Windows app: Settings → Help, or Help → Send Feedback… in the Mac menu bar), or `openmymemo feedback`. It opens a GitHub issue (public) or an email (private) with your version and system filled in; please don't include your memories.
-- **Contributing:** see [CONTRIBUTING.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/CONTRIBUTING.md) for how to set up, test and send a pull request.
-- **Where OpenMyMemo is published and listed:** [docs/distribution.md](https://github.com/MyMemoAI/openmymemo/blob/main/docs/distribution.md).
+- **遇到问题？** 运行 `openmymemo doctor`。它检查记忆文件夹、uv、面板和每个 AI 应用，告诉你该修什么，且不会打印你的记忆内容。解决不了就[提 Issue](https://github.com/R227BOUT/ShareMyMemo/issues/new/choose)，把它的输出贴进来。
+- **想法与提问** 也欢迎开 Issue；较大的改动建议先以提案形式讨论。
+- **反馈渠道：** 面板底部「发送反馈」（桌面应用：设置 → 帮助，或 Mac 菜单栏 帮助 → 发送反馈…），或 `openmymemo feedback`。它会带着你的版本与系统信息开一个 GitHub Issue（公开）或邮件（私密）；请不要在反馈里附上记忆内容。
+- **贡献代码：** 环境搭建、测试与提 PR 的规范见 [CONTRIBUTING.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/CONTRIBUTING.md)。
+- **OpenMyMemo 的发布与收录渠道：** [docs/distribution.md](https://github.com/MyMemoAI/openmymemo/blob/main/docs/distribution.md)。
 
-## Relationship to MyMemo
+## 与 MyMemo 的关系
 
-Published by MyMemo, but independent of it: no MyMemo account or service is needed, and everything works without them. Three optional pieces talk to MyMemo, and each does nothing until you turn it on:
+ShareMyMemo 基于 MyMemo 发布的开源项目，但独立运行：不需要 MyMemo 账号或服务，关掉它们一切照常用。只有三个可选部分会连接 MyMemo，且每个在你开启之前什么都不做：
 
-- **OpenMyMemo Cloud**, the relay for ChatGPT and claude.ai on the web, once you sign in and link this computer.
-- **MyMemo Memory sync**, which keeps a copy of your folder in MyMemo so that MyMemo's AI and the web apps can use it even while this computer is off, after a consent of its own. MyMemo then works like any connected app: what its AI changes comes back as changes you review, and when the two disagree, your folder wins.
-- **MyMemo's hosted model** for the [OpenMyMemo Assistant](#openmymemo-assistant-optional), once you choose it and sign in.
+- **OpenMyMemo Cloud**：网页版 ChatGPT 与 claude.ai 的中继，需登录并绑定本机。
+- **MyMemo Memory 同步**：经单独同意后，在 MyMemo 保留你文件夹的一份副本，让 MyMemo 的 AI 和网页应用在本机关机时也能使用。此时 MyMemo 的行为等同一个已连接的应用：它的 AI 改动以「待你审查的变更」形式回来，双方不一致时，以你的文件夹为准。
+- **MyMemo 托管模型**：供[助手（可选）](#助手可选)使用，需你主动选择并登录。
 
-## License
+## 许可
 
 Apache-2.0
