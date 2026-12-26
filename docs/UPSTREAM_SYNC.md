@@ -19,12 +19,23 @@ python scripts/sync_upstream.py finish
 git push -u origin HEAD
 ```
 
-`finish` 会做四件事：
+`finish` 会做五件事：
 
 1. 确认没有未解决的冲突；
 2. 跑 Python `pytest`、前端 `vue-tsc` 和 `vitest`（本地缺少对应工具时会跳过并提示，也可以加 `--skip-tests`）；
-3. 把 `.upstream-base.json` 更新为新的上游版本和 commit；
-4. 生成一个合并提交 `chore: sync upstream OpenMyMemo vX.Y.Z`。
+3. 运行定制项体检（`verify`），确认 ShareMyMemo 的品牌、中文、国产客户端、安装器钩子、发布脚本等没有被上游覆盖掉；
+4. 把 `.upstream-base.json` 更新为新的上游版本和 commit；
+5. 生成一个合并提交 `chore: sync upstream OpenMyMemo vX.Y.Z`。
+
+也可以单独运行体检：
+
+```bash
+python scripts/sync_upstream.py verify
+```
+
+它会逐项检查 ShareMyMemo 相对上游的定制是否还在，缺哪项就给出该恢复哪个文件。
+
+> 这是**纯本地的手动工具**：不做定时检查、不自动开 issue、不随安装包分发。要不要升级上游版本由维护者自己运行 `check` 决定；软件分发给普通用户后也不需要任何「跟踪上游」的机制。
 
 想放弃本次同步：
 
@@ -47,9 +58,19 @@ python scripts/sync_upstream.py abort
 | `docs` 文档 | `README.md`、`CHANGELOG.md`、`NOTICE`、`docs/*` | 保留 ShareMyMemo 说明、实测数据与上游归属；把上游新版本说明合入 `CHANGELOG.md` 顶部 |
 | `upstream` 上游新增/未定制文件 | 其他文件 | 通常可以直接取上游版本：`git checkout --theirs <file>`，然后跑测试确认 |
 
-## 自动提醒
+## 定制改动怎么和上游隔离
 
-`.github/workflows/upstream-check.yml` 每周一自动运行（也可以手动触发）：发现上游有更新的正式版标签时，会在仓库 Issues 里创建或更新一条「上游 OpenMyMemo 有新版本 vX.Y.Z」的提醒，附带上游 Release 链接和上面的同步清单。
+为了少冲突，ShareMyMemo 尽量把定制放进独立文件，让上游的基础文件保持原样或只留很小的补丁：
+
+| 定制内容 | 存放位置 | 与上游的关系 |
+|---|---|---|
+| 界面样式覆盖（暗色配色、滚动条、按钮动效、弹窗动画） | `web/src/smm.css`（`main.ts` 里多一行 import） | `web/src/style.css` **保持上游原样**，上游改样式不会和我们冲突 |
+| 语言状态、品牌词覆盖、中文主题映射 | `web/src/smm.ts` | `web/src/i18n.ts` 只留「加一个 import + 改 `t()`/日期/名称几个小函数 + 底部 re-export」的薄补丁；上游在 `i18n.ts` 里新增英文 key 会自动生效 |
+| 中文文案 / 新增英文 key / 主题名映射 | `web/src/locales/zh-CN.ts`、`en-extra.ts`、`topics.ts` | 都是独立文件，上游不会碰；上游新增 key 若还没翻译，中文界面先回退显示英文 |
+| 场景话术、国产客户端筛选、品牌图标、安装器钩子 | `PlaybookView.vue`、`locales/playbook.ts`、`desktop/src-tauri/windows/hooks.nsh`、`icons/*` 等 | 基本都是新增文件；对上游文件的改动只有必要的挂载/路由/配置几行 |
+| 后端中英文案、国产客户端、发布脚本 | `src/openmymemo/i18n.py`、`clients.py`、`.github/workflows/release.yml` 等 | 保持小范围集中修改；合并时按上面的冲突分组逐类保留 |
+
+这样上游以后更新时：改 `style.css`、`i18n.ts` 里的英文文案、新增页面或修复通用 bug，大部分会自动合并；只有我们确实动过的组件/后端函数才需要人工按分组清单处理，处理完再跑 `verify` 就能确认没有漏掉定制项。
 
 ## 发新版本前的版本号
 

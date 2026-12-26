@@ -331,7 +331,7 @@ CI=true pnpm tauri build --bundles app,dmg  # → desktop/src-tauri/target/relea
 
 Release builds sign their update files with the updater key in the repository secrets (`.github/workflows/release.yml`); without the key, add `--config '{"bundle":{"createUpdaterArtifacts":false}}'` to `pnpm tauri build`.
 
-To pull a new upstream OpenMyMemo release into this fork, run `python scripts/sync_upstream.py check` and follow [docs/UPSTREAM_SYNC.md](docs/UPSTREAM_SYNC.md): the helper creates a sync branch, merges the upstream tag, groups conflicts by ShareMyMemo's customisations, runs the tests and updates `.upstream-base.json`.
+To pull a new upstream OpenMyMemo release into this fork, run `python scripts/sync_upstream.py check` and follow [docs/UPSTREAM_SYNC.md](docs/UPSTREAM_SYNC.md): this is a manual, local-only helper (nothing runs on a schedule and nothing ships in the app). ShareMyMemo's brand/theme/i18n layers live in separate `smm.*` / locale files so upstream updates merge cleanly; after resolving conflicts, `python scripts/sync_upstream.py verify` (also run by `finish`) checks that every ShareMyMemo customisation survived.
 
 To build an offline variant locally, stage the runtime and wheelhouse first and then add `offline/` to `bundle.resources`:
 

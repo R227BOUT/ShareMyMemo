@@ -20,6 +20,19 @@ sync_upstream = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(sync_upstream)
 
 
+def test_verify_fork_passes_on_this_repository():
+    checks = sync_upstream.verify_fork(ROOT)
+    failed = [(name, fix) for ok, name, fix in checks if not ok]
+    assert not failed, failed
+    assert len(checks) >= 15
+
+
+def test_verify_fork_reports_missing_customisations(tmp_path: Path):
+    checks = sync_upstream.verify_fork(tmp_path)
+    assert all(not ok for ok, _name, _fix in checks)
+    assert all(fix for _ok, _name, fix in checks)
+
+
 def test_parse_version_and_conflict_categories():
     assert sync_upstream.parse_version("v0.6.0") == (0, 6, 0)
     assert sync_upstream.parse_version("0.10.2") == (0, 10, 2)
@@ -93,7 +106,7 @@ def test_check_start_and_finish_clean_merge(fork: tuple[Path, Path]):
     assert git(work, "branch", "--show-current") == "sync/upstream-v0.6.0"
     assert (work / "new_feature.py").is_file()
 
-    finished = run_sync(work, "finish", "--skip-tests")
+    finished = run_sync(work, "finish", "--skip-tests", "--skip-verify")
     assert finished.returncode == 0, finished.stdout + finished.stderr
     base = json.loads((work / ".upstream-base.json").read_text())
     assert base["tag"] == "v0.6.0" and base["version"] == "0.6.0"

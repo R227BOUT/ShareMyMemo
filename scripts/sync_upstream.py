@@ -2,11 +2,14 @@
 # Modified by ShareMyMemo (2026): new helper script to check for and merge upstream OpenMyMemo releases.
 """Check for a newer upstream OpenMyMemo release and merge it into this fork with a guided checklist.
 
+This is a manual, local-only helper: it never runs on a schedule and is not bundled into the app.
+
 Typical flow:
     python scripts/sync_upstream.py check
     python scripts/sync_upstream.py start v0.6.0
     # resolve conflicts listed by the script (or let a clean merge through)
     python scripts/sync_upstream.py finish
+    python scripts/sync_upstream.py verify
     git push -u origin HEAD
 """
 
@@ -190,6 +193,91 @@ def print_conflicts(files: list[str]) -> None:
     print("想放弃本次合并：python scripts/sync_upstream.py abort（或 git merge --abort）")
 
 
+def verify_fork(root: Path = ROOT) -> list[tuple[bool, str, str]]:
+    """Check that ShareMyMemo's customisations survived an upstream merge / conflict resolution."""
+    checks: list[tuple[bool, str, str]] = []
+
+    def add(ok: bool, name: str, fix: str) -> None:
+        checks.append((ok, name, fix))
+
+    def text_of(rel: str) -> str:
+        path = root / rel
+        return path.read_text("utf-8", errors="replace") if path.is_file() else ""
+
+    def has(rel: str, *needles: str) -> bool:
+        text = text_of(rel)
+        return bool(text) and all(needle in text for needle in needles)
+
+    add(has("web/src/smm.ts", "ShareMyMemo", "extraStrings"), "品牌/语言覆盖层 web/src/smm.ts", "恢复 ShareMyMemo 品牌覆盖与 zh/en 语言层")
+    add((root / "web/src/smm.css").is_file(), "界面样式覆盖层 web/src/smm.css", "恢复 ShareMyMemo 主题与交互动效样式")
+    add(has("web/src/config.ts", "SHOW_UPSTREAM_CLOUD = false"), "默认隐藏上游 Cloud 推广", "把 SHOW_UPSTREAM_CLOUD 设回 false")
+    add(has("web/index.html", "<title>ShareMyMemo</title>"), "面板标题 ShareMyMemo", "改回 <title>ShareMyMemo</title>")
+    add(has("web/src/App.vue", "ShareMyMemo", "PlaybookView"), "侧栏品牌与场景话术路由", "保留 App.vue 的 ShareMyMemo 品牌字与 PlaybookView 路由")
+    add((root / "web/src/views/PlaybookView.vue").is_file(), "场景话术页 PlaybookView.vue", "恢复 PlaybookView 与 locales/playbook.ts")
+    add(
+        (root / "web/src/locales/zh-CN.ts").is_file()
+        and (root / "web/src/locales/topics.ts").is_file()
+        and (root / "web/src/locales/en-extra.ts").is_file(),
+        "中文语言包与主题映射",
+        "恢复 locales/zh-CN.ts、topics.ts、en-extra.ts",
+    )
+    add(
+        has("desktop/src-tauri/tauri.windows.conf.json", "SimpChinese", "installerHooks", "uninstallerIcon"),
+        "Windows 安装器中文界面与钩子配置",
+        "恢复 tauri.windows.conf.json 的 languages / installerHooks / uninstallerIcon",
+    )
+    add(
+        has("desktop/src-tauri/windows/hooks.nsh", "NSIS_HOOK_POSTINSTALL", "SHChangeNotify", "CreateShortcut"),
+        "快捷方式图标刷新钩子 hooks.nsh",
+        "恢复 desktop/src-tauri/windows/hooks.nsh",
+    )
+    add(
+        has("desktop/src-tauri/tauri.conf.json", "io.github.r227bout.sharemymemo", "R227BOUT/ShareMyMemo"),
+        "桌面标识与自动更新源",
+        "保留 ShareMyMemo identifier 与更新地址",
+    )
+    add((root / "desktop/src-tauri/icons/icon.ico").is_file(), "ShareMyMemo 图标文件", "恢复 icons 目录与 splash/logo")
+    add(has("desktop/splash/index.html", "<title>ShareMyMemo</title>"), "启动页 ShareMyMemo 品牌", "保留启动页标题与名称")
+    release = text_of(".github/workflows/release.yml")
+    add(
+        "needs: [mac, windows]" in release and "mac-offline:" not in release and "windows-offline:" not in release,
+        "Release 只发 3 个标准安装包",
+        "恢复 release.yml：needs: [mac, windows]，删除 mac-offline / windows-offline",
+    )
+    add(has("src/openmymemo/i18n.py", "zh"), "服务端中英文案模块 i18n.py", "恢复 src/openmymemo/i18n.py 及 web.py 语言中间件")
+    clients = text_of("src/openmymemo/clients.py")
+    add(
+        all(name in clients for name in ("workbuddy", "doubao-work", "zcode", "qoder-cn", "lobsterai", "dumate")),
+        "国产 MCP 客户端卡片",
+        "把 WorkBuddy / 豆包工作 / ZCode / Qoder CN / LobsterAI / DuMate 条目合回 clients.py",
+    )
+    add(has("src/openmymemo/web.py", "X-OpenMyMemo-Lang"), "面板语言与归档删除等后端改动", "保留 web.py 的 ShareMyMemo 改动")
+    add((root / "NOTICE").is_file() and has("README.md", "MyMemoAI/openmymemo"), "上游署名与 NOTICE", "恢复 NOTICE 与 README 上游归属说明")
+    add((root / ".upstream-base.json").is_file(), "上游同步基线记录", "恢复 .upstream-base.json")
+    return checks
+
+
+def run_verify() -> bool:
+    print("检查 ShareMyMemo 定制项 …")
+    checks = verify_fork()
+    failed = 0
+    for ok, name, fix in checks:
+        if ok:
+            print(f"  [OK]   {name}")
+        else:
+            failed += 1
+            print(f"  [FAIL] {name} —— {fix}")
+    if failed:
+        print(f"定制项检查未通过：{failed}/{len(checks)} 项缺失，请先按提示补齐。")
+        return False
+    print(f"定制项检查全部通过（{len(checks)} 项）。")
+    return True
+
+
+def cmd_verify(args: argparse.Namespace) -> int:
+    return 0 if run_verify() else 1
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     payload = check_payload(args.remote)
     if args.json:
@@ -339,6 +427,8 @@ def cmd_finish(args: argparse.Namespace) -> int:
     if not args.skip_tests and not run_checks():
         print("\n校验没有通过：修好后再运行 finish，或确认是本地环境问题后用 --skip-tests。")
         return 1
+    if not args.skip_verify and not run_verify():
+        return 1
 
     base = load_base()
     base.update({
@@ -371,6 +461,9 @@ def build_parser() -> argparse.ArgumentParser:
     status = sub.add_parser("status", help="查看当前基线与合并状态")
     status.set_defaults(func=cmd_status)
 
+    verify = sub.add_parser("verify", help="检查 ShareMyMemo 定制项在合并后是否完整")
+    verify.set_defaults(func=cmd_verify)
+
     start = sub.add_parser("start", help="创建同步分支并尝试合并上游标签")
     start.add_argument("tag", nargs="?", help="上游标签，默认最新正式版")
     start.add_argument("--remote", default="upstream")
@@ -379,6 +472,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     finish = sub.add_parser("finish", help="校验、更新基线并提交同步合并")
     finish.add_argument("--skip-tests", action="store_true")
+    finish.add_argument("--skip-verify", action="store_true")
     finish.set_defaults(func=cmd_finish)
 
     abort = sub.add_parser("abort", help="中止进行中的合并")
