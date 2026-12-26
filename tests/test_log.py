@@ -97,7 +97,7 @@ def test_days_are_newest_first_and_the_log_is_capped(vault):
     assert lines[-1] == '- **You** added to Work: "Memory 5" (^m0005)'
     days = [line[3:] for line in text.splitlines() if line.startswith("## ")]
     assert days == sorted(days, reverse=True) and len(days) == len(set(days))
-    assert text.rstrip().endswith("_5 older entries are in .openmymemo/history.jsonl._")
+    assert text.rstrip().endswith("_5 older entries are in .sharemymemo/history.jsonl._")
 
 
 def test_log_is_not_rewritten_when_nothing_changed(vault):

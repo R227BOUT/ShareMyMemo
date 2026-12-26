@@ -5,7 +5,7 @@ Five areas, each with its points; every issue costs points within its area, and 
 Each issue names a memory, an app or a setting and the fix the panel offers, never a memory's text, so the
 result can be shown, logged and kept anywhere. Dismissed issues cost nothing and stay listed.
 
-State lives in the folder's ``.openmymemo/`` as plain files: ``score.json`` (dismissals, when memory was last exported in full) and
+State lives in the folder's ``.sharemymemo/`` as plain files: ``score.json`` (dismissals, when memory was last exported in full) and
 ``score.jsonl`` (one line a day: the date, the score and each area's points). Deleting them resets the history
 and changes no memory.
 """

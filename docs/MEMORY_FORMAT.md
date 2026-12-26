@@ -27,7 +27,7 @@ Rules the format is built on:
 ├── MEMORY.md                 # generated: what an AI with the default scope sees
 ├── log.md                    # generated: human-readable change log
 ├── connectors.yaml           # connected apps and their permissions
-└── .openmymemo/              # program state
+└── .sharemymemo/              # program state
     ├── settings.yaml
     ├── topics.yaml
     ├── meta.json
@@ -44,9 +44,9 @@ Rules the format is built on:
 | `memories/*.md` | **Source of truth** for memory content, topic, section, review date and per-memory privacy | People, editors, OpenMyMemo, other tools |
 | `MEMORY.md`, `log.md` | Generated views; overwritten; never read back | OpenMyMemo |
 | `connectors.yaml` | Configuration a person may edit | OpenMyMemo, people |
-| `.openmymemo/` | Metadata, history, activity and proposals; plain text; rebuilt from the files where possible | OpenMyMemo |
+| `.sharemymemo/` | Metadata, history, activity and proposals; plain text; rebuilt from the files where possible | OpenMyMemo |
 
-The default location is `~/OpenMyMemo/`. A folder is a memory folder when `memories/` is a directory and `.openmymemo/topics.yaml` exists.
+The default location is `~/ShareMyMemo/` (ShareMyMemo 2026; earlier versions used `~/OpenMyMemo/`, which stays the default on a computer that only has that folder). A folder is a memory folder when `memories/` is a directory and `.sharemymemo/topics.yaml` exists. Folders written by earlier versions keep that file under `.openmymemo/`; readers accept it and move the state folder to `.sharemymemo/` the first time they open the folder.
 
 State that belongs to one computer rather than to the memory lives outside the folder, next to OpenMyMemo Cloud's `cloud.json` (product-design.md §16.4): the Cloud link, MyMemo Memory sync's state (`sync.json`, product-design.md §20.7) and the Assistant's settings. A folder that is synced or kept in git therefore never carries one computer's sign-ins or consents to another.
 
@@ -226,7 +226,7 @@ connectors:
 - `kind: assistant` is the OpenMyMemo Assistant, OpenMyMemo's own optional model help (product-design.md §17). There is at most one, with the id `assistant` and the name "OpenMyMemo Assistant". It is added the first time the person turns the Assistant on in Settings, has no token, and its writes are proposals like any app's. The id is kept for this kind: another app named "assistant" gets `app-assistant`. Its `include_private` is always `false`: private topics reach the Assistant only when its model runs on this computer and the person picked those topics in its settings, which are kept per computer, outside the folder. Removing it stops the Assistant using this folder until the person turns it on again in Settings, which re-grants access.
 - A connector with `revoked_at` refuses every call. Adding the same id again is an explicit re-grant.
 
-## 6. `.openmymemo/`
+## 6. `.sharemymemo/`
 
 Program state. All files are plain text. OpenMyMemo keeps `.lock` and `*.tmp` out of git with its own `.gitignore` here; everything else is meant to be committed if the person keeps the folder in git.
 
@@ -425,7 +425,7 @@ Writing:
 - Keep ids. Never change, reuse or renumber one. Leave new lines without an id, or generate unique ones.
 - Keep frontmatter keys and inline attributes you don't understand.
 - Replace files atomically (write a temporary file in the same directory, then rename).
-- Take `.openmymemo/.lock` while writing if you can.
+- Take `.sharemymemo/.lock` while writing if you can.
 - Don't write `MEMORY.md`, `log.md`, `meta.json`, `history.jsonl` or `activity.jsonl`; OpenMyMemo rebuilds or appends to them on its next read. Writing `meta.json` is allowed only if you reproduce §6.3 exactly.
 - Deleting a line archives the memory; its text remains in `meta.json` and `history.jsonl`. Removing it completely ("forget") also deletes those records. OpenMyMemo doesn't offer that yet; until it does, it is a manual edit.
 
@@ -487,7 +487,7 @@ Imports land in `memories/from-<source>.md` in the source's order; nothing is cl
 ### Version 1 (OpenMyMemo v0.1)
 
 - No frontmatter (a leading `---` block is skipped and ignored). The title is the first `# Heading`; the description is the blockquote right after it (one blank line allowed; several `>` lines are joined with spaces).
-- Privacy and groups live in `.openmymemo/topics.yaml` (`private: [slugs]`, `groups[].topics`).
+- Privacy and groups live in `.sharemymemo/topics.yaml` (`private: [slugs]`, `groups[].topics`).
 - `settings.yaml` defaults `require_approval` to `true`.
 - `meta.json` has `"format": 1` and no `last_actor`; proposals have `undo_until`.
 - No `log.md`; imports are classified into topics.
@@ -506,7 +506,7 @@ On the first open after the upgrade, OpenMyMemo rewrites each memory file once: 
 
 ### Detecting the version
 
-`.openmymemo/meta.json` → `format`. Per file: frontmatter with a `type` key means version 2.
+`.sharemymemo/meta.json` → `format`. Per file: frontmatter with a `type` key means version 2.
 
 ### Compatibility promise
 

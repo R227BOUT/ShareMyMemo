@@ -110,7 +110,7 @@ function actor(a: string) {
 
 const filePath = computed(() => `memories/${m.value.topic}.md`);
 const reveal = () => shell.reveal(`${store.state?.vault}/${filePath.value}`);
-const revealHistory = () => shell.reveal(`${store.state?.vault}/.openmymemo/history.jsonl`);
+const revealHistory = () => shell.reveal(`${store.state?.vault}/.sharemymemo/history.jsonl`);
 const archive = () => act(() => api.archive(m.value.id));
 const restore = () => act(() => api.restore(m.value.id));
 

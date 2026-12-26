@@ -23,11 +23,11 @@ def touch_later(path, text):
 def make_v1_vault(root):
     """A vault exactly as OpenMyMemo v0.1 wrote it: header lines, privacy in topics.yaml, no settings.yaml."""
     (root / "memories").mkdir(parents=True)
-    (root / ".openmymemo" / "proposals").mkdir(parents=True)
+    (root / ".sharemymemo" / "proposals").mkdir(parents=True)
     (root / "memories" / "work.md").write_text(V1_WORK, encoding="utf-8")
     (root / "memories" / "health.md").write_text(V1_HEALTH, encoding="utf-8")
     (root / "memories" / "values.md").write_text(V1_VALUES, encoding="utf-8")
-    (root / ".openmymemo" / "topics.yaml").write_text(yaml.safe_dump({
+    (root / ".sharemymemo" / "topics.yaml").write_text(yaml.safe_dump({
         "format": 1,
         "groups": [{"id": "who", "name": "Who I am", "topics": ["values"]},
                    {"id": "doing", "name": "What I'm doing", "topics": ["work"]},
@@ -36,7 +36,7 @@ def make_v1_vault(root):
     }, sort_keys=False), encoding="utf-8")
     entry = {"topic": "work", "section": None, "kind": "fact", "source": "user", "created_at": "2026-10-01T00:00:00+00:00",
              "updated_at": "2026-10-01T00:00:00+00:00", "version": 1, "status": "active"}
-    (root / ".openmymemo" / "meta.json").write_text(json.dumps({"format": 1, "memories": {
+    (root / ".sharemymemo" / "meta.json").write_text(json.dumps({"format": 1, "memories": {
         "m7f3a": {**entry, "content": "CTO at Acme"},
         "q1x4e": {**entry, "content": "Runs infra", "version": 2},
         "v4lu3": {**entry, "content": "Ship small", "topic": "values", "section": "Work ethic"},
@@ -49,7 +49,7 @@ def make_v1_vault(root):
         {"at": "2026-10-02T00:00:00+00:00", "memory_id": "q1x4e", "version": 2, "op": "update", "content": "Runs infra",
          "topic": "work", "actor": "connector:claude-code", "proposal_id": "p1"},
     ]
-    (root / ".openmymemo" / "history.jsonl").write_text("".join(json.dumps(h) + "\n" for h in history), encoding="utf-8")
+    (root / ".sharemymemo" / "history.jsonl").write_text("".join(json.dumps(h) + "\n" for h in history), encoding="utf-8")
     (root / "connectors.yaml").write_text("format: 1\nconnectors: []\n", encoding="utf-8")
     return root
 
@@ -124,12 +124,12 @@ def test_format_1_vault_is_migrated_once(tmp_path):
     assert [t["group"] for t in vault.topics()] == ["who", "doing", "private"]
 
     # topics.yaml: format 2, order only.
-    cfg = yaml.safe_load((root / ".openmymemo" / "topics.yaml").read_text())
+    cfg = yaml.safe_load((root / ".sharemymemo" / "topics.yaml").read_text())
     assert cfg["format"] == 2 and "private" not in cfg
     assert [g["topics"] for g in cfg["groups"]] == [["values"], ["work"], ["health"]]
 
     # meta.json: format 2, last_actor from the latest history record (user when there is none).
-    meta = json.loads((root / ".openmymemo" / "meta.json").read_text())
+    meta = json.loads((root / ".sharemymemo" / "meta.json").read_text())
     assert meta["format"] == 2
     assert meta["memories"]["m7f3a"]["last_actor"] == "user"
     assert meta["memories"]["q1x4e"]["last_actor"] == "connector:claude-code"
@@ -137,17 +137,17 @@ def test_format_1_vault_is_migrated_once(tmp_path):
     assert not any(h["actor"] == "file" for h in vault.history())  # migration is not an edit
 
     # settings.yaml: written so the vault keeps v0.1's behaviour.
-    assert yaml.safe_load((root / ".openmymemo" / "settings.yaml").read_text()) == {"format": 1, "require_approval": True}
+    assert yaml.safe_load((root / ".sharemymemo" / "settings.yaml").read_text()) == {"format": 1, "require_approval": True}
     assert (root / "MEMORY.md").exists()
 
     # Opening it again changes nothing.
     before = {p.name: p.read_text() for p in (root / "memories").glob("*.md")}
-    before["topics.yaml"] = (root / ".openmymemo" / "topics.yaml").read_text()
-    before["meta.json"] = (root / ".openmymemo" / "meta.json").read_text()
+    before["topics.yaml"] = (root / ".sharemymemo" / "topics.yaml").read_text()
+    before["meta.json"] = (root / ".sharemymemo" / "meta.json").read_text()
     Vault(root).topics()
     after = {p.name: p.read_text() for p in (root / "memories").glob("*.md")}
-    after["topics.yaml"] = (root / ".openmymemo" / "topics.yaml").read_text()
-    after["meta.json"] = (root / ".openmymemo" / "meta.json").read_text()
+    after["topics.yaml"] = (root / ".sharemymemo" / "topics.yaml").read_text()
+    after["meta.json"] = (root / ".sharemymemo" / "meta.json").read_text()
     assert after == before
 
 
@@ -157,7 +157,7 @@ def test_format_1_vault_is_migrated_once(tmp_path):
 ])
 def test_migration_keeps_the_v1_approval_behaviour(tmp_path, settings, expected):
     root = make_v1_vault(tmp_path / "v1")
-    (root / ".openmymemo" / "settings.yaml").write_text(settings, encoding="utf-8")
+    (root / ".sharemymemo" / "settings.yaml").write_text(settings, encoding="utf-8")
     vault = Vault(root)
     vault.topics()  # the first read migrates
     assert vault.settings() == {"require_approval": expected, "onboarded": True}  # it has memories: no guide

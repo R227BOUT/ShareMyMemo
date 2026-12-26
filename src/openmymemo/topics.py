@@ -195,7 +195,7 @@ def import_topic_slug(source: str) -> str:
 
 
 def default_topics_config() -> dict:
-    """``.openmymemo/topics.yaml``: group names and sidebar order. Privacy lives in each file's frontmatter."""
+    """``.sharemymemo/topics.yaml``: group names and sidebar order. Privacy lives in each file's frontmatter."""
     return {
         "format": 2,
         "groups": [{"id": g["id"], "name": g["name"], "topics": list(g["topics"])} for g in GROUPS],

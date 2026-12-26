@@ -218,7 +218,7 @@ const zhCN: Record<string, string> = {
   "ins.cantReadPrivate": "{app} 无法读取私密记忆",
   "ins.noApps": "尚未连接任何 AI 应用。",
   "ins.history": "历史记录",
-  "ins.historyWhere": "旧版本（v1、v2…）的完整内容都保存在记忆文件夹的 .openmymemo/history.jsonl 里。",
+  "ins.historyWhere": "旧版本（v1、v2…）的完整内容都保存在记忆文件夹的 .sharemymemo/history.jsonl 里。",
   "ins.historyOpen": "定位历史文件",
   "ins.showInFinder": "打开所在文件夹",
   "ins.copyText": "复制内容",

@@ -21,9 +21,9 @@ Everything below is stored only on your computer. OpenMyMemo never uploads it, e
   - the list of connected apps and their permissions. Connector tokens are stored only as a hash.
   - an activity log of what each app did: when it read your memory, which memories it read, the text of its searches, its proposals and their outcome, the questions OpenMyMemo asked you in it and your answers, and imports.
   - the Memory safety score's daily history and the checks you dismissed, and which of the apps' notifications were already shown.
-- **Backups of other apps' settings:** before it first edits an AI app's MCP configuration file to connect it, OpenMyMemo keeps a copy next to that file (`<file>.openmymemo-backup`). The copy is readable by you only, whatever the original file allows (a copy made by a version before 2026-10-15 took the original's permissions; OpenMyMemo makes it private the next time it changes that file, and you can delete it yourself), but it contains whatever that file held, which may include other secrets.
+- **Backups of other apps' settings:** before it first edits an AI app's MCP configuration file to connect it, OpenMyMemo keeps a copy next to that file (`<file>.sharemymemo-backup`). The copy is readable by you only, whatever the original file allows (a copy made by a version before 2026-10-15 took the original's permissions; OpenMyMemo makes it private the next time it changes that file, and you can delete it yourself), but it contains whatever that file held, which may include other secrets.
 - **Other apps' memory files, when you import them:** the Import page's Files tab lists them, for example `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, Cursor rules or `memory.md`, in the folder you choose (your home folder by default). It reads a file only when you open its preview. What you import is copied into your memory folder; the originals are left as they are. Nothing is uploaded.
-- **The Mac and Windows apps** keep these under `~/Library` on a Mac and in `%LOCALAPPDATA%\ai.mymemo.openmymemo` on Windows:
+- **The Mac and Windows apps** keep these under `~/Library` on a Mac and in `%LOCALAPPDATA%\ai.mymemo.sharemymemo` on Windows:
   - their settings: your memory folder's location, the appearance, notification and update switches, and the time of the daily brief;
   - the Python they run on and a download cache;
   - a log of the background server, which never records your memories.
@@ -38,7 +38,7 @@ Everything below is stored only on your computer. OpenMyMemo never uploads it, e
 
   If you turn on MyMemo Memory sync, `sync.json` next to them holds whether it is on, when you agreed to it, which private topics you picked, how far the sync has got, and for each memory sent its version and a short fingerprint of what was sent. It never holds what a memory says.
 
-- **Search by meaning on this computer, if you turn it on:** `semantic.json` (on or off, the model you chose, and which models' terms you accepted), the downloaded model under `models/`, and, if OpenMyMemo had to install it, ONNX Runtime under `semantic-runtime/`, all next to `cloud.json`. In your memory folder, `.openmymemo/index/` holds a number vector for each memory: a cache that keeps itself out of git and is deleted when you turn the switch off.
+- **Search by meaning on this computer, if you turn it on:** `semantic.json` (on or off, the model you chose, and which models' terms you accepted), the downloaded model under `models/`, and, if OpenMyMemo had to install it, ONNX Runtime under `semantic-runtime/`, all next to `cloud.json`. In your memory folder, `.sharemymemo/index/` holds a number vector for each memory: a cache that keeps itself out of git and is deleted when you turn the switch off.
 - **The OpenMyMemo Assistant, if you turn it on:** `assistant.json`, next to `cloud.json`, readable by you only. It holds your choice of model and endpoint, its switches and limits, this month's usage counts, and which apps' sessions you allowed it to read. With session reading on, `session-state.json` next to it records, per session, how many messages were already read and when (no text), for 30 days. Your API key is kept in the macOS Keychain when possible, otherwise in that file; it is never put in your memory folder. The activity log records each request the Assistant makes: what it was for, the model, the endpoint's host name, token counts, how long it took, which memories it was sent and whether it worked. It never records the text sent or received.
 
 ## What AI apps receive
@@ -138,7 +138,7 @@ How MyMemo handles your account and its metadata is governed by [MyMemo's privac
 - Disconnect an app, which removes OpenMyMemo from its settings. Unlink OpenMyMemo Cloud, or hide it in Settings. Turn MyMemo Memory sync off, and delete the copy in MyMemo. Turn the OpenMyMemo Assistant off, or limit what it is used for.
 - To remove everything:
   1. Delete the memory folder.
-  2. Delete OpenMyMemo's application folders: `~/Library/Application Support/ai.mymemo.openmymemo`, `~/Library/Application Support/OpenMyMemo`, `~/Library/Caches/ai.mymemo.openmymemo` and `~/Library/Logs/ai.mymemo.openmymemo` on a Mac; `%LOCALAPPDATA%\ai.mymemo.openmymemo` and `%APPDATA%\OpenMyMemo` on Windows; `~/.config/openmymemo` on Linux.
+  2. Delete OpenMyMemo's application folders: `~/Library/Application Support/ai.mymemo.sharemymemo`, `~/Library/Application Support/OpenMyMemo`, `~/Library/Caches/ai.mymemo.sharemymemo` and `~/Library/Logs/ai.mymemo.sharemymemo` on a Mac; `%LOCALAPPDATA%\ai.mymemo.sharemymemo` and `%APPDATA%\OpenMyMemo` on Windows; `~/.config/openmymemo` on Linux.
   3. Delete the app (on Windows, Settings → Apps) or run `uv tool uninstall openmymemo`.
 
 ## Children

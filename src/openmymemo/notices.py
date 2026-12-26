@@ -1,7 +1,7 @@
 # Modified by ShareMyMemo (2026): notification titles and bodies follow the panel language (zh-CN/en).
 """Which notifications are due (product-design.md §18.4): the daily brief, a waiting reminder and safety alerts.
 
-The desktop app asks for what's due on its own schedule, shows it, and says it was sent; ``.openmymemo/notify.json``
+The desktop app asks for what's due on its own schedule, shows it, and says it was sent; ``.sharemymemo/notify.json``
 remembers what was, so each notification goes out once however many processes ask. Texts carry counts and app
 names only, never memory text, so nothing personal shows on a locked screen.
 

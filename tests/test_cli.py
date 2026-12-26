@@ -204,16 +204,16 @@ def test_blank_or_unsubstituted_vault_means_the_default(tmp_path, monkeypatch):
     # empty or as a placeholder it didn't substitute.
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
-    for value in (None, "", "  ", "${user_config.vault}", "${HOME}/OpenMyMemo"):
-        assert vault_path(value) == tmp_path / "OpenMyMemo", value
+    for value in (None, "", "  ", "${user_config.vault}", "${HOME}/ShareMyMemo"):
+        assert vault_path(value) == tmp_path / "ShareMyMemo", value
     assert vault_path("~/elsewhere") == tmp_path / "elsewhere"
 
     for env in ("", "${user_config.vault}"):
         out = runner.invoke(app, ["init"], env={"OPENMYMEMO_HOME": env})
         assert out.exit_code == 0, out.output
-        assert Vault(tmp_path / "OpenMyMemo").is_initialized()
+        assert Vault(tmp_path / "ShareMyMemo").is_initialized()
         assert not (Path.cwd() / "${user_config.vault}").exists()
-        shutil.rmtree(tmp_path / "OpenMyMemo")
+        shutil.rmtree(tmp_path / "ShareMyMemo")
 
 
 def test_serve_init_creates_a_missing_or_empty_vault_and_refuses_other_folders(tmp_path, monkeypatch):

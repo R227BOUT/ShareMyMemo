@@ -94,7 +94,7 @@ def test_a_backup_is_private_while_written_and_never_left_half_done(tmp_path, mo
     assert (os.name == "nt" or modes == [0o600]) and list(tmp_path.iterdir()) == [path]  # no backup, no temporary file
     monkeypatch.setattr(appfiles.shutil, "copyfileobj", real)
     appfiles.backup(path)
-    copy = tmp_path / "mcp.json.openmymemo-backup"
+    copy = tmp_path / "mcp.json.sharemymemo-backup"
     assert copy.read_text() == '{"key": "secret"}' and (os.name == "nt" or stat.S_IMODE(copy.stat().st_mode) == 0o600)
     # A config others may read still gets a private backup: it may be tightened later, the copy would not be.
     loose = tmp_path / "settings.json"
@@ -102,7 +102,7 @@ def test_a_backup_is_private_while_written_and_never_left_half_done(tmp_path, mo
     loose.chmod(0o644)
     os.utime(loose, (1_700_000_000, 1_700_000_000))
     appfiles.backup(loose)
-    loose_copy = tmp_path / "settings.json.openmymemo-backup"
+    loose_copy = tmp_path / "settings.json.sharemymemo-backup"
     assert (os.name == "nt" or stat.S_IMODE(loose_copy.stat().st_mode) == 0o600) and loose_copy.stat().st_mtime == 1_700_000_000
 
 
@@ -118,7 +118,7 @@ def test_json_writer_changes_only_our_entry_keeps_a_backup_once_and_round_trips(
     assert data == {"theme": "dark", "mcpServers": {"other": {"command": "x"}, "openmymemo": entry}}
     assert path.read_text().startswith('{\n    "theme"')  # the file's own indentation
     assert (os.name == "nt" or stat.S_IMODE(path.stat().st_mode) == 0o600)  # a file with secrets stays private
-    backup = tmp_path / "mcp.json.openmymemo-backup"
+    backup = tmp_path / "mcp.json.sharemymemo-backup"
     assert json.loads(backup.read_text()) == original
 
     assert clients.write_json_entry(path, ("mcpServers",), entry) is False  # idempotent
@@ -135,7 +135,7 @@ def test_json_writer_creates_a_missing_file_and_nested_keys(tmp_path):
     path = tmp_path / "deep" / "settings.json"
     assert clients.write_json_entry(path, ("mcp",), {"type": "local"}) is True
     assert json.loads(path.read_text()) == {"mcp": {"openmymemo": {"type": "local"}}}
-    assert not (tmp_path / "deep" / "settings.json.openmymemo-backup").exists()  # nothing to back up
+    assert not (tmp_path / "deep" / "settings.json.sharemymemo-backup").exists()  # nothing to back up
     assert clients.remove_json_entry(tmp_path / "missing.json", ("mcp",)) is False
 
 
@@ -151,7 +151,7 @@ def test_json_writer_refuses_comments_and_odd_shapes_and_leaves_them_alone(tmp_p
     odd.write_text('{"mcpServers": ["x"]}')
     with pytest.raises(clients.Refused):
         clients.write_json_entry(odd, ("mcpServers",), {"command": "x"})
-    assert not list(tmp_path.glob("*.openmymemo-backup"))
+    assert not list(tmp_path.glob("*.sharemymemo-backup"))
 
 
 def test_json_writer_follows_a_symlink_to_the_real_file(tmp_path):
@@ -224,7 +224,7 @@ def test_toml_append_and_remove_round_trip(tmp_path):
     data = tomllib.loads(text)
     assert data["mcp_servers"]["openmymemo"] == entry and data["mcp_servers"]["github"]["command"] == "gh-mcp"
     assert clients.write_toml_entry(path, entry) is False
-    assert (tmp_path / "config.toml.openmymemo-backup").read_text() == CODEX_CONFIG
+    assert (tmp_path / "config.toml.sharemymemo-backup").read_text() == CODEX_CONFIG
 
     assert clients.write_toml_entry(path, {**entry, "args": ["new"]}) is True  # an older entry is replaced
     assert tomllib.loads(path.read_text())["mcp_servers"]["openmymemo"]["args"] == ["new"]
@@ -324,7 +324,7 @@ def test_connect_keeps_everything_else_and_backs_up_once(vault, env, app_id):
     assert clients.connect(vault, app_id, env).changed
     data = json.loads(path.read_text())
     assert data["theme"] == "dark" and servers_in(client, env)["github"] == {"command": "gh", "args": ["mcp"]}
-    backup = path.with_name(path.name + ".openmymemo-backup")
+    backup = path.with_name(path.name + ".sharemymemo-backup")
     assert json.loads(backup.read_text()) == original
 
     clients.disconnect(vault, app_id, env)
@@ -344,7 +344,7 @@ def test_a_file_with_comments_gets_the_snippet_instead(vault, env, app_id):
     assert result.status == "manual" and "comments" in result.message
     assert json.loads(result.snippet) == clients._nest(client.key, {"openmymemo": entry_for(vault, app_id)})
     assert result.path == str(path)
-    assert path.read_text() == text and not path.with_name(path.name + ".openmymemo-backup").exists()
+    assert path.read_text() == text and not path.with_name(path.name + ".sharemymemo-backup").exists()
     assert Connectors(vault).list() == []  # nothing is connected until the person pastes it
     # an entry pasted by hand into a commented file still counts as connected
     path.write_text("// mine\n" + json.dumps(clients._nest(client.key, {"openmymemo": entry_for(vault, app_id)})))
@@ -706,7 +706,7 @@ def test_codex_hooks_file_is_written_like_any_other_apps_file(vault, env, tmp_pa
     clients.connect(vault, "codex", env)
     assert hooks.is_symlink() and codex.is_ours(json.loads(real.read_text())["hooks"]["SessionStart"][0]["hooks"][0])
     assert (os.name == "nt" or stat.S_IMODE(real.stat().st_mode) == 0o600)
-    assert json.loads((env.home / ".codex/hooks.json.openmymemo-backup").read_text()) == original
+    assert json.loads((env.home / ".codex/hooks.json.sharemymemo-backup").read_text()) == original
     clients.disconnect(vault, "codex", env)
     assert hooks.is_symlink() and json.loads(real.read_text())["hooks"] == original["hooks"]
 
@@ -960,7 +960,7 @@ def test_a_backup_left_readable_by_an_older_version_is_made_private(tmp_path):
     """Older versions copied the config's mode onto the backup; the next change to that config tightens it."""
     path = tmp_path / "mcp.json"
     path.write_text('{"key": "secret"}')
-    copy = tmp_path / "mcp.json.openmymemo-backup"
+    copy = tmp_path / "mcp.json.sharemymemo-backup"
     copy.write_text('{"key": "old secret"}')
     copy.chmod(0o644)
     appfiles.backup(path)
@@ -972,7 +972,7 @@ def test_a_backup_left_readable_by_an_older_version_is_made_private(tmp_path):
     other.chmod(0o644)
     link_target = tmp_path / "settings.json"
     link_target.write_text("{}")
-    (tmp_path / "settings.json.openmymemo-backup").symlink_to(other)
+    (tmp_path / "settings.json.sharemymemo-backup").symlink_to(other)
     appfiles.backup(link_target)
     assert (os.name == "nt" or stat.S_IMODE(other.stat().st_mode) == 0o644)
 

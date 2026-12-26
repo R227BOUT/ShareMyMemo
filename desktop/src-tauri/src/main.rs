@@ -170,6 +170,9 @@ struct Shared {
     port: AtomicU16,
     /// Set when the memory folder changed: the monitor restarts the server on the new folder.
     restart: AtomicBool,
+    /// Set while the memory folder is copied over and switched: the setup page shows the switch steps until the
+    /// panel loads (ShareMyMemo 2026).
+    switching: AtomicBool,
     /// Set by Retry on the setup page: the monitor tries again now instead of after its back-off.
     retry: AtomicBool,
     /// The `openmymemo` launcher (launcher.rs), shown in Settings.
@@ -190,8 +193,13 @@ struct Shared {
     installing: AtomicBool,
 }
 
+/// ShareMyMemo (2026): new installs use `~/ShareMyMemo`. A computer that only has the earlier default folder
+/// `~/OpenMyMemo` keeps using it, so earlier memories aren't split across two folders.
 fn default_vault() -> PathBuf {
-    dirs_home().join("OpenMyMemo")
+    let home = dirs_home();
+    let current = home.join("ShareMyMemo");
+    let legacy = home.join("OpenMyMemo");
+    if !current.exists() && legacy.exists() { legacy } else { current }
 }
 
 fn dirs_home() -> PathBuf {
@@ -228,6 +236,7 @@ impl Shared {
             log,
             port: AtomicU16::new(0),
             restart: AtomicBool::new(false),
+            switching: AtomicBool::new(false),
             retry: AtomicBool::new(false),
             launcher,
             last_status: Mutex::new(String::new()),
@@ -504,16 +513,52 @@ async fn choose_vault(app: AppHandle) -> Result<(), String> {
             ))
             .blocking_show();
             if yes {
-                copy_folder(&current, &picked).map_err(|e| {
-                    tr(
-                        &format!("无法把记忆复制到新文件夹：{e}"),
-                        &format!("Couldn't copy your memories to the new folder: {e}"),
-                    )
-                })?;
+                // ShareMyMemo (2026): show the setup page while the copy runs, with the progress on it, rather
+                // than leaving a blank window. The old server keeps its port until the switch below, so the
+                // monitor leaves the setup page alone meanwhile.
+                shared.switching.store(true, Ordering::SeqCst);
+                show_splash(&app, &shared);
+                splash_status(&app, "Copying your memories\u{2026}", "", "");
+                let total = count_files(&current);
+                let mut done = 0u64;
+                let mut reported = 0u64;
+                let status_app = app.clone();
+                let result = copy_folder_with(&current, &picked, &mut done, &mut |n: u64| {
+                    // Every 16 files (and the last one): often enough to see it move, not once per file.
+                    if n - reported >= 16 || n == total {
+                        reported = n;
+                        splash_status(&status_app, "Copying your memories\u{2026}", &format!("{n}/{total}"), "");
+                    }
+                });
+                if let Err(e) = result {
+                    shared.switching.store(false, Ordering::SeqCst);
+                    let message = tr(
+                        &format!("无法把记忆复制到新文件夹：{e}\n\n仍然使用原来的文件夹，没有做任何更改。"),
+                        &format!("Couldn't copy your memories to the new folder: {e}\n\nThe current folder is still in use; nothing was changed."),
+                    );
+                    dialog_on_window(&app, &tr("复制失败", "Copy failed"), &message).blocking_show();
+                    // Back to the panel that is still serving the current folder.
+                    let port = shared.port.load(Ordering::SeqCst);
+                    if let (Some(w), Ok(url)) = (main_window(&app), Url::parse(&format!("http://127.0.0.1:{port}/?desktop=1"))) {
+                        let _ = w.navigate(url);
+                    }
+                    return Ok(());
+                }
             }
         }
     }
     use_vault(&shared, picked).map(|_| ())
+}
+
+/// ShareMyMemo (2026): put the setup page in the window now, unless it is already showing (switching a folder
+/// shows it first for the copy, then again when the monitor restarts the server on the new folder).
+fn show_splash(app: &AppHandle, shared: &Arc<Shared>) {
+    let splash = shared.splash_url.lock().unwrap().clone();
+    if let (Some(w), Some(url)) = (main_window(app), splash) {
+        if w.url().ok().as_ref() != Some(&url) {
+            let _ = w.navigate(url);
+        }
+    }
 }
 
 /// Switch to `picked`, unless the server would refuse it: then nothing is saved, and the current folder
@@ -525,16 +570,21 @@ fn use_vault(shared: &Shared, picked: PathBuf) -> Result<bool, String> {
     core::check_folder(&picked)?;
     shared.save(|s| s.vault = picked.clone())?;
     *shared.vault.lock().unwrap() = picked;
+    shared.switching.store(true, Ordering::SeqCst); // the setup page shows the switching steps until the panel loads
     shared.restart.store(true, Ordering::SeqCst);
     Ok(true)
 }
+
+/// ShareMyMemo (2026): a memory folder keeps its state in `.sharemymemo/`; folders from earlier versions still
+/// have `.openmymemo/` until they are next opened, and count as memory folders all the same.
+const STATE_DIRS: [&str; 2] = [".sharemymemo", ".openmymemo"];
 
 /// ShareMyMemo (2026): whether switching from `current` to `picked` would leave memories behind — the
 /// current folder is a memory folder with content, and `picked` is new or empty (so copying into it loses
 /// nothing). A folder that already holds a memory folder, or one nested inside the other, isn't copied.
 fn needs_migration(current: &Path, picked: &Path) -> bool {
     fn is_vault(p: &Path) -> bool {
-        p.join(".openmymemo").join("topics.yaml").is_file() && p.join("memories").is_dir()
+        STATE_DIRS.iter().any(|d| p.join(*d).join("topics.yaml").is_file()) && p.join("memories").is_dir()
     }
     fn is_empty_target(p: &Path) -> bool {
         match std::fs::read_dir(p) {
@@ -545,11 +595,12 @@ fn needs_migration(current: &Path, picked: &Path) -> bool {
         }
     }
     fn has_content(p: &Path) -> bool {
-        let indexed = std::fs::read_to_string(p.join(".openmymemo").join("meta.json"))
-            .ok()
-            .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
-            .and_then(|v| v.get("memories").and_then(|m| m.as_object().map(|o| !o.is_empty())))
-            .unwrap_or(false);
+        let indexed = STATE_DIRS.iter().filter_map(|d| std::fs::read_to_string(p.join(*d).join("meta.json")).ok()).any(|t| {
+            serde_json::from_str::<serde_json::Value>(&t)
+                .ok()
+                .and_then(|v| v.get("memories").and_then(|m| m.as_object().map(|o| !o.is_empty())))
+                .unwrap_or(false)
+        });
         if indexed {
             return true;
         }
@@ -572,17 +623,39 @@ fn needs_migration(current: &Path, picked: &Path) -> bool {
 }
 
 /// ShareMyMemo (2026): copy a memory folder's whole contents into `to`, hidden files such as
-/// `.openmymemo/` included. The caller has checked `to` holds no memory folder yet.
+/// `.sharemymemo/` (earlier `.openmymemo/`) included. The caller has checked `to` holds no memory folder yet.
 fn copy_folder(from: &Path, to: &Path) -> std::io::Result<()> {
+    let mut done = 0u64;
+    copy_folder_with(from, to, &mut done, &mut |_| {})
+}
+
+/// How many files lie under `path` (0 when it can't be read): the total shown while a folder is copied.
+fn count_files(path: &Path) -> u64 {
+    let Ok(entries) = std::fs::read_dir(path) else { return 0 };
+    entries
+        .filter_map(Result::ok)
+        .map(|e| match e.file_type().ok() {
+            Some(k) if k.is_dir() => count_files(&e.path()),
+            Some(k) if k.is_file() => 1,
+            _ => 0,
+        })
+        .sum()
+}
+
+/// Copy `from` into `to`; `done` counts the files copied so far and `progress` is told after each one, so the
+/// setup page can show how far a folder switch has got.
+fn copy_folder_with(from: &Path, to: &Path, done: &mut u64, progress: &mut dyn FnMut(u64)) -> std::io::Result<()> {
     std::fs::create_dir_all(to)?;
     for entry in std::fs::read_dir(from)? {
         let entry = entry?;
         let target = to.join(entry.file_name());
         let kind = entry.file_type()?;
         if kind.is_dir() {
-            copy_folder(&entry.path(), &target)?;
+            copy_folder_with(&entry.path(), &target, done, progress)?;
         } else if kind.is_file() {
             std::fs::copy(entry.path(), &target)?;
+            *done += 1;
+            progress(*done);
         }
     }
     Ok(())
@@ -822,10 +895,8 @@ fn monitor(app: AppHandle, paths: Paths) {
             shared.port.store(0, Ordering::SeqCst);
             last_counts = None;
             seen.clear();
-            let splash = shared.splash_url.lock().unwrap().clone();
-            if let (Some(w), Some(url)) = (main_window(&app), splash) {
-                let _ = w.navigate(url);
-            }
+            // Already on the setup page while a folder was copied: leave the page (and its progress) in place.
+            show_splash(&app, &shared);
             std::thread::sleep(Duration::from_millis(300));
         }
 
@@ -833,16 +904,24 @@ fn monitor(app: AppHandle, paths: Paths) {
             failures = 0;
         }
         let on_splash = shared.port.load(Ordering::SeqCst) == 0;
+        let switching = shared.switching.load(Ordering::SeqCst);
         let status_app = app.clone();
         let status = move |s: &str, d: &str| splash_status(&status_app, s, d, "");
-        // ShareMyMemo (2026): show a clear first-start stage immediately, before the slower setup steps report in.
+        // ShareMyMemo (2026): show a clear stage immediately, before the slower setup steps report in: the switch
+        // steps while a folder is being switched, the first-start steps otherwise.
         if on_splash && failures == 0 {
-            splash_status(&app, "Checking ShareMyMemo\u{2026}", "Checking the Python runtime and local service.", "");
+            if switching {
+                splash_status(&app, "Switching memory folder\u{2026}",
+                              "Restarting the local service on the new folder, then loading the panel.", "");
+            } else {
+                splash_status(&app, "Checking ShareMyMemo\u{2026}", "Checking the Python runtime and local service.", "");
+            }
         }
         match core.ensure(&status) {
             Ok((port, state)) => {
                 failures = 0;
                 if shared.port.swap(port, Ordering::SeqCst) != port {
+                    shared.switching.store(false, Ordering::SeqCst); // the panel is loading: back to normal
                     if let (Some(w), Ok(url)) = (main_window(&app), Url::parse(&format!("http://127.0.0.1:{port}/?desktop=1"))) {
                         let _ = w.navigate(url);
                     }
@@ -1667,21 +1746,25 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
         let current = root.join("current");
         std::fs::create_dir_all(current.join("memories")).unwrap();
-        std::fs::create_dir_all(current.join(".openmymemo").join("proposals")).unwrap();
-        std::fs::write(current.join(".openmymemo").join("topics.yaml"), "format: 1\n").unwrap();
-        std::fs::write(current.join(".openmymemo").join("meta.json"), r#"{"format":1,"memories":{"m1":{}}}"#).unwrap();
+        std::fs::create_dir_all(current.join(".sharemymemo").join("proposals")).unwrap();
+        std::fs::write(current.join(".sharemymemo").join("topics.yaml"), "format: 1\n").unwrap();
+        std::fs::write(current.join(".sharemymemo").join("meta.json"), r#"{"format":1,"memories":{"m1":{}}}"#).unwrap();
         std::fs::write(current.join("memories").join("identity.md"), "- lives in Lyon ^m1\n").unwrap();
         std::fs::write(current.join("connectors.yaml"), "format: 1\nconnectors: []\n").unwrap();
 
-        // A new or empty folder is the one that gets a copy.
+        // A new or empty folder is the one that gets a copy; the copy reports each file as it goes.
         let fresh = root.join("fresh");
         assert!(needs_migration(&current, &fresh));
-        copy_folder(&current, &fresh).unwrap();
+        assert_eq!(count_files(&current), 4);
+        let mut seen = Vec::new();
+        let mut done = 0u64;
+        copy_folder_with(&current, &fresh, &mut done, &mut |n| seen.push(n)).unwrap();
+        assert_eq!(seen, vec![1, 2, 3, 4]);
         assert_eq!(
             std::fs::read_to_string(fresh.join("memories").join("identity.md")).unwrap(),
             "- lives in Lyon ^m1\n"
         );
-        assert!(fresh.join(".openmymemo").join("topics.yaml").is_file());
+        assert!(fresh.join(".sharemymemo").join("topics.yaml").is_file());
         assert!(fresh.join("connectors.yaml").is_file());
         assert!(current.join("memories").join("identity.md").is_file(), "the old folder is left as it is");
 
@@ -1694,12 +1777,21 @@ mod tests {
         // An empty vault has nothing to carry over.
         let blank = root.join("blank");
         std::fs::create_dir_all(blank.join("memories")).unwrap();
-        std::fs::create_dir_all(blank.join(".openmymemo")).unwrap();
-        std::fs::write(blank.join(".openmymemo").join("topics.yaml"), "format: 1\n").unwrap();
+        std::fs::create_dir_all(blank.join(".sharemymemo")).unwrap();
+        std::fs::write(blank.join(".sharemymemo").join("topics.yaml"), "format: 1\n").unwrap();
         assert!(!needs_migration(&blank, &root.join("another")));
         // Content only in the files (not indexed yet) still counts.
         std::fs::write(blank.join("memories").join("work.md"), "- lead at Acme\n").unwrap();
         assert!(needs_migration(&blank, &root.join("another")));
+
+        // A folder not opened since earlier versions still has `.openmymemo/`: it is a memory folder too, with content.
+        let old = root.join("old");
+        std::fs::create_dir_all(old.join("memories")).unwrap();
+        std::fs::create_dir_all(old.join(".openmymemo")).unwrap();
+        std::fs::write(old.join(".openmymemo").join("topics.yaml"), "format: 1\n").unwrap();
+        std::fs::write(old.join(".openmymemo").join("meta.json"), r#"{"format":1,"memories":{"m1":{}}}"#).unwrap();
+        assert!(needs_migration(&old, &root.join("into_old_folder")));
+        assert!(!needs_migration(&old, &old.join("nested")));
         let _ = std::fs::remove_dir_all(&root);
     }
 }

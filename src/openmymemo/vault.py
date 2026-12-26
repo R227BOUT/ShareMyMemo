@@ -8,7 +8,7 @@ Layout::
       MEMORY.md                  generated "what an AI sees" summary, overwritten on change
       log.md                     generated change log, newest day first (MEMORY_FORMAT.md §4.2)
       connectors.yaml            who may read / propose, and how
-      .openmymemo/
+      .sharemymemo/
         settings.yaml            vault-wide switches (e.g. whether AI changes need approval)
         topics.yaml              group names and sidebar order (a topic's group and privacy live in its frontmatter)
         meta.json                per-memory metadata keyed by id (kind, source, timestamps, version …)
@@ -52,7 +52,10 @@ from .mdfile import MemoryFile, new_document_file, new_topic_file, normalize_doc
 from .textutil import KINDS, classify_kind
 from .topics import DEFAULT_PRIVATE, DEFAULT_TOPICS, REVIEW_MONTHS, default_group_of, default_topics_config
 
-STATE_DIR = ".openmymemo"
+STATE_DIR = ".sharemymemo"
+LEGACY_STATE_DIR = ".openmymemo"  # upstream name; moved to STATE_DIR the first time a folder is opened
+DEFAULT_VAULT_NAME = "ShareMyMemo"
+LEGACY_DEFAULT_VAULT_NAME = "OpenMyMemo"  # the default folder of earlier versions
 META_FORMAT = 2
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,47}$")
 FOREIGN_ID_RE = re.compile(r"^[A-Za-z0-9-]{1,64}$")  # an id another tool wrote (MEMORY_FORMAT.md §3.7)
@@ -196,11 +199,25 @@ class _Lock:
     fh: object | None = None
 
 
+def _state_dir(root: Path) -> Path:
+    """ShareMyMemo (2026): the folder's state folder, `.sharemymemo/`. Folders from earlier versions keep it in
+    `.openmymemo/`; that folder is renamed once, here, before anything reads or writes it, so memories, history,
+    proposals and settings carry over untouched. If the rename fails (a lock, permissions) the old folder is used
+    as it is rather than starting a second, empty state folder next to it."""
+    current, legacy = root / STATE_DIR, root / LEGACY_STATE_DIR
+    if not current.exists() and legacy.is_dir():
+        try:
+            legacy.rename(current)
+        except OSError:
+            return legacy if not current.exists() else current
+    return current
+
+
 class Vault:
     def __init__(self, root: str | Path):
         self.root = Path(root).expanduser().resolve()
         self.memories_dir = self.root / "memories"
-        self.state_dir = self.root / STATE_DIR
+        self.state_dir = _state_dir(self.root)
         self.meta_path = self.state_dir / "meta.json"
         self.topics_path = self.state_dir / "topics.yaml"
         self.settings_path = self.state_dir / "settings.yaml"
@@ -241,7 +258,7 @@ class Vault:
         vault = cls(root)
         if vault.is_initialized():
             return vault
-        with vault.lock():  # creates .openmymemo/, which the emptiness check ignores like any dot entry
+        with vault.lock():  # creates .sharemymemo/, which the emptiness check ignores like any dot entry
             if vault.is_initialized():
                 return vault
             if any(not p.name.startswith(".") for p in vault.root.iterdir()):
@@ -1207,15 +1224,25 @@ def _flock(fh, acquire: bool) -> None:
         fcntl.flock(fh.fileno(), fcntl.LOCK_EX if acquire else fcntl.LOCK_UN)
 
 
+def default_home_vault() -> Path:
+    """ShareMyMemo (2026): the default memory folder is ``~/ShareMyMemo``. A computer that still has only the
+    earlier default ``~/OpenMyMemo`` keeps using it, so earlier memories never sit in one folder while new ones
+    go to another."""
+    home = Path.home()
+    current, legacy = home / DEFAULT_VAULT_NAME, home / LEGACY_DEFAULT_VAULT_NAME
+    return legacy if not current.exists() and legacy.exists() else current
+
+
 def vault_path(value: str | Path | None) -> Path:
-    """The vault folder for a ``--vault`` / ``OPENMYMEMO_HOME`` value; blank means the default ~/OpenMyMemo.
+    """The vault folder for a ``--vault`` / ``OPENMYMEMO_HOME`` value; blank means ``~/ShareMyMemo``.
+    (``~/OpenMyMemo`` when only that earlier default folder exists; see :func:`default_home_vault`.)
 
     App launchers hand these over from settings fields the user may leave empty, and the MCPB spec doesn't
     say what an empty optional field becomes, so an empty string and an unsubstituted ``${…}`` placeholder
     both count as "not set".
     """
     text = str(value).strip() if value is not None else ""
-    return Path(text).expanduser() if text and "${" not in text else Path.home() / "OpenMyMemo"
+    return Path(text).expanduser() if text and "${" not in text else default_home_vault()
 
 
 def default_vault_path() -> Path:

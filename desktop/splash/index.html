@@ -175,6 +175,17 @@
           ["启动本地服务", "打开记忆面板；所有记忆只保存在本机"],
         ],
         hint: "首次启动需要联网安装一次运行环境，之后启动只需几秒。你的记忆文件始终保存在本机。",
+        copyingTitle: "正在复制记忆到新文件夹…",
+        switchingTitle: "正在切换记忆文件夹…",
+        restartingTitle: "正在重启本地服务并加载应用…",
+        switchingDetail: "正在把记忆迁移到新位置并重新加载 ShareMyMemo，请稍候。原文件夹保持不变。",
+        switchStages: ["复制记忆", "重启服务", "加载面板"],
+        switchSteps: [
+          ["复制记忆（如选择）", "记忆、文档、历史记录和设置都会复制到新文件夹"],
+          ["重启本地服务", "ShareMyMemo 在新文件夹上重新启动"],
+          ["加载记忆面板", "完成后会自动回到面板，原文件夹不会被删除"],
+        ],
+        switchHint: "正在切换记忆文件夹：原文件夹保持原样，不会删除任何内容。",
         elapsed: (s) => `已等待 ${s} 秒`,
         retry: "重试",
         choose: "选择其他文件夹…",
@@ -210,6 +221,17 @@
           ["Start the local service", "Open the memory panel; everything stays on this computer"],
         ],
         hint: "The first start installs the runtime once; later starts take a few seconds. Your memory files always stay on this computer.",
+        copyingTitle: "Copying your memories to the new folder…",
+        switchingTitle: "Switching the memory folder…",
+        restartingTitle: "Restarting and loading your panel…",
+        switchingDetail: "Moving your memory to the new folder and reloading ShareMyMemo. The original folder stays as it is.",
+        switchStages: ["Copying", "Restarting", "Opening panel"],
+        switchSteps: [
+          ["Copy your memories (when chosen)", "Memories, documents, history and settings go to the new folder"],
+          ["Restart the local service", "ShareMyMemo starts again on the new folder"],
+          ["Load your panel", "The panel opens on its own; nothing is removed from the original folder"],
+        ],
+        switchHint: "Switching the memory folder: the original folder is left untouched.",
         elapsed: (s) => `${s}s elapsed`,
         retry: "Retry",
         choose: "Choose another folder…",
@@ -229,9 +251,8 @@
       $("choose").textContent = T.choose;
 
       const stepsEl = $("steps");
-      T.steps.forEach(([title, sub], i) => {
+      const addStep = ([title, sub]) => {
         const li = document.createElement("li");
-        li.dataset.step = String(i);
         const dot = document.createElement("span");
         dot.className = "dot";
         const box = document.createElement("div");
@@ -242,12 +263,21 @@
         box.append(strong, small);
         li.append(dot, box);
         stepsEl.append(li);
-      });
+      };
+      const renderStepList = (list) => {
+        stepsEl.replaceChildren();
+        list.forEach((item, i) => {
+          addStep(item);
+          stepsEl.lastElementChild.dataset.step = String(i);
+        });
+      };
+      renderStepList(T.steps);
 
       let progress = 5;
       let cap = 16;
       let stage = 0;
       let state = "working";
+      let switchMode = false; // switching the memory folder: the switch steps stay up until the panel loads
       const startedAt = performance.now();
 
       function renderProgress() {
@@ -272,6 +302,20 @@
         if (label) $("stage-label").textContent = label;
         renderProgress();
         renderSteps();
+      }
+
+      // Switching the memory folder (main.rs choose_vault / use_vault): the first-start steps don't apply, so the
+      // page switches to the folder-switch steps and keeps them until the panel replaces this page.
+      function enterSwitchMode() {
+        if (switchMode) return;
+        switchMode = true;
+        stage = 0;
+        progress = 5;
+        cap = 16;
+        state = "working";
+        document.body.classList.remove("error", "offline");
+        $("hint").textContent = T.switchHint;
+        renderStepList(T.switchSteps);
       }
 
       function localizeDetail(detail) {
@@ -310,6 +354,27 @@
           $("stage-label").textContent = kind === "offline" ? (zh ? "需要网络" : "Network needed") : (zh ? "启动未完成" : "Stopped");
           $("percent").textContent = "";
           renderSteps();
+          return;
+        }
+        if (/Copying your memories|Switching memory folder/i.test(status)) enterSwitchMode();
+        if (switchMode) {
+          state = "working";
+          document.body.classList.remove("error", "offline");
+          let title = T.restartingTitle;
+          let body = T.switchingDetail;
+          if (/Copying your memories/i.test(status)) {
+            title = T.copyingTitle;
+            setStage(0, 45, 12, T.switchStages[0]);
+            const m = /^(\d+)\/(\d+)/.exec(detail);
+            body = m ? (zh ? `已复制 ${m[1]} / ${m[2]} 个文件` : `${m[1]} / ${m[2]} files copied`) : "";
+          } else if (/Switching memory folder/i.test(status)) {
+            title = T.switchingTitle;
+            setStage(1, 78, 52, T.switchStages[1]);
+          } else {
+            setStage(2, 96, 80, T.switchStages[2]);
+          }
+          $("status").textContent = title;
+          $("detail").textContent = body;
           return;
         }
         state = "working";

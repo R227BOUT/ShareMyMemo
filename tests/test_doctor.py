@@ -62,7 +62,7 @@ def test_doctor_flags_an_app_connected_to_another_folder(vault, tmp_path):
 def test_doctor_reads_the_folder_from_the_environment_or_the_default(vault):
     write_cursor({"command": "/usr/bin/env", "args": ["openmymemo", "mcp"], "env": {"OPENMYMEMO_HOME": str(vault.root)}})
     assert by_area(doctor.apps(vault))["Cursor"].level == "info"
-    assert doctor._entry_folder({"command": "uvx", "args": ["openmymemo", "mcp"]}) == Path.home() / "OpenMyMemo"
+    assert doctor._entry_folder({"command": "uvx", "args": ["openmymemo", "mcp"]}) == Path.home() / "ShareMyMemo"
     assert doctor._entry_folder({"command": ["x", "--vault=/a/b"]}) == Path("/a/b")
 
 

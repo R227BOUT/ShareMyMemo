@@ -81,7 +81,7 @@ def _version(value: bool) -> None:
 def root(
     ctx: typer.Context,
     vault: Annotated[str | None, typer.Option("--vault", envvar="OPENMYMEMO_HOME",
-                                              help="Vault folder (default ~/OpenMyMemo).")] = None,
+                                              help="Vault folder (default ~/ShareMyMemo; ~/OpenMyMemo if only that folder exists).")] = None,
     version: Annotated[bool, typer.Option("--version", callback=_version, is_eager=True,
                                           help="Show the version.")] = False,
 ) -> None:

@@ -6,7 +6,7 @@ to keyword search; with no index and no model help, ``search`` returns exactly w
 * ``recall``: ranked, budget-cut text for prompts and hooks (``openmymemo recall``).
 * ``similar``: the memories closest in meaning to a text, for checking proposals and tidy-up; ``[]`` without an
   embedder (fall back to ``textutil.similarity``).
-* ``build_index`` / ``EmbeddingIndex``: the plain-file cache in ``.openmymemo/index/`` (``index.py``).
+* ``build_index`` / ``EmbeddingIndex``: the plain-file cache in ``.sharemymemo/index/`` (``index.py``).
 * ``active_embedder``: the local ONNX model or the Assistant endpoint's ``/embeddings`` (``embed.py``).
 * ``local``: the list of local models, pinned downloads, the optional runtime; ``semantic``: the switch.
 """

@@ -1,4 +1,4 @@
-"""The embedding index: a plain-file, rebuildable cache in ``.openmymemo/index/`` (MEMORY_FORMAT.md §6.8).
+"""The embedding index: a plain-file, rebuildable cache in ``.sharemymemo/index/`` (MEMORY_FORMAT.md §6.8).
 
 * ``manifest.json``: the model (``Embedder.id``), dimensions, the vectors file's name, and one row per memory —
   its id and the hash of the text embedded — in the order of the vectors.

@@ -15,7 +15,8 @@ import shutil
 import stat
 from pathlib import Path
 
-BACKUP_SUFFIX = ".openmymemo-backup"
+BACKUP_SUFFIX = ".sharemymemo-backup"
+LEGACY_BACKUP_SUFFIX = ".openmymemo-backup"  # kept by earlier versions; an existing one is still the backup
 
 
 def replace(path: Path, text: str) -> None:
@@ -60,7 +61,7 @@ def _make_private(path: Path) -> None:
 
 
 def backup(path: Path) -> None:
-    """Keep the file as it was before OpenMyMemo first changed it, once: ``<file>.openmymemo-backup``.
+    """Keep the file as it was before OpenMyMemo first changed it, once: ``<file>.sharemymemo-backup``.
 
     Written private to a temporary file and renamed into place only when complete, so the copy of a file
     holding API keys is never readable by others, and a copy cut short is never taken for the backup. A copy
@@ -68,6 +69,10 @@ def backup(path: Path) -> None:
     copy = path.with_name(path.name + BACKUP_SUFFIX)
     if copy.exists() or copy.is_symlink():
         _make_private(copy)
+        return
+    legacy = path.with_name(path.name + LEGACY_BACKUP_SUFFIX)
+    if legacy.exists() or legacy.is_symlink():  # don't add a second backup beside one an earlier version kept
+        _make_private(legacy)
         return
     if not path.exists():
         return

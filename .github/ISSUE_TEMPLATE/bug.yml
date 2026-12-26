@@ -67,5 +67,5 @@ body:
     id: logs
     attributes:
       label: Error messages or logs
-      description: The Mac app's log is `~/Library/Logs/ai.mymemo.openmymemo/core.log`. Remove anything personal.
+      description: The Mac app's log is `~/Library/Logs/ai.mymemo.sharemymemo/core.log`. Remove anything personal.
       render: text

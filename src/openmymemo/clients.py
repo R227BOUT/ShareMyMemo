@@ -6,7 +6,7 @@ Each app is connected one of three ways:
 
 * ``file``   OpenMyMemo edits the app's own MCP config at its fixed path. The file is parsed, only the
              ``openmymemo`` entry changes, it is written back atomically (keeping its permissions, through a
-             symlink to the real file), and a one-time ``<file>.openmymemo-backup`` is kept before the first
+             symlink to the real file), and a one-time ``<file>.sharemymemo-backup`` is kept before the first
              change. A file that isn't plain JSON (comments, a broken file) is never rewritten: the person gets
              the snippet to paste instead.
 * ``cli``    OpenMyMemo runs the app's own ``mcp add`` command, with a timeout; on any failure the person gets

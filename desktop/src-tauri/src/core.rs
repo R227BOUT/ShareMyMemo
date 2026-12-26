@@ -873,10 +873,12 @@ fn setup_message(p: &Paths) -> (&'static str, &'static str) {
     }
 }
 
-/// Whether `path` can be the memory folder: an OpenMyMemo vault, or a folder that is missing or holds only
+/// Whether `path` can be the memory folder: a ShareMyMemo vault, or a folder that is missing or holds only
 /// hidden entries (the server creates the vault there). The same rule as `Vault.open_or_create`.
+/// ShareMyMemo (2026): a folder not opened since earlier versions still has `.openmymemo/` and counts too.
 pub fn check_folder(path: &Path) -> Result<(), String> {
-    if path.join(".openmymemo/topics.yaml").is_file() && path.join("memories").is_dir() {
+    let has_state = [".sharemymemo", ".openmymemo"].iter().any(|d| path.join(*d).join("topics.yaml").is_file());
+    if has_state && path.join("memories").is_dir() {
         return Ok(());
     }
     if !path.exists() {
@@ -1254,10 +1256,16 @@ http.server.HTTPServer(("127.0.0.1", int(sys.argv[2])), State).serve_forever()
         fs::write(empty.join(".DS_Store"), "").unwrap();
         assert!(check_folder(&empty).is_ok());
         let vault = root.join("vault");
-        fs::create_dir_all(vault.join(".openmymemo")).unwrap();
+        fs::create_dir_all(vault.join(".sharemymemo")).unwrap();
         fs::create_dir_all(vault.join("memories")).unwrap();
-        fs::write(vault.join(".openmymemo/topics.yaml"), "").unwrap();
+        fs::write(vault.join(".sharemymemo/topics.yaml"), "").unwrap();
         assert!(check_folder(&vault).is_ok());
+        // A folder not opened since earlier versions keeps its state in .openmymemo/ and is accepted too.
+        let legacy = root.join("legacy");
+        fs::create_dir_all(legacy.join(".openmymemo")).unwrap();
+        fs::create_dir_all(legacy.join("memories")).unwrap();
+        fs::write(legacy.join(".openmymemo/topics.yaml"), "").unwrap();
+        assert!(check_folder(&legacy).is_ok());
         let busy = root.join("busy");
         fs::create_dir_all(&busy).unwrap();
         fs::write(busy.join("notes.txt"), "mine").unwrap();
