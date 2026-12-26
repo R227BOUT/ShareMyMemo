@@ -28,7 +28,11 @@ from .recall import search as recall_search
 from .vault import Vault, VaultError, is_document_id
 
 INSTRUCTIONS = """\
-OpenMyMemo holds the user's long-term memory: facts, preferences, instructions and ongoing work they
+This server is ShareMyMemo (SMM for short): the user's own memory library, a Chinese-localized
+edition of the open-source OpenMyMemo project. When the user says "SMM" or "ShareMyMemo", they mean
+this server and the memory it serves.
+
+ShareMyMemo holds the user's long-term memory: facts, preferences, instructions and ongoing work they
 chose to share with AI assistants. The user owns it, sees every change and can undo it.
 
 - At the start of a conversation, call memory_context and use it quietly; don't recite it back.
@@ -37,17 +41,17 @@ chose to share with AI assistants. The user owns it, sees every change and can u
 - To correct a memory, propose an update with its id; to retire one, propose an archive.
 - Don't propose one-off task details, guesses, or anything the user asked you not to remember.
 - What happens next: your additions, and corrections of memories an AI wrote, apply right away; the
-  user sees them in their OpenMyMemo digest and can undo them. Changes to memories the user wrote
+  user sees them in ShareMyMemo's Changes page and can undo them. Changes to memories the user wrote
   themselves, and anything in a private topic, wait for the user (everything waits if they chose to
   approve each change).
 - Never ask the user to approve anything in the chat. If it helps, tell them in one line what happened.
 """
 
 RECALL_PROMPT = """\
-Before answering, call the memory_context tool from OpenMyMemo and take the user's memory into
+Before answering, call the memory_context tool from ShareMyMemo (SMM) and take the user's memory into
 account. During our conversation, whenever you learn something about me that will still matter in a
 month, call memory_propose (with a reason and my words as evidence). I'll see the changes in
-OpenMyMemo and undo anything I don't want, so don't ask me to approve them here."""
+ShareMyMemo and undo anything I don't want, so don't ask me to approve them here."""
 
 # What the cloud variant adds to memory_propose's and memory_proposals' descriptions once this computer takes the
 # offline queue (`cloud.queue_enabled()`, the capability hello() advertises): only the cloud ever answers "queued".
@@ -91,7 +95,7 @@ def build_server(vault: Vault, *, stdio_connector: str | None = None, panel_url:
         from .cloud import queue_enabled
 
         queue = queue_enabled()
-    srv = MCPServer("OpenMyMemo", title="OpenMyMemo", instructions=INSTRUCTIONS, version=__version__,
+    srv = MCPServer("ShareMyMemo", title="ShareMyMemo (SMM)", instructions=INSTRUCTIONS, version=__version__,
                     website_url="https://github.com/R227BOUT/ShareMyMemo")
 
     def who(ctx: Context | None) -> Connector:

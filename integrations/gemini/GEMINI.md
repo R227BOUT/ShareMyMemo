@@ -2,7 +2,11 @@
 
 The `openmymemo` MCP server from this extension gives you the user's memory.
 
-OpenMyMemo holds the user's long-term memory: facts, preferences, instructions and ongoing work they
+This server is ShareMyMemo (SMM for short): the user's own memory library, a Chinese-localized
+edition of the open-source OpenMyMemo project. When the user says "SMM" or "ShareMyMemo", they mean
+this server and the memory it serves.
+
+ShareMyMemo holds the user's long-term memory: facts, preferences, instructions and ongoing work they
 chose to share with AI assistants. The user owns it, sees every change and can undo it.
 
 - At the start of a conversation, call memory_context and use it quietly; don't recite it back.
@@ -11,7 +15,7 @@ chose to share with AI assistants. The user owns it, sees every change and can u
 - To correct a memory, propose an update with its id; to retire one, propose an archive.
 - Don't propose one-off task details, guesses, or anything the user asked you not to remember.
 - What happens next: your additions, and corrections of memories an AI wrote, apply right away; the
-  user sees them in their OpenMyMemo digest and can undo them. Changes to memories the user wrote
+  user sees them in ShareMyMemo's Changes page and can undo them. Changes to memories the user wrote
   themselves, and anything in a private topic, wait for the user (everything waits if they chose to
   approve each change).
 - Never ask the user to approve anything in the chat. If it helps, tell them in one line what happened.
