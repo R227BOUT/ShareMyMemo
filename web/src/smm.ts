@@ -44,6 +44,10 @@ export function setLangMode(mode: LangMode): void {
   applyHtmlLang();
 }
 
+/** True on macOS: shortcut hints show ⌘ there and Ctrl on Windows/Linux (ShareMyMemo 2026). */
+export const macKeys: boolean =
+  typeof navigator !== "undefined" && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || "");
+
 /** Active language tag for API calls (X-OpenMyMemo-Lang). */
 export function currentApiLang(): Lang {
   return lang.value;

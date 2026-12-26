@@ -8,7 +8,7 @@ import AppIcon from "./AppIcon.vue";
 
 type Item = { id: string; kind: "nav" | "memory" | "action"; label: string; sub?: string; icon: IconName; run: () => void };
 const props = defineProps<{ nav: { id: string; label: string; icon: IconName }[] }>();
-const emit = defineEmits<{ close: []; newTopic: []; settings: []; quickNote: [] }>();
+const emit = defineEmits<{ close: []; newTopic: []; settings: []; quickNote: []; help: [] }>();
 
 const q = ref("");
 const active = ref(0);
@@ -25,6 +25,7 @@ const items = computed<Item[]>(() => {
     { id: "act:quick", kind: "action" as const, label: t("quick.title"), icon: "pencil" as IconName, run: () => emit("quickNote") },
     { id: "act:new", kind: "action" as const, label: t("cmd.newTopic"), icon: "plus" as IconName, run: () => emit("newTopic") },
     { id: "act:set", kind: "action" as const, label: t("set.title"), icon: "sliders" as IconName, run: () => emit("settings") },
+    { id: "act:help", kind: "action" as const, label: t("help.title"), icon: "help" as IconName, run: () => emit("help") },
   ].filter((a) => match(a.label));
   const mems: Item[] = store.memories
     .filter((m) => match(m.content) || match(topicTitle(m.topic)))

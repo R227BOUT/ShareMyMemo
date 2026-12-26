@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ui } from "../desktop";
 import { t } from "../i18n";
+import { macKeys } from "../smm";
 import AppIcon from "./AppIcon.vue";
 
 /**
@@ -22,7 +23,7 @@ defineProps<{ title: string; subtitle?: string | null }>();
       type="button"
       class="btn btn-ghost btn-icon -ml-1 text-ink-2"
       :aria-label="t('mac.showSidebar')"
-      :title="`${t('mac.showSidebar')} ⌃⌘S`"
+      :title="macKeys ? `${t('mac.showSidebar')} ⌃⌘S` : t('mac.showSidebar')"
       @click="ui.sidebarHidden = false"
     >
       <AppIcon name="sidebar" :size="18" />

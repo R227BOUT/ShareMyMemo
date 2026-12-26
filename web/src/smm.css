@@ -245,3 +245,20 @@
   backdrop-filter: blur(3px);
   color: var(--color-accent);
 }
+
+/* ShareMyMemo (2026): small inline buttons shown when hovering a memory row. */
+.row-act {
+  display: inline-flex;
+  height: 22px;
+  align-items: center;
+  padding: 0 7px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+.row-act:hover { background: rgb(255 255 255 / 0.2); }
+.row-act.row-act-danger:hover { background: rgb(229 72 77 / 0.9); }

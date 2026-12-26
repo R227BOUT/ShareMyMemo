@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 import { api, type AssistantStatus, type Kind, type TellApplied, type TellChange, type TellPreview } from "../api";
 import { t, tn } from "../i18n";
+import { macKeys } from "../smm";
 import { act, store, toast, topicTitle } from "../store";
 import AppIcon from "./AppIcon.vue";
 
@@ -140,7 +141,7 @@ const summary = computed(() => {
       <div class="flex items-center gap-3">
         <span v-if="text.length > MAX * 0.8" class="text-[12px] text-muted tabular-nums">{{ text.length }} / {{ MAX }}</span>
         <span class="hidden items-center gap-1 text-[12px] text-muted lg:inline-flex" :title="t('tell.shortcutHint')">
-          <kbd class="kbd">⌘ / Ctrl</kbd><span>+</span><kbd class="kbd">Enter</kbd>
+          <kbd class="kbd">{{ macKeys ? "⌘" : "Ctrl" }}</kbd><span>+</span><kbd class="kbd">Enter</kbd>
         </span>
         <button class="btn btn-primary" :disabled="busy || !text.trim()" data-test="tell-preview" @click="runPreview">
           {{ busy && !preview ? t("tell.thinking") : t("tell.preview") }}

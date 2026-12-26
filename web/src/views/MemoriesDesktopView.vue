@@ -6,11 +6,13 @@ import AppIcon from "../components/AppIcon.vue";
 import DesktopToolbar from "../components/DesktopToolbar.vue";
 import DropMenu from "../components/DropMenu.vue";
 import MemoryInspector from "../components/MemoryInspector.vue";
+import ModalDialog from "../components/ModalDialog.vue";
 import ProposalCard from "../components/ProposalCard.vue";
 import SortDialog from "../components/SortDialog.vue";
 import { ui } from "../desktop";
 import { relTime, t, tn } from "../i18n";
 import { banner, srcLabel, useMemoryList } from "../memoryList";
+import { macKeys } from "../smm";
 import { act, freshMemories, store, topicsBySlug, topicTitle } from "../store";
 
 /** The Mac app's Memories screen: the list of a topic (or all of them) and an inspector for one memory. */
@@ -103,6 +105,18 @@ async function take() {
 watch(() => ui.request, take);
 onMounted(take);
 
+// ---- ShareMyMemo (2026): hover actions on each row — archive / delete (restore / delete when archived) ----
+
+const confirming = ref<Memory | null>(null);
+const archiveOne = (m: Memory) => act(() => api.archive(m.id));
+const restoreOne = (m: Memory) => act(() => api.restore(m.id));
+async function deleteForever() {
+  const m = confirming.value;
+  if (!m) return;
+  confirming.value = null;
+  await act(() => api.deleteMemory(m.id), t("mem.deletedForever"));
+}
+
 function toggleTopicPrivate() {
   const tp = current.value;
   if (tp) act(() => api.patchTopic(tp.slug, { private: !tp.private }));
@@ -119,7 +133,7 @@ const chip = "chip min-h-[18px] px-[7px] text-[11px]";
         type="button"
         class="btn btn-ghost btn-icon text-ink-2"
         :aria-label="t('mac.newMemory')"
-        :title="`${t('mac.newMemory')} ⌘N`"
+        :title="macKeys ? `${t('mac.newMemory')} ⌘N` : t('mac.newMemory')"
         @click="ui.request = 'new-memory'"
       >
         <AppIcon name="plus" :size="18" class="stroke-[1.8]" />
@@ -203,7 +217,7 @@ const chip = "chip min-h-[18px] px-[7px] text-[11px]";
           class="min-h-8 w-[min(200px,26vw)] min-w-[120px] rounded-lg bg-fill pr-2.5 pl-7 text-[13px] outline-none transition-shadow placeholder:text-faint focus:shadow-[0_0_0_3px_var(--color-focus)]"
           :placeholder="t('mac.search')"
           :aria-label="t('mem.search')"
-          :title="`${t('mac.search')} ⌘F`"
+          :title="macKeys ? `${t('mac.search')} ⌘F` : t('mac.search')"
         />
       </label>
     </DesktopToolbar>
@@ -248,16 +262,15 @@ const chip = "chip min-h-[18px] px-[7px] text-[11px]";
             <span v-else>{{ g.title }}</span>
             <span class="font-normal tabular-nums">{{ g.items.length }}</span>
           </div>
-          <button
-            v-for="m in g.items"
-            :key="m.id"
-            type="button"
-            :data-id="m.id"
-            class="flex w-full flex-col gap-1 rounded-lg px-3 py-[9px] text-left transition-colors"
-            :class="m.id === selectedId ? 'bg-selected text-white shadow-[0_1px_3px_rgb(0_0_0/0.18)]' : 'hover:bg-hover'"
-            :aria-pressed="m.id === selectedId"
-            @click="selectedId = m.id"
-          >
+          <div v-for="m in g.items" :key="m.id" class="group relative">
+            <button
+              type="button"
+              :data-id="m.id"
+              class="flex w-full flex-col gap-1 rounded-lg px-3 py-[9px] text-left transition-colors"
+              :class="m.id === selectedId ? 'bg-selected text-white shadow-[0_1px_3px_rgb(0_0_0/0.18)]' : 'hover:bg-hover'"
+              :aria-pressed="m.id === selectedId"
+              @click="selectedId = m.id"
+            >
             <span class="block text-sm leading-[1.45] break-words">
               <AppIcon
                 v-if="m.pinned"
@@ -284,7 +297,21 @@ const chip = "chip min-h-[18px] px-[7px] text-[11px]";
                 <span :class="m.review_due && m.id !== selectedId ? 'font-semibold text-wait-ink' : ''">{{ t("mem.until", { date: m.until }) }}</span>
               </template>
             </span>
-          </button>
+            </button>
+            <div
+              class="pointer-events-none absolute top-1.5 right-1.5 flex items-center gap-0.5 rounded-md bg-black/60 p-0.5 text-white opacity-0 shadow-[0_2px_8px_rgb(0_0_0/0.25)] backdrop-blur-sm transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
+              data-test="row-actions"
+            >
+              <template v-if="m.status === 'active'">
+                <button type="button" class="row-act" :title="t('mem.archive')" :aria-label="t('mem.archive')" data-test="row-archive" @click.stop="archiveOne(m)">{{ t("mem.archive") }}</button>
+                <button type="button" class="row-act row-act-danger" :title="t('mem.delete')" :aria-label="t('mem.delete')" data-test="row-delete" @click.stop="confirming = m">{{ t("mem.deleteRow") }}</button>
+              </template>
+              <template v-else>
+                <button type="button" class="row-act" :title="t('mem.restore')" :aria-label="t('mem.restore')" data-test="row-restore" @click.stop="restoreOne(m)">{{ t("mem.restore") }}</button>
+                <button type="button" class="row-act row-act-danger" :title="t('mem.deleteForever')" :aria-label="t('mem.deleteForever')" data-test="row-delete-forever" @click.stop="confirming = m">{{ t("mem.deleteForever") }}</button>
+              </template>
+            </div>
+          </div>
         </div>
 
         <div v-if="!visible.length && filtered" class="py-16 text-center text-muted">
@@ -314,6 +341,19 @@ const chip = "chip min-h-[18px] px-[7px] text-[11px]";
         {{ t("mac.select") }}
       </div>
     </div>
+
+    <ModalDialog v-if="confirming" :title="t('mem.deleteTitle')" @close="confirming = null">
+      <div class="space-y-4 text-sm">
+        <p class="text-ink-2">{{ t("mem.deleteBody") }}</p>
+        <p class="line-clamp-3 rounded-[10px] bg-surface px-3 py-2 text-[13px] text-muted">{{ confirming.content }}</p>
+        <div class="flex justify-end gap-2">
+          <button type="button" class="btn" @click="confirming = null">{{ t("common.cancel") }}</button>
+          <button type="button" class="btn btn-danger-solid" data-test="confirm-delete" @click="deleteForever">
+            <AppIcon name="trash" :size="14" />{{ t("mem.deleteConfirm") }}
+          </button>
+        </div>
+      </div>
+    </ModalDialog>
 
     <SortDialog v-if="sorting && current" :topic="current.slug" @close="sorting = false" />
   </div>

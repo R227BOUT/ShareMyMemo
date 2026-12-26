@@ -1,10 +1,12 @@
 <script setup lang="ts">
 // Modified by ShareMyMemo (2026): display-layer group titles (zh-CN/en).
-import { computed, reactive, watch } from "vue";
-import { ui } from "../desktop";
+import { computed, onMounted, reactive, watch } from "vue";
+import { native, shell, ui } from "../desktop";
 import type { IconName } from "../icons";
 import { groupTitle, t, tn } from "../i18n";
-import { freshTopics, store, topicsBySlug, topicTitle, waitingTopics } from "../store";
+import { macKeys } from "../smm";
+import { isDark, loadAppearance, toggleAppearance } from "../theme";
+import { freshTopics, store, toast, topicsBySlug, topicTitle, waitingTopics } from "../store";
 import AppIcon from "./AppIcon.vue";
 
 /** The Mac app's sidebar: sections, topics by group, and whether the local server is running. */
@@ -50,13 +52,24 @@ watch(navCollapsed, (v) => {
 const toggleNav = (id: string) => (navCollapsed.has(id) ? navCollapsed.delete(id) : navCollapsed.add(id));
 const groupCount = (slugs: string[]) => slugs.reduce((n, s) => n + (topicsBySlug.value[s]?.count ?? 0), 0);
 
-/** ShareMyMemo (2026): nav sections with plain names — common / content / connections / more. */
+/** ShareMyMemo (2026): three plain nav sections — memories & content / AI connections / more. */
 const NAV_GROUPS: { id: string; labelKey: string; ids: string[] }[] = [
-  { id: "common", labelKey: "nav.g.common", ids: ["welcome", "home", "memories"] },
-  { id: "content", labelKey: "nav.g.content", ids: ["documents", "changes", "context"] },
+  { id: "memory", labelKey: "nav.g.common", ids: ["welcome", "home", "memories", "changes", "documents", "context"] },
   { id: "connect", labelKey: "nav.g.connect", ids: ["connectors", "playbook", "import"] },
   { id: "more", labelKey: "nav.g.more", ids: ["activity"] },
 ];
+
+onMounted(loadAppearance);
+
+/** ShareMyMemo (2026): check for updates straight from the sidebar (same action as the Help dialog). */
+async function quickUpdate() {
+  try {
+    const res: unknown = await shell.checkForUpdates();
+    if (res === false) toast(t("desk.upToDate"));
+  } catch (e) {
+    toast(e instanceof Error ? e.message : String(e), "error");
+  }
+}
 const navGroups = computed(() =>
   NAV_GROUPS.map((g) => ({ id: g.id, label: t(g.labelKey), items: g.ids.map((id) => props.nav.find((n) => n.id === id)).filter((n): n is NavItem => !!n) }))
     .filter((g) => g.items.length > 0),
@@ -78,7 +91,7 @@ const row = (on: boolean, muted = false) => [
         type="button"
         class="btn btn-ghost btn-icon text-ink-2"
         :aria-label="t('mac.hideSidebar')"
-        :title="`${t('mac.hideSidebar')} ⌃⌘S`"
+        :title="macKeys ? `${t('mac.hideSidebar')} ⌃⌘S` : t('mac.hideSidebar')"
         @click="ui.sidebarHidden = true"
       >
         <AppIcon name="sidebar" :size="18" />
@@ -105,7 +118,7 @@ const row = (on: boolean, muted = false) => [
       >
         <AppIcon name="search" :size="14" />
         <span class="flex-1">{{ t("cmd.placeholderShort") }}</span>
-        <kbd class="kbd">⌘K</kbd>
+        <kbd class="kbd">{{ macKeys ? "⌘K" : "Ctrl K" }}</kbd>
       </button>
       <nav :aria-label="t('nav.sections')" class="flex flex-col gap-px">
         <template v-for="g in navGroups" :key="g.id">
@@ -185,8 +198,8 @@ const row = (on: boolean, muted = false) => [
       </nav>
     </div>
 
-    <div class="pt-3">
-      <div class="flex items-center gap-2.5 rounded-[10px] bg-surface/65 py-2 pr-1.5 pl-3 shadow-[0_0_0_1px_var(--color-ring)]">
+    <div class="space-y-1.5 pt-3">
+      <div class="flex items-center gap-2.5 rounded-[10px] bg-surface/65 px-3 py-2 shadow-[0_0_0_1px_var(--color-ring)]">
         <span
           class="size-2 shrink-0 rounded-full"
           :class="store.offline || !store.state ? 'bg-faint' : 'bg-accent shadow-[0_0_0_3px_var(--color-accent-soft)]'"
@@ -198,14 +211,48 @@ const row = (on: boolean, muted = false) => [
             {{ store.connectors.length ? tn("mac.connected", store.connectors.length) : t("mac.noApps") }}
           </span>
         </span>
+      </div>
+      <!-- ShareMyMemo (2026): theme toggle, update check, help and settings are one click away -->
+      <div class="flex items-center gap-0.5">
         <button
           type="button"
           class="btn btn-ghost btn-icon text-ink-2"
-          :aria-label="t('set.title')"
-          :title="`${t('set.title')} ⌘,`"
+          data-test="theme-toggle"
+          :title="isDark ? t('theme.toLight') : t('theme.toDark')"
+          :aria-label="isDark ? t('theme.toLight') : t('theme.toDark')"
+          @click="toggleAppearance"
+        >
+          <AppIcon :name="isDark ? 'sun' : 'moon'" :size="15" />
+        </button>
+        <button
+          v-if="native"
+          type="button"
+          class="btn btn-ghost btn-icon text-ink-2"
+          data-test="quick-update"
+          :title="t('set.checkNow')"
+          :aria-label="t('set.checkNow')"
+          @click="quickUpdate"
+        >
+          <AppIcon name="refresh" :size="15" />
+        </button>
+        <button
+          type="button"
+          class="btn btn-ghost btn-icon text-ink-2"
+          data-test="open-help"
+          :title="t('help.title')"
+          :aria-label="t('help.title')"
+          @click="ui.helpOpen = true"
+        >
+          <AppIcon name="help" :size="15" />
+        </button>
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm ml-auto gap-1.5 px-2 text-[12px] font-medium text-ink-2"
+          data-test="open-settings"
+          :title="macKeys ? `${t('set.title')} ⌘,` : `${t('set.title')} Ctrl+,`"
           @click="ui.settingsOpen = true"
         >
-          <AppIcon name="sliders" />
+          <AppIcon name="sliders" :size="14" /><span>{{ t("set.title") }}</span>
         </button>
       </div>
     </div>

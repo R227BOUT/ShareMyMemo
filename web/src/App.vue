@@ -7,6 +7,7 @@ import CommandPalette from "./components/CommandPalette.vue";
 import DesktopSidebar from "./components/DesktopSidebar.vue";
 import DropMenu from "./components/DropMenu.vue";
 import FeedbackDialog from "./components/FeedbackDialog.vue";
+import HelpDialog from "./components/HelpDialog.vue";
 import ModalDialog from "./components/ModalDialog.vue";
 import NewTopicDialog from "./components/NewTopicDialog.vue";
 import PageSkeleton from "./components/PageSkeleton.vue";
@@ -15,6 +16,7 @@ import SettingsSheet from "./components/SettingsSheet.vue";
 import { desktop, onCommand, ui, type Command } from "./desktop";
 import type { IconName } from "./icons";
 import { t } from "./i18n";
+import { macKeys } from "./smm";
 import { refresh, store, toReview } from "./store";
 import AboutView from "./views/AboutView.vue";
 import ActivityView from "./views/ActivityView.vue";
@@ -106,15 +108,15 @@ function onGlobalKey(e: KeyboardEvent) {
     }
   }
 }
-const KEYS: { keys: string; labelKey: string }[] = [
-  { keys: "⌘K / Ctrl K", labelKey: "keys.palette" },
-  { keys: "⌘⇧N / Ctrl Shift N", labelKey: "keys.quick" },
-  { keys: "⌘1 – ⌘9 / Ctrl 1 – 9", labelKey: "keys.pages" },
-  { keys: "⌘/ / Ctrl /", labelKey: "keys.help" },
-  { keys: "⌘, / Ctrl ,", labelKey: "keys.settings" },
-  { keys: "⌘ / Ctrl + Enter", labelKey: "keys.preview" },
+const KEYS = computed<{ keys: string; labelKey: string }[]>(() => [
+  { keys: macKeys ? "⌘K" : "Ctrl+K", labelKey: "keys.palette" },
+  { keys: macKeys ? "⌘⇧N" : "Ctrl+Shift+N", labelKey: "keys.quick" },
+  { keys: macKeys ? "⌘1 – ⌘9" : "Ctrl+1 – Ctrl+9", labelKey: "keys.pages" },
+  { keys: macKeys ? "⌘/" : "Ctrl+/", labelKey: "keys.help" },
+  { keys: macKeys ? "⌘," : "Ctrl+,", labelKey: "keys.settings" },
+  { keys: macKeys ? "⌘ + Enter" : "Ctrl + Enter", labelKey: "keys.preview" },
   { keys: "Esc", labelKey: "keys.esc" },
-];
+]);
 let stopCommands: (() => void) | undefined;
 
 let timer: number | undefined;
@@ -143,13 +145,13 @@ const nav = computed<NavItem[]>(() => [
   ...(store.state?.settings.onboarded === false && !(store.state?.counts.active) ? [{ id: "welcome", label: t("onb.nav"), icon: "star" } as const] : []),
   { id: "home", label: t("nav.home"), icon: "shield" },
   { id: "memories", label: t("nav.memories"), icon: "memories", badge: store.state?.counts.active || null },
-  { id: "documents", label: t("nav.documents"), icon: "file", badge: store.state?.documents?.length || null },
   { id: "changes", label: t("nav.changes"), icon: "changes", badge: toReview.value || null, alert: toReview.value > 0 },
+  { id: "documents", label: t("nav.documents"), icon: "file", badge: store.state?.documents?.length || null },
   { id: "context", label: t("nav.context"), icon: "eye" },
   { id: "connectors", label: t("nav.connectors"), icon: "plug", badge: store.connectors.length || null },
   { id: "playbook", label: t("nav.playbook"), icon: "chat" },
-  { id: "activity", label: t("nav.activity"), icon: "clock" },
   { id: "import", label: t("nav.import"), icon: "download" },
+  { id: "activity", label: t("nav.activity"), icon: "clock" },
 ]);
 
 /** Phones: three tabs, and the rest behind "More". */
@@ -210,6 +212,8 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
       @created="openNewTopic"
     />
     <SettingsSheet v-if="ui.settingsOpen" @close="ui.settingsOpen = false" />
+    <HelpDialog v-if="ui.helpOpen" @close="ui.helpOpen = false" />
+    <HelpDialog v-if="ui.helpOpen" @close="ui.helpOpen = false" />
     <FeedbackDialog v-if="ui.feedbackOpen" @close="ui.feedbackOpen = false" />
     <QuickNoteDialog v-if="quick" @close="quick = false" />
     <CommandPalette
@@ -219,6 +223,7 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
       @new-topic="newTopic = true"
       @settings="ui.settingsOpen = true"
       @quick-note="quick = true"
+      @help="ui.helpOpen = true"
     />
     <ModalDialog v-if="shortcutsOpen" :title="t('keys.title')" @close="shortcutsOpen = false">
       <ul class="divide-y divide-sep text-sm">
@@ -246,7 +251,7 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
       >
         <AppIcon name="search" :size="15" />
         <span class="flex-1">{{ t("cmd.placeholderShort") }}</span>
-        <kbd class="kbd">⌘K</kbd>
+        <kbd class="kbd">{{ macKeys ? "⌘K" : "Ctrl K" }}</kbd>
       </button>
       <nav :aria-label="t('nav.sections')" class="flex flex-col gap-0.5">
         <a
@@ -290,6 +295,9 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
         <footer class="mx-auto mt-12 max-w-[820px] text-xs text-muted">
           {{ t("app.tagline") }} · <span class="font-mono break-all">{{ store.state?.vault }}</span> · v{{ store.state?.version }}
           · <a href="#/welcome" class="underline-offset-2 hover:underline">{{ t("app.guide") }}</a>
+          · <button type="button" class="underline-offset-2 hover:underline" data-test="open-help" @click="ui.helpOpen = true">
+            {{ t("help.title") }}
+          </button>
           · <button type="button" class="underline-offset-2 hover:underline" data-test="feedback" @click="ui.feedbackOpen = true">
             {{ t("fb.send") }}
           </button>
@@ -345,6 +353,7 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
       @new-topic="newTopic = true"
       @settings="ui.settingsOpen = true"
       @quick-note="quick = true"
+      @help="ui.helpOpen = true"
     />
     <ModalDialog v-if="shortcutsOpen" :title="t('keys.title')" @close="shortcutsOpen = false">
       <ul class="divide-y divide-sep text-sm">

@@ -65,7 +65,7 @@ export type Command = "new-memory" | "find" | "toggle-sidebar" | "settings" | "f
  * takes the request when it mounts or when the request changes, and clears it.
  */
 export const ui = reactive({
-  sidebarHidden: false, settingsOpen: false, feedbackOpen: false, request: null as Command | null,
+  sidebarHidden: false, settingsOpen: false, feedbackOpen: false, helpOpen: false, request: null as Command | null,
 });
 
 /**

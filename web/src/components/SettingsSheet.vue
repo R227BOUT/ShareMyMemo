@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // Modified by ShareMyMemo (2026): language switcher and ShareMyMemo GitHub link.
 import { computed, onMounted, ref } from "vue";
-import { native, shell, ui, type AppSettings, type Appearance, type NoticeKind } from "../desktop";
+import { native, shell, type AppSettings, type Appearance, type NoticeKind } from "../desktop";
 import { langMode, setLangMode, t, type LangMode } from "../i18n";
 import { copy, store, toast } from "../store";
+import { appearance as themeAppearance, setAppearance as applyAppearance } from "../theme";
 import AppIcon from "./AppIcon.vue";
 import ApprovalSwitch from "./ApprovalSwitch.vue";
 import AssistantSettings from "./AssistantSettings.vue";
@@ -24,11 +25,10 @@ const APPEARANCES: Appearance[] = ["system", "light", "dark"];
 const LANGS: LangMode[] = ["auto", "zh-CN", "en"];
 const langLabel = (m: LangMode) => (m === "auto" ? t("lang.auto") : m === "zh-CN" ? "简体中文" : "English");
 const NOTICES: NoticeKind[] = ["brief", "waiting", "safety"];
-const GITHUB = "https://github.com/R227BOUT/ShareMyMemo";
-const RELEASES = `${GITHUB}/releases`;
 
 onMounted(async () => {
   app.value = await shell.settings();
+  if (app.value?.appearance) themeAppearance.value = app.value.appearance;
 });
 
 async function run(fn: () => unknown) {
@@ -42,26 +42,6 @@ async function run(fn: () => unknown) {
 const reveal = () => run(() => shell.reveal(vault.value));
 const chooseVault = () => run(() => shell.chooseVault());
 const toggleAutostart = () => run(() => shell.setAutostart(!app.value?.autostart));
-function openGuide() {
-  location.hash = "#/welcome";
-  emit("close");
-}
-function sendFeedback() {
-  emit("close");
-  ui.feedbackOpen = true;
-}
-function openAbout() {
-  emit("close");
-  location.hash = "#/about";
-}
-async function checkUpdate() {
-  try {
-    const res: any = await shell.checkForUpdates();
-    if (res === false) toast(t("desk.upToDate"));
-  } catch (e) {
-    toast(e instanceof Error ? e.message : String(e), "error");
-  }
-}
 const toggleNotifications = () => run(() => shell.setNotifications(!app.value?.notifications));
 const toggleNotice = (kind: NoticeKind) => run(() => shell.setNotice(kind, !app.value?.[`notify_${kind}`]));
 const setBriefTime = (e: Event) => {
@@ -71,12 +51,11 @@ const setBriefTime = (e: Event) => {
 const toggleUpdates = () => run(() => shell.setCheckUpdates(!app.value?.check_updates));
 const toggleChinaMirrors = () => run(() => shell.setChinaMirrors(!app.value?.china_mirrors));
 const checkNow = () => run(() => shell.checkForUpdates());
-const setAppearance = (a: Appearance) => run(() => shell.setAppearance(a));
-const revealLog = () => app.value && run(() => shell.reveal(app.value!.log));
+const setAppearance = (a: Appearance) => run(() => applyAppearance(a));
 </script>
 
 <template>
-  <ModalDialog :title="t('set.title')" @close="emit('close')">
+  <ModalDialog :title="t('set.title')" wide @close="emit('close')">
     <div class="space-y-5 text-sm">
       <section class="space-y-1.5" :aria-label="t('desk.general')">
         <h3 class="label px-1">{{ t("desk.general") }}</h3>
@@ -226,35 +205,6 @@ const revealLog = () => app.value && run(() => shell.reveal(app.value!.log));
       <AssistantSettings />
 
       <CloudSettings v-if="SHOW_UPSTREAM_CLOUD" />
-
-      <section class="space-y-1.5" :aria-label="t('desk.help')">
-        <h3 class="label px-1">{{ t("desk.help") }}</h3>
-        <div class="card divide-y divide-sep">
-          <button type="button" class="flex w-full items-center gap-2 px-4.5 py-3 text-left font-semibold transition-colors hover:bg-hover" data-test="about" @click="openAbout">
-            <span class="flex-1">{{ t("set.about") }}</span><AppIcon name="info" :size="14" class="text-muted" />
-          </button>
-          <button type="button" class="flex w-full items-center gap-2 px-4.5 py-3 text-left font-semibold transition-colors hover:bg-hover" @click="openGuide">
-            <span class="flex-1">{{ t("set.openGuide") }}</span><AppIcon name="star" :size="14" class="text-muted" />
-          </button>
-          <button v-if="native && app" type="button" class="flex w-full items-center gap-2 px-4.5 py-3 text-left font-semibold transition-colors hover:bg-hover" data-test="check-updates" @click="checkUpdate">
-            <span class="flex-1">{{ t("set.checkNow") }}</span><AppIcon name="refresh" :size="14" class="text-muted" />
-          </button>
-          <a :href="RELEASES" target="_blank" rel="noopener" class="flex items-center gap-2 px-4.5 py-3 font-semibold transition-colors hover:bg-hover" data-test="releases-link">
-            <span class="flex-1">{{ t("set.checkUpdates") }}</span><AppIcon name="download" :size="14" class="text-muted" />
-          </a>
-          <button v-if="native && app" type="button" class="flex w-full items-center gap-2 px-4.5 py-3 text-left font-semibold transition-colors hover:bg-hover" @click="revealLog">
-            <span class="flex-1">{{ t("desk.log") }}</span><AppIcon name="file" :size="14" class="text-muted" />
-          </button>
-          <button type="button" class="flex w-full items-center gap-2 px-4.5 py-3 text-left font-semibold transition-colors hover:bg-hover" data-test="feedback"
-                  @click="sendFeedback">
-            <span class="flex-1">{{ t("fb.send") }}</span><AppIcon name="arrowRight" :size="14" class="text-muted" />
-          </button>
-          <a :href="GITHUB" target="_blank" rel="noopener" class="flex items-center gap-2 px-4.5 py-3 font-semibold transition-colors hover:bg-hover">
-            <span class="flex-1">{{ t("desk.github") }}</span><AppIcon name="arrowRight" :size="14" class="text-muted" />
-          </a>
-          <p class="px-4.5 py-3 text-xs text-muted">{{ t("set.version", { version: app?.version ?? store.state?.version ?? "" }) }}</p>
-        </div>
-      </section>
 
       <section v-if="native && app?.launcher" class="space-y-1.5" :aria-label="t('desk.advanced')">
         <h3 class="label px-1">{{ t("desk.advanced") }}</h3>

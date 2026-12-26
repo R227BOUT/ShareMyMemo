@@ -2,7 +2,7 @@
 // Upstream keeps owning its own strings in i18n.ts; only ShareMyMemo-only keys live here.
 const enExtra: Record<string, string> = {
   "nav.playbook": "Playbook",
-  "nav.g.common": "Common",
+  "nav.g.common": "Memories",
   "nav.g.content": "Content",
   "nav.g.connect": "AI connections",
   "nav.g.more": "More",
@@ -68,6 +68,12 @@ const enExtra: Record<string, string> = {
   "set.chinaMirrorsHelp": "Install and update the Python runtime and its libraries from Aliyun and npmmirror instead of pypi.org and GitHub. Takes effect the next time the app installs or updates its environment (usually the first start after an app update).",
 
   "keys.quick": "Quick note",
+  "mem.deleteRow": "Delete",
+  "theme.toLight": "Switch to light mode",
+  "theme.toDark": "Switch to dark mode",
+  "theme.darkOn": "Dark mode on",
+  "theme.lightOn": "Light mode on",
+  "help.title": "Help & about",
   "quick.title": "Quick note",
   "quick.lead": "Jot one thing down and save it straight to your memory library.",
   "quick.placeholder": "e.g. Keep replies short and lead with the conclusion",

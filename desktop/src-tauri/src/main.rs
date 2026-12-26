@@ -479,11 +479,47 @@ fn use_vault(shared: &Shared, picked: PathBuf) -> Result<bool, String> {
 
 // ---- the monitor: keep the server up, follow it, badge and notify ----------------------------------
 
+/// ShareMyMemo (2026): menu and tray labels follow the system language (Chinese when the system is Chinese).
+fn wants_chinese() -> bool {
+    static ZH: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ZH.get_or_init(detect_chinese)
+}
+
+#[cfg(windows)]
+fn detect_chinese() -> bool {
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetUserDefaultUILanguage() -> u16;
+    }
+    // Low 10 bits are the primary language ID; 0x04 is Chinese (Simplified or Traditional).
+    (unsafe { GetUserDefaultUILanguage() } & 0x3ff) == 0x04
+}
+
+#[cfg(target_os = "macos")]
+fn detect_chinese() -> bool {
+    std::process::Command::new("defaults")
+        .args(["read", "-g", "AppleLanguages"])
+        .output()
+        .map(|o| String::from_utf8_lossy(&o.stdout).contains("\"zh"))
+        .unwrap_or(false)
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
+fn detect_chinese() -> bool {
+    false
+}
+
+/// Pick the Chinese or English label for menus and the tray.
+fn tr(zh: &str, en: &str) -> String {
+    if wants_chinese() { zh.to_string() } else { en.to_string() }
+}
+
 fn to_review_label(counts: &Counts) -> String {
+    let zh = wants_chinese();
     match counts.pending + counts.unreviewed {
-        0 => "Nothing to review".into(),
-        1 => "1 change to review".into(),
-        n => format!("{n} changes to review"),
+        0 => if zh { "没有待审查的变更".into() } else { "Nothing to review".into() },
+        1 => if zh { "1 条变更待审查".into() } else { "1 change to review".into() },
+        n => if zh { format!("{n} 条变更待审查") } else { format!("{n} changes to review") },
     }
 }
 
@@ -778,10 +814,10 @@ fn ask_install(app: &AppHandle) {
         .buttons(MessageDialogButtons::OkCancelCustom("Install and Restart".into(), "Later".into()))
         .blocking_show();
     if yes {
-        set_update_item(app, "Downloading the update…", false);
+        set_update_item(app, &tr("正在下载更新…", "Downloading the update…"), false);
         let problem = updates::install(app, &update);
         eprintln!("OpenMyMemo: the update didn't install: {problem}");
-        set_update_item(app, &format!("Install ShareMyMemo {}…", update.version), true);
+        set_update_item(app, &tr(&format!("安装 ShareMyMemo {}…", update.version), &format!("Install ShareMyMemo {}…", update.version)), true);
         let open = dialog_on_window(
             app,
             "ShareMyMemo couldn't be updated",
@@ -871,9 +907,9 @@ fn app_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     };
     let app_sub = SubmenuBuilder::new(app, "ShareMyMemo")
         .about(None)
-        .item(&MenuItemBuilder::with_id("update", "Check for Updates…").build(app)?)
+        .item(&MenuItemBuilder::with_id("update", tr("检查更新…", "Check for Updates…")).build(app)?)
         .separator()
-        .item(&item("settings", "Settings…", "CmdOrCtrl+,")?)
+        .item(&item("settings", &tr("设置…", "Settings…"), "CmdOrCtrl+,")?)
         .separator()
         .services()
         .separator()
@@ -883,13 +919,13 @@ fn app_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         .separator()
         .quit()
         .build()?;
-    let file = SubmenuBuilder::new(app, "File")
-        .item(&item("new-memory", "New Memory", "CmdOrCtrl+N")?)
-        .item(&item("quick-note", "Quick Note…", "CmdOrCtrl+Shift+N")?)
+    let file = SubmenuBuilder::new(app, tr("文件", "File"))
+        .item(&item("new-memory", &tr("新建记忆", "New Memory"), "CmdOrCtrl+N")?)
+        .item(&item("quick-note", &tr("快速记一条…", "Quick Note…"), "CmdOrCtrl+Shift+N")?)
         .separator()
         .close_window()
         .build()?;
-    let edit = SubmenuBuilder::new(app, "Edit")
+    let edit = SubmenuBuilder::new(app, tr("编辑", "Edit"))
         .undo()
         .redo()
         .separator()
@@ -898,17 +934,17 @@ fn app_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         .paste()
         .select_all()
         .separator()
-        .item(&item("find", "Find…", "CmdOrCtrl+F")?)
+        .item(&item("find", &tr("查找…", "Find…"), "CmdOrCtrl+F")?)
         .build()?;
-    let view = SubmenuBuilder::new(app, "View")
-        .item(&item("toggle-sidebar", "Toggle Sidebar", "Ctrl+CmdOrCtrl+S")?)
-        .item(&item("reload", "Reload", "CmdOrCtrl+R")?)
+    let view = SubmenuBuilder::new(app, tr("显示", "View"))
+        .item(&item("toggle-sidebar", &tr("显示/隐藏侧栏", "Toggle Sidebar"), "Ctrl+CmdOrCtrl+S")?)
+        .item(&item("reload", &tr("重新加载", "Reload"), "CmdOrCtrl+R")?)
         .separator()
         .fullscreen()
         .build()?;
-    let window = SubmenuBuilder::new(app, "Window").minimize().maximize().separator().bring_all_to_front().build()?;
-    let help = SubmenuBuilder::new(app, "Help")
-        .text("feedback", "Send Feedback…")
+    let window = SubmenuBuilder::new(app, tr("窗口", "Window")).minimize().maximize().separator().bring_all_to_front().build()?;
+    let help = SubmenuBuilder::new(app, tr("帮助", "Help"))
+        .text("feedback", tr("发送反馈…", "Send Feedback…"))
         .text("help", "ShareMyMemo on GitHub")
         .build()?;
     MenuBuilder::new(app).items(&[&app_sub, &file, &edit, &view, &window, &help]).build()
@@ -936,16 +972,18 @@ fn on_menu(app: &AppHandle, id: &str) {
 }
 
 fn build_tray(app: &AppHandle) -> tauri::Result<()> {
-    let review = MenuItemBuilder::with_id("review", "Nothing to review").enabled(false).build(app)?;
-    let update = MenuItemBuilder::with_id("update", "Check for Updates…").build(app)?;
+    let review = MenuItemBuilder::with_id("review", tr("没有待审查的变更", "Nothing to review"))
+        .enabled(false)
+        .build(app)?;
+    let update = MenuItemBuilder::with_id("update", tr("检查更新…", "Check for Updates…")).build(app)?;
     let menu = MenuBuilder::new(app)
-        .text("open", "Open ShareMyMemo")
-        .text("quick-note", "Quick Note…")
+        .text("open", tr("打开 ShareMyMemo", "Open ShareMyMemo"))
+        .text("quick-note", tr("快速记一条…", "Quick Note…"))
         .item(&review)
         .separator()
         .item(&update)
         .separator()
-        .text("quit", "Quit ShareMyMemo")
+        .text("quit", tr("退出 ShareMyMemo", "Quit ShareMyMemo"))
         .build()?;
     // A template image on a Mac, which the menu bar tints; the app icon in the Windows notification area.
     #[cfg(not(windows))]

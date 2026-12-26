@@ -51,9 +51,6 @@ describe("Settings in the app", () => {
     expect(shell.setCheckUpdates).toHaveBeenCalledWith(false);
     expect(toggle.attributes("aria-checked")).toBe("false");
 
-    await w.findAll("button").find((b) => b.text() === "Check Now")!.trigger("click");
-    await flushPromises();
-    expect(shell.checkForUpdates).toHaveBeenCalledOnce();
   });
 
   it("turns the China mirrors off and back on", async () => {
