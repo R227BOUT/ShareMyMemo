@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import type { AppStatus, ConnectResult } from "../api";
 import { t } from "../i18n";
 import { copy } from "../store";
@@ -8,8 +9,13 @@ import AppIcon from "./AppIcon.vue";
  * What connecting or disconnecting an app left for the person to do, under its row: the snippet to paste
  * (with where it goes and a one-click link when the app has one), or steps such as trusting Codex's hook.
  */
-defineProps<{ app: AppStatus; result: ConnectResult }>();
+const props = defineProps<{ app: AppStatus; result: ConnectResult }>();
 const emit = defineEmits<{ close: [] }>();
+
+/** "Click Trust inside WorkBuddy" and similar steps are called out above the rest. */
+const isTrust = (s: string) => /trust|信任/i.test(s);
+const trustSteps = computed(() => props.result.steps.filter(isTrust));
+const steps = computed(() => props.result.steps.filter((s) => !isTrust(s)));
 </script>
 
 <template>
@@ -25,6 +31,14 @@ const emit = defineEmits<{ close: [] }>();
       <button class="btn btn-ghost btn-icon size-7 min-h-7 shrink-0" :aria-label="t('apps.hide')" @click="emit('close')">
         <AppIcon name="x" :size="13" />
       </button>
+    </div>
+
+    <div v-for="step in trustSteps" :key="step" class="notice notice-wait items-start" role="alert" data-test="connect-trust">
+      <AppIcon name="info" :size="15" class="mt-px shrink-0" />
+      <div class="min-w-0 space-y-0.5">
+        <p class="font-semibold">{{ t("wiz.trustLabel") }}</p>
+        <p>{{ step }}</p>
+      </div>
     </div>
 
     <div v-if="result.link" class="flex flex-wrap items-center gap-2 pl-6">
@@ -44,8 +58,8 @@ const emit = defineEmits<{ close: [] }>();
       </div>
     </div>
 
-    <ol v-if="result.steps.length" class="list-decimal space-y-1 pl-10 marker:text-muted">
-      <li v-for="step in result.steps" :key="step" class="break-words">{{ step }}</li>
+    <ol v-if="steps.length" class="list-decimal space-y-1 pl-10 marker:text-muted">
+      <li v-for="step in steps" :key="step" class="break-words">{{ step }}</li>
     </ol>
 
     <a v-if="result.status === 'manual'" :href="app.docs" target="_blank" rel="noopener" class="btn btn-link btn-sm ml-5">

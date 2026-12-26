@@ -878,9 +878,9 @@ def connect(vault: Vault, app_id: str, env: Env | None = None, port: int | None 
             result.message += " " + _restart(client)
             if client.id in ("workbuddy", "workbuddy-ai"):
                 app_name = "WorkBuddy.AI" if client.id == "workbuddy-ai" else "WorkBuddy"
-                result.message += msg(
-                    f" Then open Connectors in {app_name}, find OpenMyMemo and click Trust to turn it on.",
-                    f" 重启后请到 {app_name} 左侧「连接器」里找到 OpenMyMemo，点「信任」授权启用。")
+                result.steps.append(msg(
+                    f"In {app_name}, open Connectors in the left sidebar, find ShareMyMemo (SMM) and click Trust to turn it on.",
+                    f"在 {app_name} 左侧打开「连接器」，找到 ShareMyMemo（SMM），点「信任」授权启用。"))
     else:
         _grant(vault, client, only_revoked=True)  # the pasted config must work; its first call registers it
         restart = _restart(client)

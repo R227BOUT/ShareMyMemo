@@ -95,6 +95,14 @@ const seen = computed(() => !!after.value?.connected && !after.value?.broken);
 const used = computed(() => !!after.value?.in_use);
 const manual = computed(() => result.value?.status === "manual");
 
+/** WorkBuddy and friends need a Trust click inside the app before the connector works. */
+const trustStep = computed(() =>
+  result.value?.steps.find((s) => /trust|信任/i.test(s)) ?? null,
+);
+const otherSteps = computed(() =>
+  (result.value?.steps ?? []).filter((s) => s !== trustStep.value),
+);
+
 const CHECKS = computed(() => [
   { id: "write", ok: wrote.value, label: t("wiz.check.write") },
   { id: "seen", ok: seen.value, label: t("wiz.check.seen") },
@@ -172,8 +180,15 @@ const CHECKS = computed(() => [
                 <pre class="max-h-48 overflow-auto px-3.5 py-3 pr-20 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap">{{ result.snippet }}</pre>
               </div>
             </div>
-            <ul v-if="result.steps.length" class="space-y-1 text-[13px] text-muted">
-              <li v-for="(s, i) in result.steps" :key="i" class="flex gap-2"><span class="text-accent">{{ i + 1 }}.</span><span>{{ s }}</span></li>
+            <div v-if="trustStep" class="notice notice-wait items-start" role="alert" data-test="wiz-trust">
+              <AppIcon name="info" :size="15" class="mt-px shrink-0" />
+              <div class="min-w-0 space-y-0.5">
+                <p class="font-semibold">{{ t("wiz.trustLabel") }}</p>
+                <p>{{ trustStep }}</p>
+              </div>
+            </div>
+            <ul v-if="otherSteps.length" class="space-y-1 text-[13px] text-muted">
+              <li v-for="(s, i) in otherSteps" :key="i" class="flex gap-2"><span class="text-accent">{{ i + 1 }}.</span><span>{{ s }}</span></li>
             </ul>
           </template>
           <div class="flex justify-end gap-2">
@@ -190,6 +205,13 @@ const CHECKS = computed(() => [
 
       <!-- 3. test connection -->
       <section v-else class="space-y-3">
+        <div v-if="trustStep" class="notice notice-wait items-start" role="alert" data-test="wiz-trust-final">
+          <AppIcon name="info" :size="15" class="mt-px shrink-0" />
+          <div class="min-w-0 space-y-0.5">
+            <p class="font-semibold">{{ t("wiz.trustLabel") }}</p>
+            <p>{{ trustStep }}</p>
+          </div>
+        </div>
         <p class="text-[13px] text-muted">{{ t("wiz.testLead", { name: picked?.name ?? "" }) }}</p>
         <ul class="card divide-y divide-sep">
           <li v-for="c in CHECKS" :key="c.id" class="flex items-center gap-3 px-4 py-2.5 text-sm" :data-test="`wiz-check-${c.id}`">

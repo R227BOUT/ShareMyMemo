@@ -1030,7 +1030,9 @@ def test_zcode_config_lives_under_mcp_servers(vault, env):
 
 def test_workbuddy_connect_hints_trusting_it_in_the_app(vault, env):
     res = clients.connect(vault, "workbuddy", env)
-    assert res.status == "done" and "click Trust" in res.message and "Connectors" in res.message
+    assert res.status == "done"
+    assert any("click Trust" in step and "Connectors" in step and "ShareMyMemo (SMM)" in step
+               for step in res.steps), res.steps
 
 
 def test_domestic_apps_are_marked_and_listed(vault, env):

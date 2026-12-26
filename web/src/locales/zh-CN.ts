@@ -1077,6 +1077,7 @@ const zhCN: Record<string, string> = {
   "wiz.check.used": "应用已经开始读取记忆",
   "wiz.testHint": "还没看到它来读取？确认 {name} 已重启；部分应用需要新建会话才会加载新配置。",
   "wiz.checking": "检测中…",
+  "wiz.trustLabel": "还差一步：在应用里点「信任」",
   "chg.inboxWaiting.one": "1 条变更等你决定",
   "chg.inboxWaiting.other": "{n} 条变更等你决定",
   "chg.inboxDigest.one": "· 1 条已自动生效，等你过目",

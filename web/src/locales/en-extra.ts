@@ -106,6 +106,7 @@ const enExtra: Record<string, string> = {
   "wiz.check.used": "App has started reading memory",
   "wiz.testHint": "Not seeing it yet? Make sure {name} has restarted; some apps only load new settings in a fresh session.",
   "wiz.checking": "Checking…",
+  "wiz.trustLabel": "One more step: click Trust inside the app",
   "chg.inboxWaiting.one": "1 change waits for you",
   "chg.inboxWaiting.other": "{n} changes wait for you",
   "chg.inboxDigest.one": "· 1 applied automatically, for you to review",
