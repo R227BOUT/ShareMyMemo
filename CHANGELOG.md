@@ -2,8 +2,9 @@
 
 What changed in each release, for people who use ShareMyMemo (upstream history below 0.5.1 is kept as-is). Every release is also on [GitHub](https://github.com/R227BOUT/ShareMyMemo/releases).
 
-## 0.5.3 — 2026-12-27 (ShareMyMemo Phase 1)
+## 1.0.0 — 2026-12-27 (ShareMyMemo 独立编号首版，基于上游 OpenMyMemo v0.5.1)
 
+- **版本号独立。** ShareMyMemo 不再沿用上游的 0.5.x 编号：0.5.2 是最后一个沿用上游编号的内测版，从本版起使用自己的版本线（1.0.0 起），每个版本在 CHANGELOG 和 Release 说明里注明所基于的上游 OpenMyMemo 版本（当前基线 v0.5.1）。
 - **Changing the memory folder now carries your memories over.** When you pick a new or empty folder in Settings → Change…, ShareMyMemo asks whether to copy everything from the current memory folder (memories, documents, history, settings and connected apps) into it, and copies it before switching. The original folder is left untouched. A folder that already holds a memory folder, or is nested inside the current one, is never copied over. (`desktop/src-tauri/src/main.rs`: `needs_migration`, `copy_folder`, bilingual dialog; unit test `changing_to_a_new_folder_carries_the_memories_over`.)
 - **Connection messages now say ShareMyMemo.** Every user-facing message and setup snippet in `clients.py` (the "Added … to <config>" toast, manual snippets, error messages) now names ShareMyMemo instead of OpenMyMemo; the upstream cloud product name, the `openmymemo` config key, the `X-OpenMyMemo` header and the `~/OpenMyMemo` folder path are unchanged.
 - **Clearer memory editing.** The memory inspector on the right has a labelled **Edit memory** section with a short save hint (saves when you click away or press Enter, Esc undoes; archived memories show why they can't be edited), a taller text area, and a wider panel (400 px instead of 340 px).

@@ -5,7 +5,7 @@
 <!-- mcp-name: io.github.MyMemoAI/openmymemo -->
 <!-- ShareMyMemo is an Apache-2.0 fork/community edition of MyMemoAI/openmymemo. The mcp-name marker above and the Python package name `openmymemo` are kept unchanged for format/protocol compatibility; ShareMyMemo is not an official MyMemoAI release. -->
 
-> v0.5.3. 基于上游 [OpenMyMemo](https://github.com/MyMemoAI/openmymemo) `v0.5.1`。本仓库更新记录见 [CHANGELOG.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/CHANGELOG.md)，记忆文件夹格式见 [docs/MEMORY_FORMAT.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/docs/MEMORY_FORMAT.md)，上游更新记录见 [上游 CHANGELOG](https://github.com/MyMemoAI/openmymemo/blob/main/CHANGELOG.md)。
+> v1.0.0. 基于上游 [OpenMyMemo](https://github.com/MyMemoAI/openmymemo) `v0.5.1`。本仓库更新记录见 [CHANGELOG.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/CHANGELOG.md)，记忆文件夹格式见 [docs/MEMORY_FORMAT.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/docs/MEMORY_FORMAT.md)，上游更新记录见 [上游 CHANGELOG](https://github.com/MyMemoAI/openmymemo/blob/main/CHANGELOG.md)。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/R227BOUT/ShareMyMemo/main/docs/images/panel-memories-dark.png">
@@ -14,7 +14,7 @@
 
 ## 与上游的关系与当前状态
 
-- **当前阶段：Phase 1（0.5.3）**。ShareMyMemo 正在把国内汉化补丁版验证过的能力升级为源码原生实现，已完成的核心改造：原生中英双语切换（界面 + 后端提示 + 默认分组显示名映射）、国内 PyPI / Python 镜像加速（设置页可关）、WorkBuddy / 豆包工作 / ZCode / Qoder / LobsterAI / DuMate 等国产客户端默认卡片、「提示词模板」页（内置 4 大类场景的可复制提示词），以及手型光标、不乱弹浏览器、归档后可彻底删除、更换记忆文件夹时自动询问并把原文件夹内容复制过去等交互修复。**正式安装包请从本仓库的 [Releases](https://github.com/R227BOUT/ShareMyMemo/releases) 获取 `v0.5.3` 及以上版本**（ShareMyMemo 0.5.2 是首个内测版，请勿把上游安装包当作 ShareMyMemo 使用）。
+- **当前阶段：Phase 1（1.0.0）**。ShareMyMemo 正在把国内汉化补丁版验证过的能力升级为源码原生实现，已完成的核心改造：原生中英双语切换（界面 + 后端提示 + 默认分组显示名映射）、国内 PyPI / Python 镜像加速（设置页可关）、WorkBuddy / 豆包工作 / ZCode / Qoder / LobsterAI / DuMate 等国产客户端默认卡片、「提示词模板」页（内置 4 大类场景的可复制提示词），以及手型光标、不乱弹浏览器、归档后可彻底删除、更换记忆文件夹时自动询问并把原文件夹内容复制过去等交互修复。**正式安装包请从本仓库的 [Releases](https://github.com/R227BOUT/ShareMyMemo/releases) 获取 `v1.0.0` 及以上版本**（ShareMyMemo 从 1.0.0 起使用独立版本号；早期内测版沿用上游编号 0.5.2，请勿把上游安装包当作 ShareMyMemo 使用）。
 - **上游来源（Attribution）**：本项目基于原作者 **Leo / MyMemo** 的开源项目 [https://github.com/MyMemoAI/openmymemo](https://github.com/MyMemoAI/openmymemo) 二次开发，基线版本 **v0.5.1**（commit `ba82be39c4dda60faf3d2ee95f17b1474776c3fd`），遵循 **Apache License 2.0**（见根目录 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)）。
 - **非官方声明**：ShareMyMemo 是独立维护的社区版本，与 MyMemoAI 官方无隶属或背书关系。所有核心记忆读写与检索均在本机完成。
 - **记忆目录兼容**：默认记忆文件夹仍为 `~/OpenMyMemo`（Windows 为 `C:\Users\<用户名>\OpenMyMemo`），纯文本 Markdown 格式与上游完全一致，你在上游版积累的现有记忆可直接沿用，也可与兼容工具共享。
