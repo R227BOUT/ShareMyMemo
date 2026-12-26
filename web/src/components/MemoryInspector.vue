@@ -273,7 +273,7 @@ const rollback = (row: HistoryRow) => act(() => api.rollback(m.value.id, row.ver
         <AppIcon name="memories" :size="14" />{{ t("ins.showInFinder") }}
       </button>
       <span class="flex-1" />
-      <button v-if="m.status === 'active'" type="button" class="btn btn-ghost btn-sm text-ink-2" @click="archive">{{ t("mem.archive") }}</button>
+      <button v-if="m.status === 'active'" type="button" class="btn btn-ghost btn-sm gap-1.5 text-ink-2" @click="archive"><AppIcon name="archive" :size="14" />{{ t("mem.archive") }}</button>
       <template v-else>
         <button type="button" class="btn btn-sm" @click="restore">{{ t("mem.restore") }}</button>
       </template>

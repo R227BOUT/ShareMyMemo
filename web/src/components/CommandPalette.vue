@@ -24,7 +24,7 @@ const items = computed<Item[]>(() => {
   const actions: Item[] = [
     { id: "act:quick", kind: "action" as const, label: t("quick.title"), icon: "pencil" as IconName, run: () => emit("quickNote") },
     { id: "act:new", kind: "action" as const, label: t("cmd.newTopic"), icon: "plus" as IconName, run: () => emit("newTopic") },
-    { id: "act:set", kind: "action" as const, label: t("set.title"), icon: "sliders" as IconName, run: () => emit("settings") },
+    { id: "act:set", kind: "action" as const, label: t("set.title"), icon: "gear" as IconName, run: () => emit("settings") },
     { id: "act:help", kind: "action" as const, label: t("help.title"), icon: "help" as IconName, run: () => emit("help") },
   ].filter((a) => match(a.label));
   const mems: Item[] = store.memories

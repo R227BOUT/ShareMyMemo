@@ -303,12 +303,12 @@ const chip = "chip min-h-[18px] px-[7px] text-[11px]";
               data-test="row-actions"
             >
               <template v-if="m.status === 'active'">
-                <button type="button" class="row-act" :title="t('mem.archive')" :aria-label="t('mem.archive')" data-test="row-archive" @click.stop="archiveOne(m)">{{ t("mem.archive") }}</button>
-                <button type="button" class="row-act row-act-danger" :title="t('mem.delete')" :aria-label="t('mem.delete')" data-test="row-delete" @click.stop="confirming = m">{{ t("mem.deleteRow") }}</button>
+                <button type="button" class="row-act" :title="t('mem.archive')" :aria-label="t('mem.archive')" data-test="row-archive" @click.stop="archiveOne(m)"><AppIcon name="archive" :size="14" /></button>
+                <button type="button" class="row-act row-act-danger" :title="t('mem.delete')" :aria-label="t('mem.delete')" data-test="row-delete" @click.stop="confirming = m"><AppIcon name="trash" :size="14" /></button>
               </template>
               <template v-else>
-                <button type="button" class="row-act" :title="t('mem.restore')" :aria-label="t('mem.restore')" data-test="row-restore" @click.stop="restoreOne(m)">{{ t("mem.restore") }}</button>
-                <button type="button" class="row-act row-act-danger" :title="t('mem.deleteForever')" :aria-label="t('mem.deleteForever')" data-test="row-delete-forever" @click.stop="confirming = m">{{ t("mem.deleteForever") }}</button>
+                <button type="button" class="row-act" :title="t('mem.restore')" :aria-label="t('mem.restore')" data-test="row-restore" @click.stop="restoreOne(m)"><AppIcon name="restore" :size="14" /></button>
+                <button type="button" class="row-act row-act-danger" :title="t('mem.deleteForever')" :aria-label="t('mem.deleteForever')" data-test="row-delete-forever" @click.stop="confirming = m"><AppIcon name="trash" :size="14" /></button>
               </template>
             </div>
           </div>

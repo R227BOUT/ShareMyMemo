@@ -17,7 +17,7 @@ defineProps({
     stroke-width="2"
     aria-hidden="true"
     focusable="false"
-    class="shrink-0"
+    class="block shrink-0"
     v-html="ICONS[name]"
   />
 </template>

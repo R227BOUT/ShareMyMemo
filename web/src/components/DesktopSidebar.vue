@@ -252,7 +252,7 @@ const row = (on: boolean, muted = false) => [
           :title="macKeys ? `${t('set.title')} ⌘,` : `${t('set.title')} Ctrl+,`"
           @click="ui.settingsOpen = true"
         >
-          <AppIcon name="sliders" :size="14" /><span>{{ t("set.title") }}</span>
+          <AppIcon name="gear" :size="14" /><span>{{ t("set.title") }}</span>
         </button>
       </div>
     </div>
