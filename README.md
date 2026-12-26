@@ -9,7 +9,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/R227BOUT/ShareMyMemo/main/docs/images/panel-memories-dark.png">
-  <img alt="ShareMyMemo 面板：记忆按主题分组展示，AI 的修改可逐条查看与撤销" src="https://raw.githubusercontent.com/R227BOUT/ShareMyMemo/main/docs/images/panel-memories-light.png">
+  <img alt="ShareMyMemo 面板：左侧按主题分组展示记忆，右侧是标有「编辑记忆」的修改区，以及版本历史（旧版本完整内容保存在记忆文件夹的 .openmymemo/history.jsonl 里）" src="https://raw.githubusercontent.com/R227BOUT/ShareMyMemo/main/docs/images/panel-memories-light.png">
 </picture>
 
 ## 与上游的关系与当前状态
@@ -57,7 +57,7 @@
 
 我曾以为那份记忆是我的。但它不是。它存在 OpenAI 的服务器上，挂在一个他们随时可以关闭的账号里；账号一关，记忆就没了，你连找谁要回都不知道。
 
-OpenMyMemo 就是我当时希望拥有的东西：AI 记忆作为自己电脑上的一个文件夹。任何模型都能读它，模型做的每一次改动我都看得见、可撤销，没有任何一家公司能把它拿走。
+OpenMyMemo——今天 ShareMyMemo 所继承的项目——就是我当时希望拥有的东西：AI 记忆作为自己电脑上的一个文件夹。任何模型都能读它，模型做的每一次改动我都看得见、可撤销，没有任何一家公司能把它拿走。
 
 ## 开始使用
 
@@ -107,7 +107,7 @@ uv tool install openmymemo                   # 来自 PyPI；`uv tool upgrade op
 openmymemo init                              # 创建 ~/OpenMyMemo，含 14 个默认主题
 openmymemo apps                              # 列出本机 AI 应用及连接状态
 openmymemo connect cursor                    # 连接其中一个：claude-desktop、claude-code、codex、cursor、vscode …
-openmymemo disconnect cursor                 # 移除它的 OpenMyMemo 条目并收回访问权限
+openmymemo disconnect cursor                 # 移除它的 ShareMyMemo 条目并收回访问权限
 openmymemo import chatgpt                    # 粘贴 ChatGPT「管理记忆」页面，导入到「From ChatGPT」主题
 openmymemo import auto ~/.claude/CLAUDE.md   # 其他应用的记忆文件：CLAUDE.md、AGENTS.md、GEMINI.md、rules、memory.md
 openmymemo import auto ~/.claude/CLAUDE.md --document  # 或整份保留，作为一个文档导入
@@ -142,22 +142,22 @@ openmymemo review                            # AI 自你上次查看后改了什
 
 > 国产应用都走面板里的一键「连接」；面板的卡片上会标出每个应用的接入方式：**stdio**（应用直接启动本机的 ShareMyMemo 本地进程，绝大多数应用都是这种，推荐）或 **HTTP**（本机地址 + 访问令牌，豆包工作使用）。
 
-**装完插件后请完全退出应用再重新打开**，让它加载 OpenMyMemo。首次启动会下载 Python 及依赖（快网约 5 秒；Codex 给 MCP 服务器的时限是 10 秒）。如果应用随后提示 OpenMyMemo 服务器启动失败，再重启一次。
+**装完插件后请完全退出应用再重新打开**，让它加载 ShareMyMemo。首次启动会下载 Python 及依赖（快网约 5 秒；Codex 给 MCP 服务器的时限是 10 秒）。如果应用随后提示 ShareMyMemo 服务器启动失败，再重启一次。
 
-**然后在浏览器打开面板 [http://127.0.0.1:8787](http://127.0.0.1:8787)**（就是文首截图那个页面），建议收藏。Claude Desktop、Claude Code、Codex 或 Gemini CLI 运行期间它一直在。面板包含：首页（告诉 OpenMyMemo 有什么新变化的输入框、等你决定的变更、记忆安全分）、你的记忆、AI 改了什么（变更确认）、每个应用实际收到的原文（AI 能读到什么）、已连接的应用（连接 AI 应用）。不用插件时，`openmymemo serve` 也会启动面板并打开浏览器。
+**然后在浏览器打开面板 [http://127.0.0.1:8787](http://127.0.0.1:8787)**（就是文首截图那个页面），建议收藏。Claude Desktop、Claude Code、Codex 或 Gemini CLI 运行期间它一直在。面板包含：首页（告诉 ShareMyMemo 有什么新变化的输入框、等你决定的变更、记忆安全分）、你的记忆、AI 改了什么（变更确认）、每个应用实际收到的原文（AI 能读到什么）、已连接的应用（连接 AI 应用）。不用插件时，`openmymemo serve` 也会启动面板并打开浏览器。
 
-**插件运行和改动了什么。** 每个插件都在自己目录内用 `uv run --frozen` 启动 OpenMyMemo，库版本与 `uv.lock` 完全一致；依赖从 PyPI 一次性下载，uv 缺 Python 时从 GitHub 的 python-build-standalone 下载。Claude Code 插件会增加：
+**插件运行和改动了什么。** 每个插件都在自己目录内用 `uv run --frozen` 启动 ShareMyMemo，库版本与 `uv.lock` 完全一致；依赖从 PyPI 一次性下载，uv 缺 Python 时从 GitHub 的 python-build-standalone 下载。Claude Code 插件会增加：
 
 - 一个 MCP 服务器，工具列表见下文[手动连接 AI 应用](#手动连接-ai-应用)。它读写你的记忆文件夹（`~/OpenMyMemo`，首次使用时创建），并在 `127.0.0.1:8787` 提供面板，其他设备无法访问；
-- 会话开始钩子（`integrations/hooks/session-start.sh`）：为每个新会话注入 Claude Code 有权读取的记忆（即 `openmymemo context --connector claude-code` 的输出）和一行 AI 变更摘要；OpenMyMemo 未配置时什么都不加；
+- 会话开始钩子（`integrations/hooks/session-start.sh`）：为每个新会话注入 Claude Code 有权读取的记忆（即 `openmymemo context --connector claude-code` 的输出）和一行 AI 变更摘要；ShareMyMemo 未配置时什么都不加；
 - 会话结束钩子（`integrations/hooks/session-end.sh`）：除非你开启了助手的「读取会话」并允许 Claude Code，否则它不输出、不执行任何事。开启后，后台进程会把会话片段发给你选的模型（见[助手（可选）](#助手可选)）；
-- `memory` 和 `remember` 技能，以及 `codex-setup`——它只在 Codex 里有作用：经你同意后，把 OpenMyMemo 的会话钩子写进 `~/.codex/hooks.json`。
+- `memory` 和 `remember` 技能，以及 `codex-setup`——它只在 Codex 里有作用：经你同意后，把 ShareMyMemo（`openmymemo`）的会话钩子写进 `~/.codex/hooks.json`。
 
 插件从不擅自修改应用的设置或权限。其他 AI 应用的 MCP 设置，只有当你在面板里对它点了「连接」或运行了 `openmymemo connect` 才会被改动，且改之前会先备份。除[隐私政策](#隐私政策)列出的可选功能外，没有任何东西会上网。
 
 ##### Codex
 
-需要 [uv](https://docs.astral.sh/uv/)。第 2、3 步只需做一次：Codex 不执行插件自带的钩子，所以 OpenMyMemo 要注册自己的会话开始钩子。
+需要 [uv](https://docs.astral.sh/uv/)。第 2、3 步只需做一次：Codex 不执行插件自带的钩子，所以 ShareMyMemo 要注册自己的会话开始钩子。
 
 1. **安装插件。** 在终端执行：
 
@@ -168,7 +168,7 @@ openmymemo review                            # AI 自你上次查看后改了什
 
    然后重启 Codex：完全退出 ChatGPT 桌面应用再打开，或终端里重新运行 `codex`。
 
-2. **配置钩子。** 新开一个 Codex 会话，让它「set up OpenMyMemo」。它会把钩子加进 `~/.codex/hooks.json`，不动你已有的钩子。装过命令行版的话，`openmymemo setup codex` 效果相同。
+2. **配置钩子。** 新开一个 Codex 会话，让它「set up ShareMyMemo」。它会把钩子加进 `~/.codex/hooks.json`，不动你已有的钩子。装过命令行版的话，`openmymemo setup codex` 效果相同。
 3. **信任钩子。** ChatGPT 桌面应用里：设置 → Coding → Hooks，信任 "Loading your OpenMyMemo memory"。或在终端运行 `codex`，输入 `/hooks`，选中 SessionStart 信任。两处共享同一份设置，任一处信任即全局生效。
 
 从下一个新会话开始，Codex 每次都会带着你的记忆启动。插件同时提供 `memory`、`remember` 和 `codex-setup` 技能。
@@ -176,9 +176,9 @@ openmymemo review                            # AI 自你上次查看后改了什
 #### 手动连接 AI 应用
 
 - **本地进程（推荐）：** Claude Desktop、Claude Code、Cursor、Codex 等 stdio MCP 客户端。`openmymemo connect <app>` 会替你写好配置（`openmymemo apps` 列出支持的应用）；其他应用用 `openmymemo connector add <name>` 生成带绝对路径的配置粘贴。给每个应用独立的 `--connector`，权限和日志才能分开。
-- **从 MCP Registry：** OpenMyMemo 已收录在官方 [MCP Registry](https://registry.modelcontextprotocol.io)，标识为 `io.github.MyMemoAI/openmymemo`，支持浏览 Registry 的客户端可以直接安装（以 `uvx` 运行）。
+- **从 MCP Registry：** 上游 OpenMyMemo 已收录在官方 [MCP Registry](https://registry.modelcontextprotocol.io)，标识为 `io.github.MyMemoAI/openmymemo`，支持浏览 Registry 的客户端可以直接安装（以 `uvx` 运行）。
 - **本地 HTTP：** `openmymemo connector add <name> --http` 生成令牌（只显示一次），配合 `openmymemo serve` 在 `http://127.0.0.1:8787/mcp` 使用。
-- **网页版 ChatGPT 与 claude.ai，经 OpenMyMemo Cloud（可选）：** 它们只能访问公网 MCP 服务器，没法像上面那样在你电脑里启动 OpenMyMemo。如果你有 MyMemo Pro / Ultra / 终身版，OpenMyMemo Cloud 会把它们的调用中继回你本机的 OpenMyMemo：在面板登录（连接 AI 应用 → 网页端 → OpenMyMemo Cloud）或运行 `openmymemo cloud link`，然后把它给出的 URL 添加为 claude.ai（设置 → Connectors）或 ChatGPT（需开启 Developer Mode）的自定义连接器。它是中继，不是托管：记忆始终在你电脑里，网页应用只在 OpenMyMemo 运行时才能访问，MyMemo 逐个转发调用、不留存你的记忆。如果你的 MyMemo 账号同时开着 MyMemo Memory，网页应用会优先用那份云端副本，其修改由 MyMemo Memory 同步带回你的文件夹。未登录前它什么都不做，也可以在设置里隐藏。OpenAI 一侧，Codex 不需要它——包括 ChatGPT 桌面应用内置的 Codex。
+- **网页版 ChatGPT 与 claude.ai，经 OpenMyMemo Cloud（可选）：** 它们只能访问公网 MCP 服务器，没法像上面那样在你电脑里启动 ShareMyMemo。如果你有 MyMemo Pro / Ultra / 终身版，OpenMyMemo Cloud 会把它们的调用中继回你本机的 ShareMyMemo：在面板登录（连接 AI 应用 → 网页端 → OpenMyMemo Cloud）或运行 `openmymemo cloud link`，然后把它给出的 URL 添加为 claude.ai（设置 → Connectors）或 ChatGPT（需开启 Developer Mode）的自定义连接器。它是中继，不是托管：记忆始终在你电脑里，网页应用只在 ShareMyMemo 运行时才能访问，MyMemo 逐个转发调用、不留存你的记忆。如果你的 MyMemo 账号同时开着 MyMemo Memory，网页应用会优先用那份云端副本，其修改由 MyMemo Memory 同步带回你的文件夹。未登录前它什么都不做，也可以在设置里隐藏。OpenAI 一侧，Codex 不需要它——包括 ChatGPT 桌面应用内置的 Codex。
 
 AI 应用可见的工具：`memory_context`、`memory_search`、`memory_get`、`memory_propose`、`memory_proposals`，外加 `recall` 提示词。
 
@@ -211,13 +211,13 @@ AI 应用可见的工具：`memory_context`、`memory_search`、`memory_get`、`
 ## 首页
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MyMemoAI/openmymemo/main/docs/images/panel-home-dark.png">
-  <img alt="面板首页：告诉 OpenMyMemo 新变化的输入框、两项待决定与四项未查看的变更，以及 79 分的记忆安全分、扣分最多的两项问题和对应修法" src="https://raw.githubusercontent.com/MyMemoAI/openmymemo/main/docs/images/panel-home-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/R227BOUT/ShareMyMemo/main/docs/images/panel-home-dark.png">
+  <img alt="ShareMyMemo 首页：告诉 ShareMyMemo 新变化的输入框、两项等待决定的变更与四项未查看的变更、85 分的记忆安全分与扣分项修法，以及今日动态" src="https://raw.githubusercontent.com/R227BOUT/ShareMyMemo/main/docs/images/panel-home-light.png">
 </picture>
 
-面板默认打开首页：什么需要你处理、记忆状态如何。和 OpenMyMemo 的一切一样，这些由本机规则算出，私密主题永远只显示数量。
+面板默认打开首页：什么需要你处理、记忆状态如何。和 ShareMyMemo 的一切一样，这些由本机规则算出，私密主题永远只显示数量。
 
-- **告诉 OpenMyMemo。** 用自己的话说有什么新情况："我上个月搬到上海了"、"我不再喝咖啡了"。点「预览」，保存前能看到每一条变更；不想存的取消勾选或直接改文字，存下来的都记为你自己的编辑。开了[助手](#助手可选)时，它还会更新或归档旧条目，并在你点预览前就写明文字会落到哪里；不开助手，你输入的按规则作为新记忆保存。
+- **告诉 ShareMyMemo。** 用自己的话说有什么新情况："我上个月搬到上海了"、"我不再喝咖啡了"。点「预览」，保存前能看到每一条变更；不想存的取消勾选或直接改文字，存下来的都记为你自己的编辑。开了[助手](#助手可选)时，它还会更新或归档旧条目，并在你点预览前就写明文字会落到哪里；不开助手，你输入的按规则作为新记忆保存。
 - **记忆安全分**（0–100）：每个问题附修法，例如非私密主题里存了密码 / 密钥 / 卡号、某个应用能读你的私密主题、变更积压超过一周、30 天内没有备份。「全部检查」可展开或收起所有项。`openmymemo status` 给出同样结果，`--json` 给明细。
 - **等你处理：** 需要你决定的变更，以及你还没查看的 AI 变更。
 - **今天：** 昨日摘要。列出每个 AI 应用存了什么、谁读过哪些主题的记忆，并挑一条较老的记忆请你确认是否仍然成立，可保留、编辑、归档。`openmymemo brief` 输出同样内容。
@@ -225,7 +225,7 @@ AI 应用可见的工具：`memory_context`、`memory_search`、`memory_get`、`
 
 ## 助手（可选）
 
-OpenMyMemo 不需要任何模型。如果你想让模型帮忙做规则做不好的事，可在 设置 → 助手 打开（浏览器面板：连接 AI 应用页底部），或终端执行：
+ShareMyMemo 不需要任何模型。如果你想让模型帮忙做规则做不好的事，可在 设置 → 助手 打开（浏览器面板：连接 AI 应用页底部），或终端执行：
 
 ```bash
 openmymemo assistant set --kind local --model llama3.2          # 本机 Ollama 或其他服务
@@ -235,7 +235,7 @@ openmymemo assistant test                                        # 发一个最�
 openmymemo assistant status | off
 ```
 
-**MyMemo 托管模型**适合不想配 key、也不想本机跑模型的人：在 设置 → 助手 选 "MyMemo"（或 `openmymemo assistant signin`），用 MyMemo 账号登录。它经 MyMemo 服务调用 Claude Haiku 5.5，走 OpenMyMemo Assistant 套餐：$5/月，含每月 $5 的 Claude Haiku 5.5 用量；限时开荒活动期内翻倍为 $10/月，直到 MyMemo 结束活动。设置 → 助手 有本月用量表；`openmymemo assistant plan` 以进度条显示（`[██████░░░░] 62%  $6.20 of $10.00 used this month`），活动期间也会注明。当月额度用完，OpenMyMemo 自动退回纯规则模式，下月重置。未选择并登录前不会向 MyMemo 发送任何东西；MyMemo 与 Anthropic 仅为回答请求处理请求文本本身，MyMemo 不留存任何文本（见 [PRIVACY.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/PRIVACY.md#mymemos-hosted-model)）。
+**MyMemo 托管模型**适合不想配 key、也不想本机跑模型的人：在 设置 → 助手 选 "MyMemo"（或 `openmymemo assistant signin`），用 MyMemo 账号登录。它经 MyMemo 服务调用 Claude Haiku 5.5，走 OpenMyMemo Assistant 套餐：$5/月，含每月 $5 的 Claude Haiku 5.5 用量；限时开荒活动期内翻倍为 $10/月，直到 MyMemo 结束活动。设置 → 助手 有本月用量表；`openmymemo assistant plan` 以进度条显示（`[██████░░░░] 62%  $6.20 of $10.00 used this month`），活动期间也会注明。当月额度用完，ShareMyMemo 自动退回纯规则模式，下月重置。未选择并登录前不会向 MyMemo 发送任何东西；MyMemo 与 Anthropic 仅为回答请求处理请求文本本身，MyMemo 不留存任何文本（见 [PRIVACY.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/PRIVACY.md#mymemos-hosted-model)）。
 
 开启助手后：导入由模型切分成条（预览会标出它漏掉的行），「整理进主题」采用模型建议；AI 应用的搜索和 `openmymemo recall` 会扩展同义词与翻译，并把最佳匹配排前。它还负责：
 
@@ -273,17 +273,17 @@ openmymemo semantic off                         # 删除模型与索引
 openmymemo recall "我喜欢喝什么？" --max-chars 1500   # 排好序、可直接进提示词或钩子的结果
 ```
 
-开启时把一个嵌入模型（缺 ONNX Runtime 时装 `openmymemo[semantic]` 附加包）下载到 OpenMyMemo 的本机设置目录——绝不进你的记忆文件夹——并校验每个文件的 SHA-256。记忆文本从不离开电脑。Intel Mac 需 macOS 13+，使用 ONNX Runtime 1.23（其 Intel Mac 最后一版）；更老的机器可改用助手端点上的嵌入模型（见下）。有无助手都能用，且所有搜索入口都受益：AI 应用的 `memory_search`、`openmymemo search` 和面板。`.openmymemo/index/` 里的索引只是缓存：已自动排除在 git 外，随时可删。助手用本机模型或自备 key 时，也可以直接指定该端点上的嵌入模型（`openmymemo assistant set --embeddings-model nomic-embed-text`）。
+开启时把一个嵌入模型（缺 ONNX Runtime 时装 `openmymemo[semantic]` 附加包）下载到 ShareMyMemo 的本机设置目录——绝不进你的记忆文件夹——并校验每个文件的 SHA-256。记忆文本从不离开电脑。Intel Mac 需 macOS 13+，使用 ONNX Runtime 1.23（其 Intel Mac 最后一版）；更老的机器可改用助手端点上的嵌入模型（见下）。有无助手都能用，且所有搜索入口都受益：AI 应用的 `memory_search`、`openmymemo search` 和面板。`.openmymemo/index/` 里的索引只是缓存：已自动排除在 git 外，随时可删。助手用本机模型或自备 key 时，也可以直接指定该端点上的嵌入模型（`openmymemo assistant set --embeddings-model nomic-embed-text`）。
 
 ## AI 写入时会发生什么
 
-![变更页：AI 对你亲手写的记忆的修改、以及往私密主题里加的内容，都在等你决定，可接受、编辑后接受、拒绝](https://raw.githubusercontent.com/MyMemoAI/openmymemo/main/docs/images/panel-changes.png)
+![变更确认页：AI 对你亲手写的记忆的修改、以及往私密主题里加的内容，都在等你决定，可接受、编辑后接受、拒绝](https://raw.githubusercontent.com/R227BOUT/ShareMyMemo/main/docs/images/panel-changes.png)
 
 - **新增立即生效。** 在你查看前标记为「新增」：可在面板变更页、`openmymemo review`，或下个 Claude Code / Codex 会话开头的一行摘要里看到。
 - **改动你亲手写、导入或确认过的记忆，会等你确认。** 私密主题（默认 `health`、`finance`）里的一切同样等你。AI 永远不会悄悄改你写的内容。
 - **撤销只需一次点击**——只要该变更仍是这条记忆的最新版本；之后可走记忆的版本历史回滚。
 - **「AI 变更需要我确认」** 让所有变更都等待。每个已连接应用还可单独设为只读，或信任它直接写入。
-- **在应用里当场决定。** 变更在等待、且该 AI 应用支持提问（MCP elicitation）时，OpenMyMemo 会直接在应用里问你：接受即生效（仍会进入摘要、仍可撤销），拒绝即驳回，取消则继续等待。私密主题一律回 OpenMyMemo 决定。每个应用此开关在连接 AI 应用页设置。
+- **在应用里当场决定。** 变更在等待、且该 AI 应用支持提问（MCP elicitation）时，ShareMyMemo 会直接在应用里问你：接受即生效（仍会进入摘要、仍可撤销），拒绝即驳回，取消则继续等待。私密主题一律回 ShareMyMemo 决定。每个应用此开关在连接 AI 应用页设置。
 - **文档作为整体变更。** 应用提交文档的新全文，你看到的是逐行 diff。除非该文档上次由应用写入，否则都等你确认；私密文档的变更永远等待。应用不能创建或归档文档。
 
 ## 记忆文件夹
@@ -300,7 +300,7 @@ openmymemo recall "我喜欢喝什么？" --max-chars 1500   # 排好序、可�
 └── .openmymemo/         # 设置、元数据、历史、活动、提案——全部纯文本
 ```
 
-每个主题文件以 YAML frontmatter 开头（`type`、`title`、`description`、`group`、`private`）。用任何编辑器改 `memories/*.md` 都行：加一行就是新增记忆，删一行就是归档，把一行挪到别的文件就是换主题。OpenMyMemo 下次读取时补上 `^id` 并把变更记入历史。
+每个主题文件以 YAML frontmatter 开头（`type`、`title`、`description`、`group`、`private`）。用任何编辑器改 `memories/*.md` 都行：加一行就是新增记忆，删一行就是归档，把一行挪到别的文件就是换主题。ShareMyMemo 下次读取时补上 `^id` 并把变更记入历史。
 
 `type: document` 的文件是文档：一整篇散文（比如你的协作偏好、某个项目的背景），上限 20,000 字符。它的正文是一条记忆，编号 `doc:<文件名>`，AI 应用拿到的是完整原文，且排在其他记忆之前。在面板文档页、`openmymemo doc` 或任何编辑器里创建和修改；应用的读取权限与 `private` 开关和主题的行为一致。其他工具按 [docs/MEMORY_FORMAT.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/docs/MEMORY_FORMAT.md) 即可读写这个文件夹。
 
@@ -314,7 +314,7 @@ openmymemo recall "我喜欢喝什么？" --max-chars 1500   # 排好序、可�
 
 ## 隐私政策
 
-你的记忆留在你自己的电脑里：不开启 MyMemo Memory 同步，MyMemo 收不到它；OpenMyMemo 没有账号、遥测和统计。你连接的 AI 应用只读取你允许的主题（`health`、`finance` 未经你同意不读），并按各自政策把读到的内容发给自己的模型服务商。OpenMyMemo 联网只发生在：安装或首次启动时下载 Python 及其库；Mac / Windows 应用每天一次检查新版本（不发送任何关于你的信息，可关闭）；以及 OpenMyMemo Cloud——未登录并绑定本机前什么都不做，绑定后网页应用读取的记忆在传输途中经 MyMemo 服务中转。MyMemo Memory 同步是绑定电脑上另一个独立同意项，开启后 MyMemo 保留你记忆的一份副本（私密主题仅在你勾选时），直到你删除。可选的助手功能只在你开启后，把功能用到的记忆文本发给你选的模型：本机模型留在本机；MyMemo 托管模型经 MyMemo 中转给 Anthropic 的 Claude，MyMemo 不留存文本。本机按含义搜索在开启时从 Hugging Face 下载模型，不发送任何内容。完整政策（含各项数据存在哪里）见 [PRIVACY.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/PRIVACY.md)。
+你的记忆留在你自己的电脑里：不开启 MyMemo Memory 同步，MyMemo 收不到它；ShareMyMemo 没有账号、遥测和统计。你连接的 AI 应用只读取你允许的主题（`health`、`finance` 未经你同意不读），并按各自政策把读到的内容发给自己的模型服务商。ShareMyMemo 联网只发生在：安装或首次启动时下载 Python 及其库；Mac / Windows 应用每天一次检查新版本（不发送任何关于你的信息，可关闭）；以及 OpenMyMemo Cloud——未登录并绑定本机前什么都不做，绑定后网页应用读取的记忆在传输途中经 MyMemo 服务中转。MyMemo Memory 同步是绑定电脑上另一个独立同意项，开启后 MyMemo 保留你记忆的一份副本（私密主题仅在你勾选时），直到你删除。可选的助手功能只在你开启后，把功能用到的记忆文本发给你选的模型：本机模型留在本机；MyMemo 托管模型经 MyMemo 中转给 Anthropic 的 Claude，MyMemo 不留存文本。本机按含义搜索在开启时从 Hugging Face 下载模型，不发送任何内容。完整政策（含各项数据存在哪里）见 [PRIVACY.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/PRIVACY.md)。
 
 ## 开发
 
