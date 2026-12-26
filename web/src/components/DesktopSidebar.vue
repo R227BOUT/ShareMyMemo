@@ -4,6 +4,7 @@ import { computed, onMounted, reactive, watch } from "vue";
 import { native, shell, ui } from "../desktop";
 import type { IconName } from "../icons";
 import { groupTitle, t, tn } from "../i18n";
+import { LOGO_URL } from "../logo";
 import { macKeys } from "../smm";
 import { isDark, loadAppearance, toggleAppearance } from "../theme";
 import { freshTopics, store, toast, topicsBySlug, topicTitle, waitingTopics } from "../store";
@@ -104,7 +105,7 @@ const row = (on: boolean, muted = false) => [
       class="mb-2 flex shrink-0 items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] font-semibold tracking-[-0.01em] text-ink transition-colors hover:bg-hover"
       data-test="sidebar-brand"
     >
-      <img src="/logo.png" alt="" class="size-5 rounded-[6px]" />
+      <img :src="LOGO_URL" alt="" class="size-5 rounded-[6px]" />
       ShareMyMemo
     </a>
 

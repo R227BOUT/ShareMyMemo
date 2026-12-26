@@ -335,9 +335,9 @@ const chip = "chip min-h-[18px] px-[7px] text-[11px]";
         v-if="selected"
         :key="selected.id"
         :memory="selected"
-        class="w-[340px] shrink-0 overflow-y-auto border-l border-sep bg-inspector"
+        class="w-[400px] shrink-0 overflow-y-auto border-l border-sep bg-inspector"
       />
-      <div v-else class="flex w-[340px] shrink-0 items-center justify-center border-l border-sep bg-inspector px-8 text-center text-muted">
+      <div v-else class="flex w-[400px] shrink-0 items-center justify-center border-l border-sep bg-inspector px-8 text-center text-muted">
         {{ t("mac.select") }}
       </div>
     </div>

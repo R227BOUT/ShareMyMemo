@@ -86,7 +86,7 @@ describe("ConnectApps", () => {
 
   it("connects with one click and says what's left to do", async () => {
     api.connectApp.mockImplementation(async () => ({
-      result: result({ message: "Added OpenMyMemo to ~/.cursor/mcp.json. Restart Cursor to finish." }),
+      result: result({ message: "Added ShareMyMemo to ~/.cursor/mcp.json. Restart Cursor to finish." }),
       app: app("cursor", "Cursor", { installed: true, connected: true, via: "config", has_connector: true }),
     }));
     const w = mount(ConnectApps, { props: { compact: true } });

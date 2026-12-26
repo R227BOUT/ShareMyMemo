@@ -69,6 +69,9 @@ const enExtra: Record<string, string> = {
 
   "keys.quick": "Quick note",
   "mem.deleteRow": "Delete",
+  "ins.editTitle": "Edit memory",
+  "ins.editHint": "Type here — it saves when you click away or press Enter. Esc undoes.",
+  "ins.editReadonly": "Archived memories can't be edited. Restore it below first.",
   "theme.toLight": "Switch to light mode",
   "theme.toDark": "Switch to dark mode",
   "theme.darkOn": "Dark mode on",

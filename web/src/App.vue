@@ -16,6 +16,7 @@ import SettingsSheet from "./components/SettingsSheet.vue";
 import { desktop, onCommand, ui, type Command } from "./desktop";
 import type { IconName } from "./icons";
 import { t } from "./i18n";
+import { LOGO_URL } from "./logo";
 import { macKeys } from "./smm";
 import { refresh, store, toReview } from "./store";
 import AboutView from "./views/AboutView.vue";
@@ -240,7 +241,7 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
     <!-- desktop: the sidebar; MemoriesView teleports its topics into #sidebar-extra -->
     <aside class="sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col gap-5 overflow-y-auto px-3.5 pt-5 pb-6 md:flex">
       <a href="#/home" class="flex items-center gap-2.5 px-2.5 text-base font-semibold tracking-[-0.01em]">
-        <img src="/logo.png" alt="" class="size-7 rounded-lg" />
+        <img :src="LOGO_URL" alt="" class="size-7 rounded-lg" />
         ShareMyMemo
       </a>
       <button

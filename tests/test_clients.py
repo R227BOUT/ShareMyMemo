@@ -1057,4 +1057,4 @@ def test_server_messages_follow_the_panel_language(vault, env):
     # English without the header, and setup guides use this panel's port too.
     r2 = api.post("/api/clients/qoder-cn/connect", headers=H)
     assert r2.status_code == 200 and "Personal settings" in r2.json()["result"]["message"]
-    assert api.get("/api/clients/doubao-work/setup", headers=zh).json()["snippet"].startswith("服务器名称：OpenMyMemo")
+    assert api.get("/api/clients/doubao-work/setup", headers=zh).json()["snippet"].startswith("服务器名称：ShareMyMemo")

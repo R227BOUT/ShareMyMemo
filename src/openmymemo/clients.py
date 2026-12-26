@@ -275,13 +275,13 @@ def _load_json(path: Path) -> tuple[dict, str]:
     except FileNotFoundError:
         return {}, ""
     except (OSError, UnicodeDecodeError) as e:
-        raise Refused(f"OpenMyMemo can't read {path} ({e}).") from None
+        raise Refused(f"ShareMyMemo can't read {path} ({e}).") from None
     try:
         data = json.loads(text) if text.strip() else {}
     except json.JSONDecodeError:
-        raise Refused(f"{path} has comments or isn't plain JSON, so OpenMyMemo won't rewrite it.") from None
+        raise Refused(f"{path} has comments or isn't plain JSON, so ShareMyMemo won't rewrite it.") from None
     if not isinstance(data, dict):
-        raise Refused(f"{path} doesn't look like a settings file, so OpenMyMemo won't rewrite it.")
+        raise Refused(f"{path} doesn't look like a settings file, so ShareMyMemo won't rewrite it.")
     return data, text
 
 
@@ -294,7 +294,7 @@ def _node(data: dict, key: tuple[str, ...], path: Path, create: bool) -> dict | 
         if node is None or node == []:
             return None
         if not isinstance(node, dict):
-            raise Refused(f"{path}: \"{k}\" isn't what OpenMyMemo expects there, so it won't rewrite the file.")
+            raise Refused(f"{path}: \"{k}\" isn't what ShareMyMemo expects there, so it won't rewrite the file.")
     return node
 
 
@@ -314,7 +314,7 @@ def write_json_entry(path: Path, key: tuple[str, ...], entry: dict) -> bool:
     data, text = _load_json(path)
     servers = _node(data, key, path, create=True)
     if servers is None:
-        raise Refused(f"{path} doesn't look like a settings file, so OpenMyMemo won't rewrite it.")
+        raise Refused(f"{path} doesn't look like a settings file, so ShareMyMemo won't rewrite it.")
     entry = _with_env(servers.get(ENTRY), entry)
     if servers.get(ENTRY) == entry:
         return False
@@ -365,7 +365,7 @@ def _parse_toml(path: Path, text: str) -> dict:
     try:
         return tomllib.loads(text)
     except tomllib.TOMLDecodeError as e:
-        raise Refused(f"{path} isn't valid TOML ({e}), so OpenMyMemo won't change it.") from None
+        raise Refused(f"{path} isn't valid TOML ({e}), so ShareMyMemo won't change it.") from None
 
 
 def _without_ours(data: dict) -> dict:
@@ -409,7 +409,7 @@ def _read_toml_text(path: Path) -> str | None:
     except FileNotFoundError:
         return None
     except UnicodeDecodeError:
-        raise Refused(f"{path} isn't UTF-8 text, so OpenMyMemo won't change it.") from None
+        raise Refused(f"{path} isn't UTF-8 text, so ShareMyMemo won't change it.") from None
 
 
 def write_toml_entry(path: Path, entry: dict) -> bool:
@@ -422,15 +422,15 @@ def write_toml_entry(path: Path, entry: dict) -> bool:
         return False
     base = _cut_toml_table(text) if current is not None else text
     if _without_ours(_parse_toml(path, base)) != _without_ours(before):
-        raise Refused(f"OpenMyMemo couldn't safely update the openmymemo entry in {path}.")
+        raise Refused(f"ShareMyMemo couldn't safely update the openmymemo entry in {path}.")
     sep = "" if not base.strip() else ("\n" if base.endswith("\n") else "\n\n")
     new = base + sep + toml_table(entry)
     try:
         after = tomllib.loads(new)
     except tomllib.TOMLDecodeError:
-        raise Refused(f"OpenMyMemo couldn't add its entry to {path} without changing its meaning.") from None
+        raise Refused(f"ShareMyMemo couldn't add its entry to {path} without changing its meaning.") from None
     if (after.get("mcp_servers") or {}).get(ENTRY) != entry or _without_ours(after) != _without_ours(before):
-        raise Refused(f"OpenMyMemo couldn't add its entry to {path} without changing its meaning.")
+        raise Refused(f"ShareMyMemo couldn't add its entry to {path} without changing its meaning.")
     _backup(path)
     _replace(path, new)
     return True
@@ -451,7 +451,7 @@ def remove_toml_entry(path: Path) -> bool:
     except tomllib.TOMLDecodeError:
         after = None
     if after is None or ENTRY in (after.get("mcp_servers") or {}) or _without_ours(after) != _without_ours(before):
-        raise Refused(f"OpenMyMemo couldn't take its entry out of {path} by itself.")
+        raise Refused(f"ShareMyMemo couldn't take its entry out of {path} by itself.")
     _backup(path)
     _replace(path, new)
     return True
@@ -627,9 +627,9 @@ def setup(vault: Vault, app_id: str, env: Env | None = None, port: int | None = 
     if client.http_manual:
         url = f"http://127.0.0.1:{_panel_port(vault, port)}/mcp"
         guide = msg(
-            f"Server name: OpenMyMemo\nTransport: HTTP\nServer URL: {url}\n"
+            f"Server name: ShareMyMemo\nTransport: HTTP\nServer URL: {url}\n"
             "Header name: Authorization\nHeader value: Bearer <press Set up to create a token>",
-            f"服务器名称：OpenMyMemo\n传输类型：HTTP\n服务器 URL：{url}\n"
+            f"服务器名称：ShareMyMemo\n传输类型：HTTP\n服务器 URL：{url}\n"
             "自定义 Headers 名称：Authorization\n自定义 Headers 值：Bearer <点「去配置」生成令牌>",
         )
         return {"id": client.id, "name": client.name, "snippet": guide, "path": None,
@@ -684,9 +684,9 @@ def _http_manual(vault: Vault, client: Client, env: Env, port: int | None = None
     )
     if token:
         guide = msg(
-            f"Server name: OpenMyMemo\nTransport: HTTP\nServer URL: {url}\n"
+            f"Server name: ShareMyMemo\nTransport: HTTP\nServer URL: {url}\n"
             f"Header name: Authorization\nHeader value: Bearer {token}",
-            f"服务器名称：OpenMyMemo\n传输类型：HTTP\n服务器 URL：{url}\n"
+            f"服务器名称：ShareMyMemo\n传输类型：HTTP\n服务器 URL：{url}\n"
             f"自定义 Headers 名称：Authorization\n自定义 Headers 值：Bearer {token}",
         )
         message = msg(
@@ -697,9 +697,9 @@ def _http_manual(vault: Vault, client: Client, env: Env, port: int | None = None
         )
     else:
         guide = msg(
-            f"Server name: OpenMyMemo\nTransport: HTTP\nServer URL: {url}\n"
+            f"Server name: ShareMyMemo\nTransport: HTTP\nServer URL: {url}\n"
             "Header name: Authorization\nHeader value: Bearer <regenerate the token to see it>",
-            f"服务器名称：OpenMyMemo\n传输类型：HTTP\n服务器 URL：{url}\n"
+            f"服务器名称：ShareMyMemo\n传输类型：HTTP\n服务器 URL：{url}\n"
             "自定义 Headers 名称：Authorization\n自定义 Headers 值：Bearer <请重新生成令牌>",
         )
         message = msg(
@@ -761,10 +761,10 @@ def _cli_connect(vault: Vault, client: Client, env: Env, cmd: list[str]) -> Resu
     add = client.add_args(cmd, _env_of(current))
     command = shlex.join([client.commands[0], *add])
     if current is not None and _command_of(current) == _command_of(client.entry(cmd)):
-        return Result("done", f"{client.name} already has OpenMyMemo.")
+        return Result("done", f"{client.name} already has ShareMyMemo.")
     exe = find_command(client, env)
     if exe is None:
-        return _cli_manual(vault, client, env, command, f"OpenMyMemo couldn't find the {client.commands[0]} "
+        return _cli_manual(vault, client, env, command, f"ShareMyMemo couldn't find the {client.commands[0]} "
                                                         "command. Run this in a terminal instead:")
     removed = False
     if current is not None:  # an older entry: the app's own `add` refuses to overwrite it
@@ -776,7 +776,7 @@ def _cli_connect(vault: Vault, client: Client, env: Env, cmd: list[str]) -> Resu
             _run(exe, client.restore_args(current), env)  # a failed reconnect mustn't become a disconnect
         return _cli_manual(vault, client, env, command, f"`{command}` didn't work ({_failure(proc)}). "
                                                         "Run it in a terminal instead:")
-    return Result("done", f"Added OpenMyMemo to {client.name}.", changed=True, restart=True)
+    return Result("done", f"Added ShareMyMemo to {client.name}.", changed=True, restart=True)
 
 
 def _cli_manual(vault: Vault, client: Client, env: Env, command: str, why: str) -> Result:
@@ -792,7 +792,7 @@ def _cli_disconnect(client: Client, env: Env) -> Result:
     exe = find_command(client, env)
     proc = _run(exe, list(client.remove_args), env) if exe else None
     if proc is None or proc.returncode != 0:
-        why = f"didn't work ({_failure(proc)})" if exe else "needs the app's command, which OpenMyMemo couldn't find"
+        why = f"didn't work ({_failure(proc)})" if exe else "needs the app's command, which ShareMyMemo couldn't find"
         return Result("manual", f"Removing it from {client.name} {why}. Run this in a terminal:", snippet=command)
     return Result("done", f"Disconnected {client.name}.", changed=True)
 
@@ -854,9 +854,9 @@ def connect(vault: Vault, app_id: str, env: Env | None = None, port: int | None 
             path = client.config(env)
             changed = (write_toml_entry(path, client.entry(cmd)) if client.fmt == "toml"
                        else write_json_entry(path, client.key, client.entry(cmd)))
-            result = Result("done", msg(f"Added OpenMyMemo to {path}.", f"已将 OpenMyMemo 添加到 {path}。") if changed
-                            else msg(f"{client.name} already has OpenMyMemo.",
-                                     f"{client.name} 里已经有 OpenMyMemo 了。"), changed=changed, path=str(path))
+            result = Result("done", msg(f"Added ShareMyMemo to {path}.", f"已将 ShareMyMemo 添加到 {path}。") if changed
+                            else msg(f"{client.name} already has ShareMyMemo.",
+                                     f"{client.name} 里已经有 ShareMyMemo 了。"), changed=changed, path=str(path))
         elif client.method == "cli":
             result = _cli_connect(vault, client, env, cmd)
         else:
@@ -866,8 +866,8 @@ def connect(vault: Vault, app_id: str, env: Env | None = None, port: int | None 
         result = _manual(vault, client, env, msg(f"{e} Paste this in yourself instead:",
                                                  f"{e} 请手动粘贴下面的配置："))
     except OSError as e:
-        return Result("error", msg(f"OpenMyMemo couldn't change {client.name}'s settings: {e.strerror or e}.",
-                                   f"OpenMyMemo 无法修改 {client.name} 的设置：{e.strerror or e}。"),
+        return Result("error", msg(f"ShareMyMemo couldn't change {client.name}'s settings: {e.strerror or e}.",
+                                   f"ShareMyMemo 无法修改 {client.name} 的设置：{e.strerror or e}。"),
                       path=e.filename and str(e.filename))
     if client.id == "codex" and result.status == "done":
         _codex_hook(vault, env, result, bool(plugin))
@@ -911,7 +911,7 @@ def disconnect(vault: Vault, app_id: str, env: Env | None = None) -> Result:
     except Refused as e:
         result = Result("manual", f"{e} Remove the \"{ENTRY}\" entry yourself.", path=result.path)
     except OSError as e:  # the entry stays, but access is still revoked below: the app is turned away from now on
-        result = Result("error", f"OpenMyMemo couldn't change {client.name}'s settings: {e.strerror or e}. Its access "
+        result = Result("error", f"ShareMyMemo couldn't change {client.name}'s settings: {e.strerror or e}. Its access "
                                  f"to your memory is turned off anyway; remove the \"{ENTRY}\" entry yourself.",
                         path=e.filename and str(e.filename))
     if client.id == "codex" and not env.windows:
@@ -919,7 +919,7 @@ def disconnect(vault: Vault, app_id: str, env: Env | None = None) -> Result:
         try:
             result.changed = codex.remove(path) or result.changed
         except (VaultError, OSError, ValueError) as e:  # access is still revoked below
-            result.steps.append(f"OpenMyMemo couldn't check for its session hook: {_problem(path, e)}")
+            result.steps.append(f"ShareMyMemo couldn't check for its session hook: {_problem(path, e)}")
     if plugin := _plugin(client, vault, env):
         where = f" ({client.plugin_where})" if client.plugin_where else ""
         result.steps.append(f"{client.name} still has {plugin}. Remove it there{where}; until then it asks for "

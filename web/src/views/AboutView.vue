@@ -3,6 +3,7 @@
 import { computed } from "vue";
 import AppIcon from "../components/AppIcon.vue";
 import { lang } from "../i18n";
+import { LOGO_URL } from "../logo";
 import { store } from "../store";
 
 const REPO = "https://github.com/R227BOUT/ShareMyMemo";
@@ -129,7 +130,7 @@ const C = computed(() => (lang.value === "zh-CN" ? ZH : EN));
     <header class="space-y-3">
       <p class="text-xs font-semibold tracking-[0.14em] text-accent uppercase">{{ C.kicker }}</p>
       <div class="flex flex-wrap items-center gap-4">
-        <img src="/logo.png" alt="" class="size-14 rounded-[14px]" />
+        <img :src="LOGO_URL" alt="" class="size-14 rounded-[14px]" />
         <div>
           <h1 class="text-[30px] leading-tight font-bold tracking-[-0.02em]">{{ C.title }}</h1>
           <p class="mt-1 text-[15px] text-ink-2">{{ C.slogan }}</p>

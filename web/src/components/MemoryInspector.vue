@@ -170,16 +170,22 @@ const rollback = (row: HistoryRow) => act(() => api.rollback(m.value.id, row.ver
       </div>
     </div>
 
-    <textarea
-      v-model="draft"
-      :aria-label="t('ins.text')"
-      rows="3"
-      class="min-h-21 w-full resize-y rounded-[10px] bg-surface px-3 py-2.5 text-sm leading-normal shadow-[0_0_0_1px_var(--color-sep)] outline-none focus:shadow-[0_0_0_3px_var(--color-focus)]"
-      :readonly="m.status !== 'active'"
-      @input="typed++"
-      @blur="save"
-      @keydown="onKey"
-    />
+    <div class="space-y-1.5">
+      <h2 class="flex items-center gap-1 text-[11px] font-semibold text-ink-2">
+        <AppIcon name="pencil" :size="12" />{{ t("ins.editTitle") }}
+      </h2>
+      <textarea
+        v-model="draft"
+        :aria-label="t('ins.text')"
+        rows="6"
+        class="min-h-40 w-full resize-y rounded-[10px] bg-surface px-3 py-2.5 text-sm leading-normal shadow-[0_0_0_1px_var(--color-sep)] outline-none focus:shadow-[0_0_0_3px_var(--color-focus)]"
+        :readonly="m.status !== 'active'"
+        @input="typed++"
+        @blur="save"
+        @keydown="onKey"
+      />
+      <p class="text-[11px] leading-snug text-muted">{{ m.status === "active" ? t("ins.editHint") : t("ins.editReadonly") }}</p>
+    </div>
 
     <dl class="divide-y divide-sep overflow-hidden rounded-[10px] bg-surface shadow-[0_0_0_1px_var(--color-ring)]">
       <div class="flex min-h-[38px] items-center justify-between gap-3 pr-1.5 pl-3">
