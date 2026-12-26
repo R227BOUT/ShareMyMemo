@@ -129,7 +129,8 @@ type NavItem = { id: Route; label: string; icon: IconName; badge?: number | null
 
 const nav = computed<NavItem[]>(() => [
   // "Get started" until the first-run guide is finished or skipped.
-  ...(store.state?.settings.onboarded === false ? [{ id: "welcome", label: t("onb.nav"), icon: "star" } as const] : []),
+  // ShareMyMemo (2026): the guide only takes a sidebar slot while the vault is brand new.
+  ...(store.state?.settings.onboarded === false && !(store.state?.counts.active) ? [{ id: "welcome", label: t("onb.nav"), icon: "star" } as const] : []),
   { id: "home", label: t("nav.home"), icon: "shield" },
   { id: "memories", label: t("nav.memories"), icon: "memories", badge: store.state?.counts.active || null },
   { id: "documents", label: t("nav.documents"), icon: "file", badge: store.state?.documents?.length || null },
@@ -139,7 +140,6 @@ const nav = computed<NavItem[]>(() => [
   { id: "playbook", label: t("nav.playbook"), icon: "chat" },
   { id: "activity", label: t("nav.activity"), icon: "clock" },
   { id: "import", label: t("nav.import"), icon: "download" },
-  { id: "about", label: t("nav.about"), icon: "info" },
 ]);
 
 /** Phones: three tabs, and the rest behind "More". */

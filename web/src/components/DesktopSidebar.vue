@@ -55,7 +55,7 @@ const NAV_GROUPS: { id: string; labelKey: string; ids: string[] }[] = [
   { id: "common", labelKey: "nav.g.common", ids: ["welcome", "home", "memories"] },
   { id: "content", labelKey: "nav.g.content", ids: ["documents", "changes", "context"] },
   { id: "connect", labelKey: "nav.g.connect", ids: ["connectors", "playbook", "import"] },
-  { id: "more", labelKey: "nav.g.more", ids: ["activity", "about"] },
+  { id: "more", labelKey: "nav.g.more", ids: ["activity"] },
 ];
 const navGroups = computed(() =>
   NAV_GROUPS.map((g) => ({ id: g.id, label: t(g.labelKey), items: g.ids.map((id) => props.nav.find((n) => n.id === id)).filter((n): n is NavItem => !!n) }))
