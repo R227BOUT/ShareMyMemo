@@ -206,7 +206,7 @@ const filePath = computed(() => (current.value ? `${store.state?.vault}/memories
       />
       <select v-if="!topic" v-model="draftTopic" class="input select min-w-0 flex-1 sm:w-36 sm:flex-none" :aria-label="t('mem.topics')">
         <option value="">{{ t("mem.autoTopic") }}</option>
-        <option v-for="tp in store.state?.topics" :key="tp.slug" :value="tp.slug">{{ tp.title }}</option>
+        <option v-for="tp in store.state?.topics" :key="tp.slug" :value="tp.slug">{{ topicTitle(tp.slug) }}</option>
       </select>
       <button type="submit" class="btn btn-primary shrink-0" :disabled="!draft.trim()">{{ t("mem.add") }}</button>
     </form>

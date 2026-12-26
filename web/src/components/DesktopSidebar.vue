@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // Modified by ShareMyMemo (2026): display-layer group titles (zh-CN/en).
-import { reactive, watch } from "vue";
+import { computed, reactive, watch } from "vue";
 import { ui } from "../desktop";
 import type { IconName } from "../icons";
 import { groupTitle, t, tn } from "../i18n";
-import { freshTopics, store, topicsBySlug, waitingTopics } from "../store";
+import { freshTopics, store, topicsBySlug, topicTitle, waitingTopics } from "../store";
 import AppIcon from "./AppIcon.vue";
 
 /** The Mac app's sidebar: sections, topics by group, and whether the local server is running. */
@@ -33,16 +33,18 @@ const toggle = (id: string) => (collapsed.has(id) ? collapsed.delete(id) : colla
 const groupCount = (slugs: string[]) => slugs.reduce((n, s) => n + (topicsBySlug.value[s]?.count ?? 0), 0);
 
 const onMemories = () => props.route === "memories";
+/** Windows has no macOS traffic lights, so the top strip can carry the brand mark instead of sitting empty. */
+const isWindows = computed(() => typeof navigator !== "undefined" && /Windows/i.test(navigator.userAgent));
 const row = (on: boolean, muted = false) => [
-  "flex min-h-[26px] items-center justify-between gap-2 rounded-md px-2 text-[13px]",
-  on ? "bg-sidebar-on font-semibold" : muted ? "text-muted" : "",
+  "flex min-h-[26px] items-center justify-between gap-2 rounded-md px-2 text-[13px] transition-colors",
+  on ? "bg-sidebar-on font-semibold" : muted ? "text-muted hover:text-ink-2" : "hover:bg-hover",
 ];
 </script>
 
 <template>
   <aside class="flex h-full w-[232px] shrink-0 flex-col border-r border-sep bg-sidebar px-2.5 pb-3" data-chrome>
     <!-- the window's own close / minimise / zoom buttons sit at the left of this strip -->
-    <div class="flex h-[52px] shrink-0 items-center justify-end" data-tauri-drag-region>
+    <div class="flex shrink-0 items-center justify-end" :class="isWindows ? 'h-[38px]' : 'h-[52px]'" data-tauri-drag-region>
       <button
         type="button"
         class="btn btn-ghost btn-icon text-ink-2"
@@ -54,13 +56,23 @@ const row = (on: boolean, muted = false) => [
       </button>
     </div>
 
+    <a
+      v-if="isWindows"
+      href="#/home"
+      class="mb-2 flex shrink-0 items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] font-semibold tracking-[-0.01em] text-ink transition-colors hover:bg-hover"
+      data-test="sidebar-brand"
+    >
+      <img src="/logo.png" alt="" class="size-5 rounded-[6px]" />
+      ShareMyMemo
+    </a>
+
     <div class="-mx-2.5 min-h-0 flex-1 overflow-y-auto px-2.5">
       <nav :aria-label="t('nav.sections')" class="flex flex-col gap-px">
         <a
           v-for="item in nav"
           :key="item.id"
           :href="`#/${item.id}`"
-          class="flex min-h-7 items-center gap-2 rounded-md px-2 text-[13px]"
+          class="flex min-h-7 items-center gap-2 rounded-md px-2 text-[13px] transition-colors"
           :class="route === item.id ? ['font-semibold', item.id === 'memories' ? '' : 'bg-sidebar-on'] : ''"
           :aria-current="route === item.id ? 'page' : undefined"
         >
@@ -80,7 +92,7 @@ const row = (on: boolean, muted = false) => [
         <div v-for="g in store.state?.groups" :key="g.id" class="flex flex-col gap-px">
           <button
             type="button"
-            class="flex min-h-6 w-full items-center gap-1 px-2 text-left text-[11px] font-semibold text-ink-2"
+            class="flex min-h-6 w-full items-center gap-1 rounded-md px-2 text-left text-[11px] font-semibold text-ink-2 transition-colors hover:bg-hover hover:text-ink"
             :aria-expanded="!collapsed.has(g.id)"
             @click="toggle(g.id)"
           >
@@ -98,7 +110,7 @@ const row = (on: boolean, muted = false) => [
             >
               <span class="flex min-w-0 items-center gap-1.5">
                 <AppIcon v-if="topicsBySlug[slug]?.private" name="lock" :size="12" class="text-ink-2" />
-                <span class="truncate">{{ topicsBySlug[slug]?.title }}</span>
+                <span class="truncate">{{ topicTitle(slug) }}</span>
               </span>
               <span class="flex items-center gap-1.5 text-xs font-normal text-ink-2 tabular-nums">
                 <span v-if="waitingTopics.has(slug)" class="dot bg-wait" />
@@ -109,8 +121,13 @@ const row = (on: boolean, muted = false) => [
           </template>
         </div>
 
-        <button type="button" class="btn btn-link btn-sm min-h-7 self-start px-2 text-xs" @click="emit('newTopic')">
-          <AppIcon name="plus" :size="12" class="stroke-[2.4]" />{{ t("mem.newTopic") }}
+        <button
+          type="button"
+          class="mt-0.5 flex min-h-8 w-full items-center gap-2 rounded-md px-2 text-left text-[13px] font-medium text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+          data-test="new-topic"
+          @click="emit('newTopic')"
+        >
+          <AppIcon name="plus" :size="14" class="text-accent" />{{ t("mem.newTopic") }}
         </button>
       </nav>
     </div>

@@ -6,7 +6,7 @@ import {
 } from "../api";
 import { desktop } from "../desktop";
 import { t } from "../i18n";
-import { store, toast } from "../store";
+import { store, toast, topicTitle } from "../store";
 import AppIcon from "./AppIcon.vue";
 import SessionConsent from "./SessionConsent.vue";
 import SemanticSettings from "./SemanticSettings.vue";
@@ -539,7 +539,7 @@ const fmt = (n: number) => n.toLocaleString("en-US");
               :disabled="busy"
               @click="togglePrivate(tp.slug)"
             >
-              <AppIcon name="lock" :size="12" />{{ tp.title }}
+              <AppIcon name="lock" :size="12" />{{ topicTitle(tp.slug) }}
             </button>
           </div>
         </template>

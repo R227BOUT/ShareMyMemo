@@ -217,17 +217,17 @@ const revealLog = () => app.value && run(() => shell.reveal(app.value!.log));
       <section class="space-y-1.5" :aria-label="t('desk.help')">
         <h3 class="label px-1">{{ t("desk.help") }}</h3>
         <div class="card divide-y divide-sep">
-          <button type="button" class="flex w-full items-center gap-2 px-4.5 py-3 text-left font-semibold" @click="openGuide">
+          <button type="button" class="flex w-full items-center gap-2 px-4.5 py-3 text-left font-semibold transition-colors hover:bg-hover" @click="openGuide">
             <span class="flex-1">{{ t("set.openGuide") }}</span><AppIcon name="star" :size="14" class="text-muted" />
           </button>
-          <button v-if="native && app" type="button" class="flex w-full items-center gap-2 px-4.5 py-3 text-left font-semibold" @click="revealLog">
+          <button v-if="native && app" type="button" class="flex w-full items-center gap-2 px-4.5 py-3 text-left font-semibold transition-colors hover:bg-hover" @click="revealLog">
             <span class="flex-1">{{ t("desk.log") }}</span><AppIcon name="file" :size="14" class="text-muted" />
           </button>
-          <button type="button" class="flex w-full items-center gap-2 px-4.5 py-3 text-left font-semibold" data-test="feedback"
+          <button type="button" class="flex w-full items-center gap-2 px-4.5 py-3 text-left font-semibold transition-colors hover:bg-hover" data-test="feedback"
                   @click="sendFeedback">
             <span class="flex-1">{{ t("fb.send") }}</span><AppIcon name="arrowRight" :size="14" class="text-muted" />
           </button>
-          <a :href="GITHUB" target="_blank" rel="noopener" class="flex items-center gap-2 px-4.5 py-3 font-semibold">
+          <a :href="GITHUB" target="_blank" rel="noopener" class="flex items-center gap-2 px-4.5 py-3 font-semibold transition-colors hover:bg-hover">
             <span class="flex-1">{{ t("desk.github") }}</span><AppIcon name="arrowRight" :size="14" class="text-muted" />
           </a>
           <p class="px-4.5 py-3 text-xs text-muted">{{ t("set.version", { version: app?.version ?? store.state?.version ?? "" }) }}</p>

@@ -94,7 +94,7 @@ async function move() {
                 @change="onPick(r)"
               >
                 <option value="">{{ t("sort.choose") }}</option>
-                <option v-for="tp in targets" :key="tp.slug" :value="tp.slug">{{ tp.title }}</option>
+                <option v-for="tp in targets" :key="tp.slug" :value="tp.slug">{{ topicTitle(tp.slug) }}</option>
               </select>
               <span v-if="!r.topic">{{ t("sort.none") }}</span>
             </div>

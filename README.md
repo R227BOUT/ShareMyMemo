@@ -85,7 +85,7 @@ The app also installs an `openmymemo` command, which the AI apps it connects run
 
 The same app for Windows 10 and 11 (64-bit, x64).
 
-1. Download `ShareMyMemo-<version>-x64-setup.exe` (standard installer; downloads the Python environment from China mirrors on first start) from the [ShareMyMemo releases](https://github.com/R227BOUT/ShareMyMemo/releases) page and run it. It installs for your user only and doesn't ask for an administrator. It isn't signed yet, so Windows SmartScreen may say it protected your PC: click **More info**, then **Run anyway**.
+1. Download `ShareMyMemo-<version>-x64-setup.exe` (standard installer; downloads the Python environment from China mirrors on first start) from the [ShareMyMemo releases](https://github.com/R227BOUT/ShareMyMemo/releases) page and run it. The installer speaks Simplified Chinese and English, lets you pick any install folder on the **Choose Install Location** page (default `%LOCALAPPDATA%\ShareMyMemo`), and installs for your user only without asking for an administrator. Silent install with a custom folder is also supported: `ShareMyMemo-<version>-x64-setup.exe /S /D=D:\Apps\ShareMyMemo` (`/D=` must be the last argument). It isn't signed yet, so Windows SmartScreen may say it protected your PC: click **More info**, then **Run anyway**. Desktop and Start menu shortcuts use the bundled ShareMyMemo icon; the installer also refreshes Explorer's icon cache so upgrading from an older build doesn't leave the old icon behind.
 2. The first start sets up Python and the libraries ShareMyMemo runs on into `%LOCALAPPDATA%\io.github.r227bout.sharemymemo\` (via China mirrors by default, so a network connection is needed this once). After that the app starts in a couple of seconds and day-to-day memory use runs locally.
 3. The same guide connects your AI apps and brings over the memory other assistants have. Your memories live in `%USERPROFILE%\OpenMyMemo`.
 
@@ -330,6 +330,8 @@ CI=true pnpm tauri build --bundles app,dmg  # → desktop/src-tauri/target/relea
 ```
 
 Release builds sign their update files with the updater key in the repository secrets (`.github/workflows/release.yml`); without the key, add `--config '{"bundle":{"createUpdaterArtifacts":false}}'` to `pnpm tauri build`.
+
+To pull a new upstream OpenMyMemo release into this fork, run `python scripts/sync_upstream.py check` and follow [docs/UPSTREAM_SYNC.md](docs/UPSTREAM_SYNC.md): the helper creates a sync branch, merges the upstream tag, groups conflicts by ShareMyMemo's customisations, runs the tests and updates `.upstream-base.json`.
 
 To build an offline variant locally, stage the runtime and wheelhouse first and then add `offline/` to `bundle.resources`:
 

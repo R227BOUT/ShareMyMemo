@@ -106,6 +106,23 @@ def test_gemini_extension_runs_the_plugin_server_and_carries_the_instructions():
     assert not (ROOT / "GEMINI.md").exists()
 
 
+def test_windows_installer_keeps_custom_location_chinese_ui_and_fresh_shortcut_icons():
+    conf = load("desktop/src-tauri/tauri.windows.conf.json")
+    nsis = conf["bundle"]["windows"]["nsis"]
+    assert nsis["installMode"] == "currentUser"
+    assert "SimpChinese" in nsis["languages"] and "English" in nsis["languages"]
+    assert nsis["installerIcon"] == "icons/icon.ico"
+    assert nsis["uninstallerIcon"] == "icons/icon.ico"
+    assert conf["bundle"]["resources"]["icons/icon.ico"] == "icons/icon.ico"
+    hooks = ROOT / "desktop/src-tauri" / nsis["installerHooks"].removeprefix("./")
+    text = hooks.read_text()
+    assert "NSIS_HOOK_POSTINSTALL" in text
+    # Explicit icon file + shell refresh so upgrades stop showing the stale cached icon.
+    assert 'CreateShortcut "$DESKTOP\\${PRODUCTNAME}.lnk"' in text
+    assert '"$INSTDIR\\icons\\icon.ico" 0' in text
+    assert "SHChangeNotify" in text
+
+
 def test_the_mcp_registry_can_verify_the_pypi_package():
     """The registry accepts server.json only if the PyPI package's README (its description there) names it."""
     server = load("server.json")

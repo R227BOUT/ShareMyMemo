@@ -84,12 +84,28 @@ const FILTER_LABELS: Record<AppFilter, string> = {
 };
 /** Apps popular in mainland China come first; the filter tabs narrow the list to one group. */
 const filter = ref<AppFilter>("all");
+const q = ref("");
+const allApps = computed(() =>
+  (catalog.value?.apps ?? []).filter((a) => a.id !== OTHER && a.method !== "account").map(live),
+);
+const counts = computed(() => ({
+  all: allApps.value.length,
+  domestic: allApps.value.filter((a) => a.domestic).length,
+  overseas: allApps.value.filter((a) => !a.domestic).length,
+}));
 const apps = computed(() => {
-  const all = (catalog.value?.apps ?? []).filter((a) => a.id !== OTHER && a.method !== "account").map(live);
-  const domestic = all.filter((a) => a.domestic);
-  const overseas = all.filter((a) => !a.domestic);
-  return filter.value === "domestic" ? domestic : filter.value === "overseas" ? overseas : [...domestic, ...overseas];
+  const base = filter.value === "domestic" ? allApps.value.filter((a) => a.domestic)
+    : filter.value === "overseas" ? allApps.value.filter((a) => !a.domestic)
+    : [...allApps.value.filter((a) => a.domestic), ...allApps.value.filter((a) => !a.domestic)];
+  const term = q.value.trim().toLowerCase();
+  if (!term) return base;
+  return base.filter((a) => [a.name, a.id, a.note ?? ""].join(" ").toLowerCase().includes(term));
 });
+const searching = computed(() => q.value.trim().length > 0 || filter.value !== "all");
+function clearSearch() {
+  q.value = "";
+  filter.value = "all";
+}
 /** OpenMyMemo Cloud, when this installation's catalog has it. */
 const cloud = computed(() => (!SHOW_UPSTREAM_CLOUD || props.compact ? null : catalog.value?.apps.find((a) => a.method === "account") ?? null));
 const other = computed(() => catalog.value?.apps.find((a) => a.id === OTHER) ?? null);
@@ -123,13 +139,16 @@ const sections = computed<Section[]>(() => {
     custom: custom.value, other: false, empty: none ? t(mac.value ? "apps.noneFound" : "apps.noneFoundPc") : null,
   }];
   if (!props.compact || showAll.value) {
-    const showOther = filter.value === "all" && !!other.value;
+    const showOther = filter.value === "all" && !!other.value && !q.value.trim();
     if (elsewhere.value.length || showOther) {
       list.push({ id: "more", title: t("apps.more"), apps: elsewhere.value, custom: [], other: showOther, empty: null });
     }
   }
   return list;
 });
+const hasMatches = computed(() =>
+  sections.value.some((s) => s.apps.length > 0 || s.custom.length > 0 || s.other),
+);
 
 type Tone = "fresh" | "wait" | "danger" | "muted";
 function status(a: AppStatus): { text: string; tone: Tone } {
@@ -242,30 +261,50 @@ defineExpose({ addOther, disconnect, reload: load });
       {{ failed ? t("apps.loadError") : t("common.loading") }}
     </div>
 
-    <div v-if="!compact && catalog" class="seg w-fit" role="radiogroup" :aria-label="t('apps.filterLabel')">
-      <button
-        v-for="f in FILTERS"
-        :key="f"
-        type="button"
-        class="seg-item"
-        :class="{ 'is-on': filter === f }"
-        role="radio"
-        :aria-checked="filter === f"
-        @click="filter = f"
-      >
-        {{ t(FILTER_LABELS[f]) }}
-      </button>
+    <div v-if="!compact && catalog" class="flex flex-wrap items-center justify-between gap-3">
+      <div class="seg w-fit" role="radiogroup" :aria-label="t('apps.filterLabel')">
+        <button
+          v-for="f in FILTERS"
+          :key="f"
+          type="button"
+          class="seg-item"
+          :class="{ 'is-on': filter === f }"
+          role="radio"
+          :aria-checked="filter === f"
+          :data-test="`filter-${f}`"
+          @click="filter = f"
+        >
+          {{ t(FILTER_LABELS[f]) }}
+          <span class="text-[11px] font-medium opacity-55 tabular-nums">{{ counts[f] }}</span>
+        </button>
+      </div>
+      <label class="relative w-full sm:w-60">
+        <AppIcon name="search" :size="15" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
+        <input
+          v-model="q"
+          type="search"
+          class="input w-full pl-9"
+          :placeholder="t('apps.search')"
+          :aria-label="t('apps.searchLabel')"
+          data-test="apps-search"
+        />
+      </label>
+    </div>
+
+    <div v-if="catalog && !compact && searching && !hasMatches" class="card flex flex-col items-center gap-3 px-6 py-12 text-center text-sm text-muted" data-test="apps-no-match">
+      <p>{{ t("apps.noMatch") }}</p>
+      <button type="button" class="btn btn-sm" @click="clearSearch">{{ t("apps.clearSearch") }}</button>
     </div>
 
     <template v-for="(s, i) in sections" :key="s.id">
-      <section class="space-y-2">
+      <section v-if="compact || !searching || hasMatches" class="space-y-2">
         <h3 v-if="!compact" class="label px-1">{{ s.title }}</h3>
         <div class="card divide-y divide-sep overflow-hidden">
           <p v-if="s.empty" class="px-4.5 py-4 text-[13px] text-muted">{{ s.empty }}</p>
 
           <template v-for="a in s.apps" :key="a.id">
-            <div class="flex items-center gap-3 px-4.5 py-3">
-              <span class="avatar size-[34px] text-sm" :class="{ 'avatar-on': a.connected }" aria-hidden="true">{{ a.name.slice(0, 1) }}</span>
+            <div class="flex items-center gap-3 px-4.5 py-3 transition-colors hover:bg-hover">
+              <span class="avatar size-[34px] text-sm" :class="{ 'avatar-on': a.connected, 'bg-accent-soft text-accent': !a.connected && a.domestic }" aria-hidden="true">{{ a.name.slice(0, 1) }}</span>
               <div class="min-w-0 flex-1">
                 <div class="truncate font-semibold">{{ a.name }}<span v-if="a.domestic" class="ml-1.5 inline-block rounded-full bg-accent-soft px-1.5 py-px align-middle text-[10px] font-medium text-accent">{{ t("apps.domesticGroup") }}</span><span v-if="a.note" class="font-normal text-muted"> · {{ a.note }}</span></div>
                 <div class="flex items-center gap-1.5 text-[13px] text-muted">
@@ -298,7 +337,7 @@ defineExpose({ addOther, disconnect, reload: load });
           </template>
 
           <template v-for="c in s.custom" :key="c.id">
-            <div class="flex items-center gap-3 px-4.5 py-3">
+            <div class="flex items-center gap-3 px-4.5 py-3 transition-colors hover:bg-hover">
               <span class="avatar avatar-on size-[34px] text-sm" aria-hidden="true">{{ c.name.slice(0, 1) }}</span>
               <div class="min-w-0 flex-1">
                 <div class="truncate font-semibold">{{ c.name }}</div>

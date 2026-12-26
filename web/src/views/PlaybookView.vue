@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Modified by ShareMyMemo (2026): new page: built-in playbook (scenario prompts, zh-CN/en).
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, ref } from "vue";
 import AppIcon from "../components/AppIcon.vue";
 import PageHeader from "../components/PageHeader.vue";
 import { lang, t } from "../i18n";
@@ -30,6 +30,17 @@ const groups = computed(() => {
 });
 
 const shown = computed(() => groups.value.reduce((n, g) => n + g.items.length, 0));
+
+/** Brief inline confirmation on the button that was just used, in addition to the global toast. */
+const copied = ref<string | null>(null);
+let copiedTimer: number | undefined;
+async function copyItem(text: string, key: string) {
+  await copy(text);
+  copied.value = key;
+  window.clearTimeout(copiedTimer);
+  copiedTimer = window.setTimeout(() => (copied.value = null), 1800);
+}
+onBeforeUnmount(() => window.clearTimeout(copiedTimer));
 </script>
 
 <template>
@@ -102,8 +113,8 @@ const shown = computed(() => groups.value.reduce((n, g) => n + g.items.length, 0
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <span class="label">{{ t("pb.copyPrompt") }}</span>
-              <button type="button" class="btn btn-sm" data-test="copy-prompt" @click="copy(it.prompt)">
-                <AppIcon name="copy" :size="14" />{{ t("common.copy") }}
+              <button type="button" class="btn btn-sm" data-test="copy-prompt" @click="copyItem(it.prompt, `prompt-${it.id}`)">
+                <AppIcon :name="copied === `prompt-${it.id}` ? 'check' : 'copy'" :size="14" />{{ copied === `prompt-${it.id}` ? t("common.copied") : t("common.copy") }}
               </button>
             </div>
             <pre class="prompt-box" data-test="prompt">{{ it.prompt }}</pre>
@@ -112,8 +123,8 @@ const shown = computed(() => groups.value.reduce((n, g) => n + g.items.length, 0
           <div v-if="it.again" class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <span class="label">{{ t("pb.again") }}</span>
-              <button type="button" class="btn btn-sm" data-test="copy-again" @click="copy(it.again)">
-                <AppIcon name="copy" :size="14" />{{ t("common.copy") }}
+              <button type="button" class="btn btn-sm" data-test="copy-again" @click="copyItem(it.again, `again-${it.id}`)">
+                <AppIcon :name="copied === `again-${it.id}` ? 'check' : 'copy'" :size="14" />{{ copied === `again-${it.id}` ? t("common.copied") : t("common.copy") }}
               </button>
             </div>
             <pre class="prompt-box" data-test="again">{{ it.again }}</pre>
@@ -141,8 +152,8 @@ const shown = computed(() => groups.value.reduce((n, g) => n + g.items.length, 0
           </div>
           <p class="text-[13px] leading-relaxed text-muted">{{ book.rules.hint }}</p>
         </div>
-        <button type="button" class="btn btn-sm" data-test="copy-rules" @click="copy(book.rules.text)">
-          <AppIcon name="copy" :size="14" />{{ t("pb.copyRules") }}
+        <button type="button" class="btn btn-sm" data-test="copy-rules" @click="copyItem(book.rules.text, 'rules')">
+          <AppIcon :name="copied === 'rules' ? 'check' : 'copy'" :size="14" />{{ copied === 'rules' ? t("common.copied") : t("pb.copyRules") }}
         </button>
       </div>
       <pre class="prompt-box" data-test="rules-text">{{ book.rules.text }}</pre>
@@ -160,8 +171,8 @@ const shown = computed(() => groups.value.reduce((n, g) => n + g.items.length, 0
             <div class="label">{{ s.label }}</div>
             <p class="text-[13px] leading-relaxed">{{ s.text }}</p>
           </div>
-          <button type="button" class="btn btn-sm shrink-0" data-test="copy-shortcut" @click="copy(s.text)">
-            <AppIcon name="copy" :size="14" />{{ t("pb.shortcutCopy") }}
+          <button type="button" class="btn btn-sm shrink-0" data-test="copy-shortcut" @click="copyItem(s.text, `shortcut-${i}`)">
+            <AppIcon :name="copied === `shortcut-${i}` ? 'check' : 'copy'" :size="14" />{{ copied === `shortcut-${i}` ? t("common.copied") : t("pb.shortcutCopy") }}
           </button>
         </div>
       </div>

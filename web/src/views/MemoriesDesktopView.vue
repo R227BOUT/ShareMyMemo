@@ -37,7 +37,7 @@ function toggleArchived() {
   if (status.value === "archived") topic.value = null;
 }
 const title = computed(() =>
-  current.value ? current.value.title
+  current.value ? topicTitle(current.value.slug)
   : status.value === "archived" ? t("mem.archived")
   : status.value === "review" ? t("mem.reviewDue")
   : t("mac.allMemories"),
@@ -200,7 +200,7 @@ const chip = "chip min-h-[18px] px-[7px] text-[11px]";
           ref="searchInput"
           v-model="query"
           type="search"
-          class="min-h-8 w-[200px] rounded-lg bg-fill pr-2.5 pl-7 text-[13px] outline-none placeholder:text-faint focus:shadow-[0_0_0_3px_var(--color-focus)]"
+          class="min-h-8 w-[min(200px,26vw)] min-w-[120px] rounded-lg bg-fill pr-2.5 pl-7 text-[13px] outline-none transition-shadow placeholder:text-faint focus:shadow-[0_0_0_3px_var(--color-focus)]"
           :placeholder="t('mac.search')"
           :aria-label="t('mem.search')"
           :title="`${t('mac.search')} ⌘F`"
@@ -214,17 +214,17 @@ const chip = "chip min-h-[18px] px-[7px] text-[11px]";
           <AppIcon name="lock" :size="14" />{{ t("mem.privateTopic") }}
         </div>
 
-        <form v-if="status === 'active'" class="flex min-h-9 items-center gap-2 rounded-lg bg-fill pr-2 pl-3" @submit.prevent="add">
+        <form v-if="status === 'active'" class="flex min-h-9 items-center gap-2 rounded-lg bg-fill pr-2 pl-3 shadow-[0_0_0_1px_transparent] transition-shadow focus-within:bg-surface focus-within:shadow-[0_0_0_3px_var(--color-focus)]" @submit.prevent="add">
           <AppIcon name="plus" :size="14" class="stroke-[2.2] text-muted" />
           <input
             ref="draftInput"
             v-model="draft"
             type="text"
             class="min-h-[34px] min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-faint"
-            :placeholder="current ? t('mac.newIn', { topic: current.title }) : t('mac.newAuto')"
-            :aria-label="current ? t('mac.newIn', { topic: current.title }) : t('mac.newAuto')"
+            :placeholder="current ? t('mac.newIn', { topic: topicTitle(current.slug) }) : t('mac.newAuto')"
+            :aria-label="current ? t('mac.newIn', { topic: topicTitle(current.slug) }) : t('mac.newAuto')"
           />
-          <kbd class="inline-flex min-h-5 items-center rounded-[5px] bg-surface px-1.5 font-sans text-[11px] text-muted shadow-[0_0_0_1px_var(--color-line)]">{{ t("mac.return") }}</kbd>
+          <kbd class="kbd">{{ t("mac.return") }}</kbd>
         </form>
 
         <a
@@ -253,8 +253,8 @@ const chip = "chip min-h-[18px] px-[7px] text-[11px]";
             :key="m.id"
             type="button"
             :data-id="m.id"
-            class="flex w-full flex-col gap-1 rounded-lg px-3 py-[9px] text-left"
-            :class="m.id === selectedId ? 'bg-selected text-white' : 'hover:bg-hover'"
+            class="flex w-full flex-col gap-1 rounded-lg px-3 py-[9px] text-left transition-colors"
+            :class="m.id === selectedId ? 'bg-selected text-white shadow-[0_1px_3px_rgb(0_0_0/0.18)]' : 'hover:bg-hover'"
             :aria-pressed="m.id === selectedId"
             @click="selectedId = m.id"
           >

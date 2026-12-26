@@ -195,7 +195,7 @@ const rollback = (row: HistoryRow) => act(() => api.rollback(m.value.id, row.ver
                 :class="tp.slug === m.topic ? 'font-semibold' : ''"
                 role="menuitem"
                 @click="tp.slug !== m.topic && patch({ topic: tp.slug })"
-              >{{ tp.title }}</button>
+              >{{ topicTitle(tp.slug) }}</button>
             </div>
           </DropMenu>
           <span v-else class="pr-1.5">{{ topicTitle(m.topic) }}</span>
@@ -232,9 +232,9 @@ const rollback = (row: HistoryRow) => act(() => api.rollback(m.value.id, row.ver
       </div>
     </dl>
 
-    <section class="space-y-2" :aria-label="t('ins.canRead', { topic: topic?.title ?? m.topic })">
+    <section class="space-y-2" :aria-label="t('ins.canRead', { topic: topicTitle(topic?.slug ?? m.topic) })">
       <div class="flex items-baseline justify-between gap-2">
-        <h2 class="text-[11px] font-semibold text-ink-2">{{ t("ins.canRead", { topic: topic?.title ?? m.topic }) }}</h2>
+        <h2 class="text-[11px] font-semibold text-ink-2">{{ t('ins.canRead', { topic: topicTitle(topic?.slug ?? m.topic) }) }}</h2>
         <a href="#/connectors" class="text-xs font-medium text-accent hover:text-accent-hover">{{ t("ins.change") }}</a>
       </div>
       <div v-if="readers.length" class="flex flex-wrap gap-1.5">

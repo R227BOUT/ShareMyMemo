@@ -118,7 +118,7 @@ function onKey(e: KeyboardEvent) {
       <textarea v-else ref="input" v-model="draft" rows="2" class="input text-[15px]" :aria-label="t('mem.text')" @keydown="onKey" />
       <div class="flex flex-wrap items-center gap-2">
         <select v-if="!isDoc" v-model="draftTopic" class="input select w-auto max-w-full" :aria-label="t('mem.topics')">
-          <option v-for="tp in store.state?.topics" :key="tp.slug" :value="tp.slug">{{ tp.title }}</option>
+          <option v-for="tp in store.state?.topics" :key="tp.slug" :value="tp.slug">{{ topicTitle(tp.slug) }}</option>
         </select>
         <button class="btn btn-primary btn-sm" :disabled="busy || !draft.trim()" @click="save">{{ t("common.save") }}</button>
         <button class="btn btn-sm" @click="editing = false">{{ t("common.cancel") }}</button>

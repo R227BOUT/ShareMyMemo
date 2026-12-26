@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 import { api, type TidyResult, type TidyStatus } from "../api";
 import { assistantPlace, relTime, t } from "../i18n";
-import { act, store, toast } from "../store";
+import { act, store, toast, topicTitle } from "../store";
 import ModalDialog from "./ModalDialog.vue";
 
 /** Tidy up (product-design.md §17.6): estimate, run now, or set the schedule on this computer. */
@@ -55,7 +55,7 @@ async function run(dryRun: boolean) {
           <span class="text-muted">{{ t("tidy.topic") }}</span>
           <select v-model="topic" class="input select w-auto max-w-full">
             <option value="">{{ t("tidy.allTopics") }}</option>
-            <option v-for="tp in topics" :key="tp.slug" :value="tp.slug">{{ tp.title }}</option>
+            <option v-for="tp in topics" :key="tp.slug" :value="tp.slug">{{ topicTitle(tp.slug) }}</option>
           </select>
         </label>
         <label class="flex items-center gap-2">

@@ -5,7 +5,7 @@ import { api, type Brief, type Overview, type SafetyIssue, type SafetyScore } fr
 import AppIcon from "../components/AppIcon.vue";
 import PageHeader from "../components/PageHeader.vue";
 import TellBox from "../components/TellBox.vue";
-import { groupTitle, relTime, t, tn } from "../i18n";
+import { groupTitle, lang, relTime, t, tn } from "../i18n";
 import { act, store } from "../store";
 
 /**
@@ -158,7 +158,7 @@ const weekMax = computed(() => Math.max(1, ...(data.value?.activity ?? []).map((
 const weekBars = computed(() =>
   (data.value?.activity ?? []).map((d) => {
     const [y, m, day] = d.date.split("-").map(Number);
-    const label = new Date(y, m - 1, day).toLocaleDateString("en", { weekday: "short" });
+    const label = new Date(y, m - 1, day).toLocaleDateString(lang.value, { weekday: "short" });
     const scale = (n: number) => (n / weekMax.value) * (BAR_H - 4);
     return { ...d, label, reads_h: scale(d.reads), writes_h: scale(d.writes),
              tip: t("home.dayTip", { day: label, reads: tn("home.nReads", d.reads), writes: tn("home.nWrites", d.writes) }) };
@@ -255,6 +255,7 @@ function access(a: Overview["apps"][number]): string[] {
                :aria-label="`${t('home.safety')}: ${data.safety.score} · ${data.safety.level}`">
             <circle cx="42" cy="42" :r="R" fill="none" stroke="var(--color-fill)" stroke-width="8" />
             <circle cx="42" cy="42" :r="R" fill="none" :stroke="ringColor" stroke-width="8" stroke-linecap="round"
+                    class="transition-[stroke-dasharray] duration-700 ease-out"
                     :stroke-dasharray="`${(data.safety.score / 100) * CIRC} ${CIRC}`" transform="rotate(-90 42 42)" />
             <text x="42" y="48" text-anchor="middle" class="fill-ink text-[22px] font-semibold tabular-nums">
               {{ data.safety.score }}
@@ -270,7 +271,7 @@ function access(a: Overview["apps"][number]): string[] {
 
         <p v-if="!data.safety.top.length && !showChecks" class="text-sm text-muted">{{ t("home.allClear") }}</p>
         <ul v-else-if="!showChecks" class="divide-y divide-sep">
-          <li v-for="issue in data.safety.top" :key="issue.id" class="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2.5 text-sm">
+          <li v-for="issue in data.safety.top" :key="issue.id" class="-mx-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg px-2 py-2.5 text-sm transition-colors hover:bg-hover">
             <span class="w-9 shrink-0 text-[13px] font-medium text-muted tabular-nums">{{ t("home.points", { n: issue.points }) }}</span>
             <span class="min-w-[14rem] flex-1">{{ issue.message }}</span>
             <a :href="fixHref(issue)" class="btn btn-sm">{{ t(`home.fix.${issue.fix}`) }}</a>
@@ -335,7 +336,7 @@ function access(a: Overview["apps"][number]): string[] {
             <li v-for="g in data.memories.groups" :key="g.id" class="flex items-center gap-3">
               <span class="w-32 shrink-0 truncate">{{ groupTitle(g) }}</span>
               <span class="h-1.5 flex-1 rounded-full bg-fill">
-                <span class="block h-full rounded-full bg-accent" :style="{ width: `${(g.count / groupMax) * 100}%` }" />
+                <span class="block h-full rounded-full bg-accent transition-[width] duration-500 ease-out" :style="{ width: `${(g.count / groupMax) * 100}%` }" />
               </span>
               <span class="w-8 text-right text-muted tabular-nums">{{ g.count }}</span>
             </li>
@@ -354,7 +355,7 @@ function access(a: Overview["apps"][number]): string[] {
           </p>
           <ul v-else class="divide-y divide-sep">
             <li v-for="a in data.apps" :key="a.id">
-              <a :href="`#/connectors/${encodeURIComponent(a.id)}`" class="block space-y-0.5 py-2.5 hover:bg-hover">
+              <a :href="`#/connectors/${encodeURIComponent(a.id)}`" class="-mx-2 block space-y-0.5 rounded-lg px-2 py-2.5 transition-colors hover:bg-hover">
                 <span class="flex items-baseline justify-between gap-3 text-sm">
                   <span class="font-medium">{{ a.name }}</span>
                   <span class="text-[13px] text-muted">{{ t("home.lastUsed", { when: relTime(a.last_seen) }) }}</span>
@@ -381,8 +382,8 @@ function access(a: Overview["apps"][number]): string[] {
             <div v-for="d in weekBars" :key="d.date" class="flex h-full flex-col items-center justify-end gap-1" :title="d.tip"
                  role="img" :aria-label="d.tip">
               <div class="flex w-full max-w-6 flex-col justify-end gap-0.5">
-                <span v-if="d.writes" class="block w-full rounded-t-[4px] bg-wait" :style="{ height: `${d.writes_h}px` }" />
-                <span v-if="d.reads" class="block w-full bg-accent" :class="d.writes ? '' : 'rounded-t-[4px]'"
+                <span v-if="d.writes" class="block w-full rounded-t-[4px] bg-wait transition-[height] duration-500 ease-out" :style="{ height: `${d.writes_h}px` }" />
+                <span v-if="d.reads" class="block w-full bg-accent transition-[height] duration-500 ease-out" :class="d.writes ? '' : 'rounded-t-[4px]'"
                       :style="{ height: `${d.reads_h}px` }" />
               </div>
               <span class="text-[11px] text-muted">{{ d.label }}</span>

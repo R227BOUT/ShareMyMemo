@@ -101,16 +101,22 @@ const summary = computed(() => {
 
 <template>
   <section class="card space-y-3 p-5" data-test="tell">
-    <div class="space-y-0.5">
-      <h2 class="text-[15px] font-semibold">{{ t("tell.title") }}</h2>
-      <p class="text-[13px] text-muted">{{ t("tell.sub") }}</p>
+    <div class="flex items-start gap-3">
+      <span class="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-accent-soft text-accent" aria-hidden="true">
+        <AppIcon name="chat" :size="16" />
+      </span>
+      <div class="space-y-0.5">
+        <h2 class="text-[15px] font-semibold">{{ t("tell.title") }}</h2>
+        <p class="text-[13px] text-muted">{{ t("tell.sub") }}</p>
+      </div>
     </div>
     <textarea
       v-model="text"
-      class="input min-h-20 w-full resize-y bg-surface shadow-[0_0_0_1px_var(--color-line)]"
+      class="input min-h-[88px] w-full resize-y bg-surface text-[15px] leading-relaxed shadow-[0_0_0_1px_var(--color-line)]"
       :maxlength="MAX"
       :placeholder="t('tell.placeholder', { example: t(example) })"
       :aria-label="t('tell.title')"
+      aria-keyshortcuts="Meta+Enter Control+Enter"
       :disabled="busy"
       @keydown.meta.enter="runPreview"
       @keydown.ctrl.enter="runPreview"
@@ -119,6 +125,9 @@ const summary = computed(() => {
       <p class="text-[13px] text-muted" data-test="tell-where">{{ destination }}</p>
       <div class="flex items-center gap-3">
         <span v-if="text.length > MAX * 0.8" class="text-[12px] text-muted tabular-nums">{{ text.length }} / {{ MAX }}</span>
+        <span class="hidden items-center gap-1 text-[12px] text-muted lg:inline-flex" :title="t('tell.shortcutHint')">
+          <kbd class="kbd">⌘ / Ctrl</kbd><span>+</span><kbd class="kbd">Enter</kbd>
+        </span>
         <button class="btn btn-primary" :disabled="busy || !text.trim()" data-test="tell-preview" @click="runPreview">
           {{ busy && !preview ? t("tell.thinking") : t("tell.preview") }}
         </button>
@@ -137,7 +146,7 @@ const summary = computed(() => {
               <span class="chip" :class="r.op === 'archive' ? '' : 'chip-accent'">{{ t(`tell.op.${r.op}`) }}</span>
               <select v-if="r.op === 'add'" v-model="r.topic" class="chip select cursor-pointer border-0 pr-6 outline-none"
                       :aria-label="t('tell.topic')">
-                <option v-for="tp in targets" :key="tp.slug" :value="tp.slug">{{ tp.title }}</option>
+                <option v-for="tp in targets" :key="tp.slug" :value="tp.slug">{{ topicTitle(tp.slug) }}</option>
               </select>
               <span v-else-if="r.topic" class="chip">{{ t("tell.moveTo", { topic: topicTitle(r.topic) }) }}</span>
               <span v-if="r.kind">{{ t(`kind.${r.kind as Kind}`) }}</span>

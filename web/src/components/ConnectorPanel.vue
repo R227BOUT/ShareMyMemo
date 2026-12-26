@@ -147,7 +147,7 @@ function confirmRemove() {
           :aria-pressed="reads(tp.slug)"
           @click="toggleTopic(tp.slug)"
         >
-          <AppIcon v-if="tp.private" name="lock" :size="12" />{{ tp.title }}
+          <AppIcon v-if="tp.private" name="lock" :size="12" />{{ topicTitle(tp.slug) }}
         </button>
         <button
           v-for="d in store.state?.documents ?? []"

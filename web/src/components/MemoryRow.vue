@@ -6,7 +6,7 @@ import DropMenu from "./DropMenu.vue";
 import { relTime, sourceLabel, t } from "../i18n";
 import { srcLabel } from "../memoryList";
 import { SUPERSEDED, saveText, saving } from "../memorySaves";
-import { act, connectorName, store, toast } from "../store";
+import { act, connectorName, store, toast, topicTitle } from "../store";
 
 /** `freshFrom`: the app whose change to this memory is still in the digest (shows a "New" chip). */
 const props = defineProps<{ memory: Memory; showTopic?: string; freshFrom?: string }>();
@@ -148,7 +148,7 @@ const move = (topic: string) => patch({ topic });
               class="menu-item py-1 text-[13px]"
               role="menuitem"
               @click="move(tp.slug)"
-            >{{ tp.title }}</button>
+            >{{ topicTitle(tp.slug) }}</button>
           </div>
           <div class="menu-sep" />
           <button class="menu-item text-danger hover:bg-danger-soft" role="menuitem" @click="archive">

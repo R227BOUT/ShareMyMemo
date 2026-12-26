@@ -184,7 +184,7 @@ describe("ConnectApps", () => {
     const order = w.findAll(".font-semibold").map((x) => x.text()).filter((t) => /WorkBuddy|Cursor|Qoder|Zed/.test(t));
     expect(order[0]).toContain("WorkBuddy");
     expect(order[1]).toContain("Cursor");
-    const tab = (label: string) => w.findAll("button").find((b) => b.text() === label)!;
+    const tab = (label: string) => w.findAll("button").find((b) => b.text().includes(label))!;
     await tab("Popular in China").trigger("click");
     expect(w.text()).toContain("WorkBuddy");
     expect(w.text()).toContain("Qoder");

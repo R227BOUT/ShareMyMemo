@@ -1,0 +1,7 @@
+{
+  "remote": "upstream",
+  "tag": "v0.5.1",
+  "local_tag": "upstream-v0.5.1",
+  "version": "0.5.1",
+  "commit": "ba82be39c4dda60faf3d2ee95f17b1474776c3fd"
+}

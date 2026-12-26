@@ -2,7 +2,7 @@
 import { computed, ref } from "vue";
 import { api, type CloudStatus, type CloudSync } from "../api";
 import { relTime, t, tn } from "../i18n";
-import { toast } from "../store";
+import { toast, topicTitle } from "../store";
 import AppIcon from "./AppIcon.vue";
 import ModalDialog from "./ModalDialog.vue";
 
@@ -127,7 +127,7 @@ const cancelMerge = () => run(() => api.cloudSync({ on: false, delete_copy: fals
           <p v-if="!sy.private_topics.length" class="text-muted">{{ t("sync.privateNone") }}</p>
           <label v-for="topic in sy.private_topics" :key="topic.slug" class="flex items-center gap-2">
             <input type="checkbox" :checked="picks.includes(topic.slug)" @change="toggle(topic.slug)" />
-            <span>{{ topic.title }}</span>
+            <span>{{ topicTitle(topic.slug) }}</span>
           </label>
         </fieldset>
         <div class="flex justify-end gap-2 pt-1">
@@ -142,7 +142,7 @@ const cancelMerge = () => run(() => api.cloudSync({ on: false, delete_copy: fals
         <p class="text-muted">{{ t("sync.topicsHelp") }}</p>
         <label v-for="topic in sy.private_topics" :key="topic.slug" class="flex items-center gap-2">
           <input type="checkbox" :checked="picks.includes(topic.slug)" @change="toggle(topic.slug)" />
-          <span>{{ topic.title }}</span>
+          <span>{{ topicTitle(topic.slug) }}</span>
         </label>
         <div class="flex justify-end gap-2 pt-1">
           <button class="btn btn-sm" @click="dialog = null">{{ t("sync.cancel") }}</button>
