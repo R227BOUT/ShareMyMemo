@@ -31,7 +31,7 @@ describe("Playbook page", () => {
     const leave = w.get('[data-id="leave"]');
     expect(leave.get('[data-test="prompt"]').text()).toContain("【project】");
     await leave.get('[data-test="copy-prompt"]').trigger("click");
-    expect(writeText).toHaveBeenCalledWith(PLAYBOOK.en.groups[0].items[0].prompt);
+    expect(writeText).toHaveBeenCalledWith(PLAYBOOK.en.groups[0].items.find((i) => i.id === "leave")!.prompt);
     expect(store.toast?.text).toBe("Copied");
   });
 
@@ -40,9 +40,9 @@ describe("Playbook page", () => {
     w = mount(PlaybookView);
     expect(w.text()).toContain("离场交班：干到一半，准备换个新 AI 接着做");
     expect(w.text()).toContain("什么时候用");
-    expect(w.text()).toContain("复制这段话术");
+    expect(w.text()).toContain("复制这段提示词");
     expect(w.get('[data-id="leave"] [data-test="prompt"]').text()).toContain("【项目名】");
-    expect(w.get('[data-test="rules-text"]').text()).toContain("ShareMyMemo（OMM）");
+    expect(w.get('[data-test="rules-text"]').text()).toContain("ShareMyMemo（SMM）");
     // Chinese copy for the prompt, not the English one
     expect(w.get('[data-id="leave"] [data-test="prompt"]').text()).not.toContain("handoff card");
   });

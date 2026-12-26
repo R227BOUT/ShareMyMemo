@@ -1,7 +1,7 @@
 // Modified by ShareMyMemo (2026): new module: English strings added by ShareMyMemo on top of upstream i18n.ts.
 // Upstream keeps owning its own strings in i18n.ts; only ShareMyMemo-only keys live here.
 const enExtra: Record<string, string> = {
-  "nav.playbook": "Playbook",
+  "nav.playbook": "Prompt templates",
   "nav.g.common": "Memories",
   "nav.g.content": "Content",
   "nav.g.connect": "AI connections",
@@ -50,10 +50,10 @@ const enExtra: Record<string, string> = {
   "apps.clearSearch": "Clear search",
   "tell.shortcutHint": "Press ⌘ / Ctrl + Enter to preview",
   "pb.subtitle": "Copy-and-paste prompts for handing work between AIs, recalling decisions and keeping your memory tidy",
-  "pb.groupsLabel": "Scenario groups",
+  "pb.groupsLabel": "Prompt groups",
   "pb.all": "All",
   "pb.search": "Search scenarios…",
-  "pb.searchLabel": "Search scenarios",
+  "pb.searchLabel": "Search prompts",
   "pb.count": "{n} scenarios",
   "pb.when": "When to use it",
   "pb.copyPrompt": "Copy this prompt",

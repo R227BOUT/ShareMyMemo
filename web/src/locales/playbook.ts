@@ -1,4 +1,4 @@
-// ShareMyMemo (2026): built-in playbook ("场景话术中心"). The scenarios are adapted from the
+// ShareMyMemo (2026): built-in playbook ("场景提示词中心"). The scenarios are adapted from the
 // companion handbook shipped with the Chinese patch pack, structured for in-app copy & paste.
 import type { Lang } from "../i18n";
 
@@ -43,6 +43,29 @@ const en: Playbook = {
       title: "Handoffs between AIs",
       hint: "A project moving from one AI to another and back again.",
       items: [
+        {
+          id: "handoff-simple",
+          title: "The simplest one-liner: hand a project over",
+          when: "You just finished something in one AI and want the next AI to pick it up — no long checklist.",
+          prompt:
+            "Save 【project】 into ShareMyMemo so I can continue in another AI.\n- If it is a big project that needs a full handover: write it as a document titled 【project】 (background, progress so far, decisions made, next steps).\n- If it is just a small lesson or tip: store it as one memory.\nWhen done, tell me where you put it and whether anything needs my confirmation.",
+          again:
+            "You only said that in this chat — other AIs cannot see it. Please actually write it into ShareMyMemo as described (a document for a full project handover, one memory for a small lesson), then tell me when it is saved.",
+          expect:
+            "It says whether it wrote a document or a memory, under what name, and whether you need to accept something on the Changes page.",
+          tip: "Rule of thumb: big project, full handover → document; small lesson → memory.",
+        },
+        {
+          id: "takeover-simple",
+          title: "The simplest one-liner: pick it up in a new AI",
+          when: "Your first message in a new AI for a project you handed over.",
+          prompt:
+            "Read what ShareMyMemo has about 【project】 — the document and the related memories — then tell me where we left off and what the next step is, and we will continue from there.",
+          again:
+            "Do not guess from this chat. Please actually search ShareMyMemo for 【project】, read the latest document and memories, then tell me the latest decisions and the next step.",
+          expect: "It summarises the latest progress and next step, and asks whether to continue from there.",
+          tip: "Keep the same project name every time — that is how both AIs find the same record.",
+        },
         {
           id: "leave",
           title: "Leaving: hand the project over",
@@ -281,7 +304,7 @@ const en: Playbook = {
     title: "Paste these rules into your AI's custom instructions once",
     hint: "Put this in the “personal preferences / custom instructions / project rules” settings of the AIs you use most. After that, the short commands below are enough for everyday handoffs.",
     text:
-      "When a task involves my background preferences, past decisions or a project I'm working on, please use the ShareMyMemo (OMM) connected to this session. Before writing anything, decide yourself what to store and which topic it belongs in — don't make me do the technical sorting — and strictly follow these rules:\n\n1. Auto-sorting (search for duplicates first, then decide where to write):\n   1) Project progress, decided conclusions and reasons, current blockers, next steps: prefer a normal memory (project-related ones go in the “Projects” topic). If a “【project】 handoff card” already exists, read its latest text and merge into the same card, keeping unfinished items; don't create scattered duplicate notes. Keep each memory concise and understandable outside this chat; if too long, extract the key points instead of stuffing it in.\n   2) My long-term preferences, answer style and taboos: store separately in a suitable topic (usually “How to work with me”), merge duplicates first, don't mix them into the handoff card.\n   3) Systematic, longer background material, complete plans or checklists:\n      - If a matching document exists in OMM: read its latest full text first, merge only the changes, keep the other sections, submit the whole update, then clearly remind me that “it needs to be accepted on the Changes page to take effect”.\n      - If a new document is really needed: you cannot create documents through tools, and must never claim you did! Put the complete text in a code block for me and walk me through pasting it on the Documents page of OMM; once I reply that it's created, search and read it to confirm. If trimming it fits in a memory, prefer that over creating documents.\n\n2. Reading and safety:\n   4) Before any task involving project background or handoffs, actually search and read OMM's latest records (read the handoff card if there is one, and any related guide document too); don't guess from old chat memory; if nothing is found, say so plainly.\n   5) Never write passwords, keys, verification codes or bank card details into OMM; when I say “don't record this”, never write it.\n\n3. Reporting (plain words, the truth):\n   6) After every write, tell me item by item which category it falls into: ① already in effect and readable by other AIs now; ② submitted but still waiting for me to accept on the Changes page (if it isn't in effect, say so); ③ needing me to paste a new document (with full text and steps); ④ duplicate content, not written; ⑤ read or write error (with the exact error). Don't say “remembered” without actually calling the tools.",
+      "When a task involves my background preferences, past decisions or a project I'm working on, please use the ShareMyMemo (SMM) connected to this session. Before writing anything, decide yourself what to store and which topic it belongs in — don't make me do the technical sorting — and strictly follow these rules:\n\n1. Auto-sorting (search for duplicates first, then decide where to write):\n   1) Project progress, decided conclusions and reasons, current blockers, next steps: prefer a normal memory (project-related ones go in the “Projects” topic). If a “【project】 handoff card” already exists, read its latest text and merge into the same card, keeping unfinished items; don't create scattered duplicate notes. Keep each memory concise and understandable outside this chat; if too long, extract the key points instead of stuffing it in.\n   2) My long-term preferences, answer style and taboos: store separately in a suitable topic (usually “How to work with me”), merge duplicates first, don't mix them into the handoff card.\n   3) Systematic, longer background material, complete plans or checklists:\n      - If a matching document exists in SMM: read its latest full text first, merge only the changes, keep the other sections, submit the whole update, then clearly remind me that “it needs to be accepted on the Changes page to take effect”.\n      - If a new document is really needed: you cannot create documents through tools, and must never claim you did! Put the complete text in a code block for me and walk me through pasting it on the Documents page of SMM; once I reply that it's created, search and read it to confirm. If trimming it fits in a memory, prefer that over creating documents.\n\n2. Reading and safety:\n   4) Before any task involving project background or handoffs, actually search and read SMM's latest records (read the handoff card if there is one, and any related guide document too); don't guess from old chat memory; if nothing is found, say so plainly.\n   5) Never write passwords, keys, verification codes or bank card details into SMM; when I say “don't record this”, never write it.\n\n3. Reporting (plain words, the truth):\n   6) After every write, tell me item by item which category it falls into: ① already in effect and readable by other AIs now; ② submitted but still waiting for me to accept on the Changes page (if it isn't in effect, say so); ③ needing me to paste a new document (with full text and steps); ④ duplicate content, not written; ⑤ read or write error (with the exact error). Don't say “remembered” without actually calling the tools.",
   },
   shortcuts: {
     title: "After pasting the rules: short commands for every day",
@@ -293,15 +316,15 @@ const en: Playbook = {
       },
       {
         label: "Arriving at a new AI (take over)",
-        text: "By the rules, read the “【project】 handoff card” and the latest related material from OMM (including any project guide document), repeat the progress and next steps first, and act only after I confirm.",
+        text: "By the rules, read the “【project】 handoff card” and the latest related material from SMM (including any project guide document), repeat the progress and next steps first, and act only after I confirm.",
       },
       {
         label: "Back to the original AI (avoid stale memory)",
-        text: "I worked on 【project】 in another AI in between. The progress in this chat is out of date. By the rules, re-read the latest handoff card and related material in OMM, tell me what changed first, then continue.",
+        text: "I worked on 【project】 in another AI in between. The progress in this chat is out of date. By the rules, re-read the latest handoff card and related material in SMM, tell me what changed first, then continue.",
       },
       {
         label: "Quick save of something",
-        text: "Save the key points above into OMM by the rules: decide yourself whether it's a memory or a document, and report the result by the rules.",
+        text: "Save the key points above into SMM by the rules: decide yourself whether it's a memory or a document, and report the result by the rules.",
       },
     ],
   },
@@ -311,11 +334,11 @@ const zhCN: Playbook = {
   intro: {
     title: "先记住三个小习惯",
     habits: [
-      "同一个项目，永远叫同一个名字：下面话术里的【项目名】每次都填同一个，比如一直叫“年货节海报”。别这次叫“海报项目”、下次叫“年货设计”，AI 会当成两件不相干的事，交接就断了。",
+      "同一个项目，永远叫同一个名字：下面提示词里的【项目名】每次都填同一个，比如一直叫“年货节海报”。别这次叫“海报项目”、下次叫“年货设计”，AI 会当成两件不相干的事，交接就断了。",
       "走前“交班”，到后“接班”：离开一个 AI 前发一句交班话，到新 AI 先发一句接班话。这一对是进度不丢的关键。",
       "存成记忆还是文档、放哪个分类，全让 AI 自己定。你只盯它最后一句话：要你配合时，要么去「变更」页点「接受」，要么把全文粘到「文档」页新建一篇。",
     ],
-    note: "前提只有一个：你正在用的这个 AI 已经连好了 ShareMyMemo。如果它说“连不上 / 没有这个工具”，换一个连好的 AI 发同样的话就行，不是话术的问题。",
+    note: "前提只有一个：你正在用的这个 AI 已经连好了 ShareMyMemo。如果它说“连不上 / 没有这个工具”，换一个连好的 AI 发同样的话就行，不是提示词的问题。",
   },
   groups: [
     {
@@ -323,6 +346,29 @@ const zhCN: Playbook = {
       title: "交接接力",
       hint: "项目在几个 AI 之间来回切换时用。",
       items: [
+        {
+          id: "handoff-simple",
+          title: "最简单的一句：把项目交给下一个 AI（交出）",
+          when: "在一个 AI 里做完一段，想换另一个接着做，不想背一长串要求。",
+          prompt:
+            "把【项目名】写进 ShareMyMemo，方便我换个 AI 接着做。\n- 如果是大项目、需要完整交接的：写成一篇文档，标题就叫【项目名】，把背景、现在做到哪、定过的结论、下一步都写进去。\n- 如果是小经验、小教训：存成一条记忆就行。\n写好后告诉我存在哪、有没有需要我确认的。",
+          again:
+            "你只是在这里说了一遍，别的 AI 看不到。请真的按上面说的写进 ShareMyMemo（大项目写成文档，小经验存一条记忆），写完告诉我。",
+          expect:
+            "它会说清楚是写了文档还是存了记忆、放在哪，以及有没有需要你去「变更确认」页点接受的内容。",
+          tip: "一句话规则：大项目要完整交接 → 写成文档；小经验小教训 → 存成记忆。",
+        },
+        {
+          id: "takeover-simple",
+          title: "最简单的一句：换个 AI 接着做（接续）",
+          when: "打开一个新的 AI，想让它接着之前的项目继续。",
+          prompt:
+            "读取 ShareMyMemo 里关于【项目名】的文档和记忆，先告诉我做到哪了、下一步该做什么，然后我们接着做。",
+          again:
+            "别凭这段聊天猜。请真的去 ShareMyMemo 搜【项目名】，把最新的文档和相关记忆读一遍，再告诉我最新的结论和下一步。",
+          expect: "它会复述最新进度和下一步，问你从哪继续。",
+          tip: "每次都用同一个项目名，两个 AI 才能找到同一份记录。",
+        },
         {
           id: "leave",
           title: "离场交班：干到一半，准备换个新 AI 接着做",
@@ -558,7 +604,7 @@ const zhCN: Playbook = {
     title: "把“规矩”贴进 AI 的自定义指令（贴一次长期管用）",
     hint: "贴进你常用 AI 的「个人偏好 / 自定义指令 / 项目规则」设置里。贴好以后，日常交接只要发下面的短口令就够了。",
     text:
-      "当任务涉及我的背景偏好、历史决策或正在做的项目时，请使用当前会话已连接的 ShareMyMemo（OMM）。你每次准备写入内容前，先自己判断该存成什么、放在哪个分类，不要让我替你做技术分类，并严格遵守以下规则：\n\n一、自动分流判断（先搜索查重，再决定写哪）：\n1. 项目实时进度、拍板的决定和原因、当前卡点、下一步：优先写普通记忆（项目相关的放“项目”分类）。如果已有“【项目名】交接卡”，先读最新原文再合并更新同一张卡，保留还没做完的旧事项，不重复新建零散小条。单条记忆保持精简、脱离当前聊天也能看懂，太长就提炼重点，不要硬塞超长内容。\n2. 我的长期偏好、回答风格、协作禁忌：单独存到合适的分类（一般放“如何与我协作”），先查重合并，不要混进项目交接卡里。\n3. 成体系、较长的背景资料、完整方案或规范清单：\n   - 如果 OMM 已有对应的文档：先读取最新全文，只合并改动部分并保留其他章节，提交整篇更新，然后明确提醒我“需要去「变更」页点接受才生效”。\n   - 如果判断需要新建一篇新文档：注意你不能通过工具新建文档，绝不能假称已建好！请把完整全文放在代码框里给我，并一步步教我在 OMM「文档」页粘贴新建；等我回复建好了，你再去搜索读一遍确认。内容精简后就能放进记忆的，优先精简写记忆，别滥建文档。\n\n二、读取与安全：\n4. 开始涉及项目背景或交接的任务前，先实际搜索/读取 OMM 最新记录（有交接卡就读交接卡，有相关说明书文档也一并读），不要凭聊天里的旧印象猜测；搜不到就直说，不要编。\n5. 不把密码、密钥、验证码、银行卡信息写进 OMM；我明确说“这段别记”时绝不写入。\n\n三、汇报口径（说人话、说实话）：\n6. 每次写入后逐项告诉我结果属于哪一类：① 已经直接生效、别的 AI 现在能读到；② 已提交但还需要我去「变更」页点“接受”（没说生效就是没说生效）；③ 需要我手动粘贴新建文档（附全文和步骤）；④ 已有重复内容未写入；⑤ 读取或写入报错（附错误原话）。不要嘴上说“记住了”却没实际调用工具。",
+      "当任务涉及我的背景偏好、历史决策或正在做的项目时，请使用当前会话已连接的 ShareMyMemo（SMM）。你每次准备写入内容前，先自己判断该存成什么、放在哪个分类，不要让我替你做技术分类，并严格遵守以下规则：\n\n一、自动分流判断（先搜索查重，再决定写哪）：\n1. 项目实时进度、拍板的决定和原因、当前卡点、下一步：优先写普通记忆（项目相关的放“项目”分类）。如果已有“【项目名】交接卡”，先读最新原文再合并更新同一张卡，保留还没做完的旧事项，不重复新建零散小条。单条记忆保持精简、脱离当前聊天也能看懂，太长就提炼重点，不要硬塞超长内容。\n2. 我的长期偏好、回答风格、协作禁忌：单独存到合适的分类（一般放“如何与我协作”），先查重合并，不要混进项目交接卡里。\n3. 成体系、较长的背景资料、完整方案或规范清单：\n   - 如果 SMM 已有对应的文档：先读取最新全文，只合并改动部分并保留其他章节，提交整篇更新，然后明确提醒我“需要去「变更」页点接受才生效”。\n   - 如果判断需要新建一篇新文档：注意你不能通过工具新建文档，绝不能假称已建好！请把完整全文放在代码框里给我，并一步步教我在 SMM「文档」页粘贴新建；等我回复建好了，你再去搜索读一遍确认。内容精简后就能放进记忆的，优先精简写记忆，别滥建文档。\n\n二、读取与安全：\n4. 开始涉及项目背景或交接的任务前，先实际搜索/读取 SMM 最新记录（有交接卡就读交接卡，有相关说明书文档也一并读），不要凭聊天里的旧印象猜测；搜不到就直说，不要编。\n5. 不把密码、密钥、验证码、银行卡信息写进 SMM；我明确说“这段别记”时绝不写入。\n\n三、汇报口径（说人话、说实话）：\n6. 每次写入后逐项告诉我结果属于哪一类：① 已经直接生效、别的 AI 现在能读到；② 已提交但还需要我去「变更」页点“接受”（没说生效就是没说生效）；③ 需要我手动粘贴新建文档（附全文和步骤）；④ 已有重复内容未写入；⑤ 读取或写入报错（附错误原话）。不要嘴上说“记住了”却没实际调用工具。",
   },
   shortcuts: {
     title: "贴好规矩后，日常只发这几句短口令",
@@ -570,15 +616,15 @@ const zhCN: Playbook = {
       },
       {
         label: "到新 AI 发（接班）",
-        text: "按规矩从 OMM 读取“【项目名】交接卡”和相关最新资料（有相关项目说明书文档也一起读），先复述进度和下一步，我确认了再动手。",
+        text: "按规矩从 SMM 读取“【项目名】交接卡”和相关最新资料（有相关项目说明书文档也一起读），先复述进度和下一步，我确认了再动手。",
       },
       {
         label: "回原来的 AI 发（防老印象）",
-        text: "我中间在别的 AI 做过【项目名】了。你聊天里的进度已过时，按规矩重新去读 OMM 最新交接卡和相关资料，先说清哪里变了再继续。",
+        text: "我中间在别的 AI 做过【项目名】了。你聊天里的进度已过时，按规矩重新去读 SMM 最新交接卡和相关资料，先说清哪里变了再继续。",
       },
       {
         label: "随手存一段内容",
-        text: "把刚才这段重点按规矩存进 OMM，存成记忆还是写进文档你自己判断，按规矩汇报结果。",
+        text: "把刚才这段重点按规矩存进 SMM，存成记忆还是写进文档你自己判断，按规矩汇报结果。",
       },
     ],
   },
