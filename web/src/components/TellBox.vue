@@ -23,6 +23,9 @@ const rows = ref<Row[]>([]);
 const done = ref<TellApplied | null>(null);
 const assistant = ref<AssistantStatus | null>(null);
 const example = EXAMPLES[new Date().getDate() % EXAMPLES.length];
+const useExample = (key: string) => {
+  text.value = t(key);
+};
 
 onMounted(async () => {
   try {
@@ -121,6 +124,17 @@ const summary = computed(() => {
       @keydown.meta.enter="runPreview"
       @keydown.ctrl.enter="runPreview"
     />
+    <!-- ShareMyMemo (2026): clickable examples so a first-time user knows what to say -->
+    <div v-if="!text.trim() && !preview" class="flex flex-wrap items-center gap-1.5" data-test="tell-examples">
+      <span class="text-[12px] text-muted">{{ t("tell.tryExample") }}</span>
+      <button
+        v-for="key in EXAMPLES"
+        :key="key"
+        type="button"
+        class="chip cursor-pointer transition-colors hover:bg-fill-strong"
+        @click="useExample(key)"
+      >{{ t(key) }}</button>
+    </div>
     <div class="flex flex-wrap items-center justify-between gap-2">
       <p class="text-[13px] text-muted" data-test="tell-where">{{ destination }}</p>
       <div class="flex items-center gap-3">
@@ -134,8 +148,22 @@ const summary = computed(() => {
       </div>
     </div>
 
-    <!-- the preview: nothing is saved until Save -->
-    <div v-if="preview" class="space-y-3 border-t border-sep pt-3" data-test="tell-changes">
+    <!-- the preview: nothing is saved until Save (slide-over drawer on the right) -->
+    <div v-if="preview" class="modal-overlay fixed inset-0 z-30 bg-overlay backdrop-blur-[1px]" @click.self="discard" />
+    <div
+      v-if="preview"
+      class="fixed top-0 right-0 bottom-0 z-40 flex w-[min(460px,94vw)] flex-col gap-3 overflow-y-auto border-l border-line bg-surface p-5 shadow-[-18px_0_50px_rgb(0_0_0/0.25)]"
+      data-test="tell-changes"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="t('tell.preview')"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-[15px] font-semibold">{{ t("tell.drawerTitle") }}</h3>
+        <button type="button" class="btn btn-filled btn-icon size-7 min-h-7 rounded-full" :aria-label="t('common.close')" @click="discard">
+          <AppIcon name="x" :size="13" />
+        </button>
+      </div>
       <p v-if="preview.note" class="flex items-center gap-1.5 text-[13px]"><AppIcon name="info" :size="14" />{{ preview.note }}</p>
       <p v-if="!rows.length" class="text-sm text-muted">{{ t("tell.noChanges") }}</p>
       <ul v-else class="divide-y divide-sep rounded-xl shadow-[0_0_0_1px_var(--color-line)]">
@@ -143,7 +171,7 @@ const summary = computed(() => {
           <input v-model="r.tick" type="checkbox" class="check mt-1" :aria-label="t(`tell.op.${r.op}`)" />
           <div class="min-w-0 flex-1 space-y-1.5">
             <div class="flex flex-wrap items-center gap-1.5 text-xs text-muted">
-              <span class="chip" :class="r.op === 'archive' ? '' : 'chip-accent'">{{ t(`tell.op.${r.op}`) }}</span>
+              <span class="chip font-semibold" :class="r.op === 'add' ? 'chip-accent' : r.op === 'update' ? 'chip-wait' : 'bg-danger-soft text-danger-ink'">{{ t(`tell.op.${r.op}`) }}</span>
               <select v-if="r.op === 'add'" v-model="r.topic" class="chip select cursor-pointer border-0 pr-6 outline-none"
                       :aria-label="t('tell.topic')">
                 <option v-for="tp in targets" :key="tp.slug" :value="tp.slug">{{ topicTitle(tp.slug) }}</option>
@@ -167,7 +195,7 @@ const summary = computed(() => {
       <p v-if="stale" class="flex items-center gap-1.5 text-[13px] text-wait-ink" data-test="tell-stale">
         <AppIcon name="warning" :size="13" />{{ t("tell.stale") }}
       </p>
-      <div class="flex flex-wrap justify-end gap-2">
+      <div class="mt-auto flex flex-wrap justify-end gap-2 pt-2">
         <button class="btn" :disabled="busy" @click="discard">{{ t("common.cancel") }}</button>
         <button class="btn btn-primary" :disabled="busy || stale || !ticked.length" data-test="tell-save" @click="save">
           {{ tn("tell.save", ticked.length) }}

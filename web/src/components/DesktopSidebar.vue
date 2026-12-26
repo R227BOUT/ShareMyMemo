@@ -32,6 +32,17 @@ watch(collapsed, (v) => {
 const toggle = (id: string) => (collapsed.has(id) ? collapsed.delete(id) : collapsed.add(id));
 const groupCount = (slugs: string[]) => slugs.reduce((n, s) => n + (topicsBySlug.value[s]?.count ?? 0), 0);
 
+/** ShareMyMemo (2026): nav sections with plain names — common / content / connections / more. */
+const NAV_GROUPS: { id: string; labelKey: string; ids: string[] }[] = [
+  { id: "common", labelKey: "nav.g.common", ids: ["welcome", "home", "memories"] },
+  { id: "content", labelKey: "nav.g.content", ids: ["documents", "changes", "context"] },
+  { id: "connect", labelKey: "nav.g.connect", ids: ["connectors", "playbook", "import"] },
+  { id: "more", labelKey: "nav.g.more", ids: ["activity", "about"] },
+];
+const navGroups = computed(() =>
+  NAV_GROUPS.map((g) => ({ id: g.id, label: t(g.labelKey), items: g.ids.map((id) => props.nav.find((n) => n.id === id)).filter((n): n is NavItem => !!n) }))
+    .filter((g) => g.items.length > 0),
+);
 const onMemories = () => props.route === "memories";
 /** Windows has no macOS traffic lights, so the top strip can carry the brand mark instead of sitting empty. */
 const isWindows = computed(() => typeof navigator !== "undefined" && /Windows/i.test(navigator.userAgent));
@@ -79,19 +90,22 @@ const row = (on: boolean, muted = false) => [
         <kbd class="kbd">⌘K</kbd>
       </button>
       <nav :aria-label="t('nav.sections')" class="flex flex-col gap-px">
-        <a
-          v-for="item in nav"
-          :key="item.id"
-          :href="`#/${item.id}`"
-          class="flex min-h-7 items-center gap-2 rounded-md px-2 text-[13px] transition-colors"
-          :class="route === item.id ? ['font-semibold', item.id === 'memories' ? '' : 'bg-sidebar-on'] : ''"
-          :aria-current="route === item.id ? 'page' : undefined"
-        >
-          <AppIcon :name="item.icon" class="text-accent" />
-          <span class="flex-1">{{ item.label }}</span>
-          <span v-if="item.badge && item.alert" class="badge min-h-[18px] text-[11px]">{{ item.badge }}</span>
-          <span v-else-if="item.badge" class="text-xs font-normal text-ink-2 tabular-nums">{{ item.badge }}</span>
-        </a>
+        <template v-for="g in navGroups" :key="g.id">
+          <div class="mt-2.5 mb-0.5 px-2 text-[11px] font-semibold tracking-[0.04em] text-faint first:mt-0">{{ g.label }}</div>
+          <a
+            v-for="item in g.items"
+            :key="item.id"
+            :href="`#/${item.id}`"
+            class="flex min-h-7 items-center gap-2 rounded-md px-2 text-[13px] transition-colors"
+            :class="route === item.id ? ['font-semibold', item.id === 'memories' ? '' : 'bg-sidebar-on'] : ''"
+            :aria-current="route === item.id ? 'page' : undefined"
+          >
+            <AppIcon :name="item.icon" class="text-accent" />
+            <span class="flex-1">{{ item.label }}</span>
+            <span v-if="item.badge && item.alert" class="badge min-h-[18px] text-[11px]">{{ item.badge }}</span>
+            <span v-else-if="item.badge" class="text-xs font-normal text-ink-2 tabular-nums">{{ item.badge }}</span>
+          </a>
+        </template>
       </nav>
 
       <nav :aria-label="t('mem.topics')" class="mt-3.5 flex flex-col gap-1.5">

@@ -2,6 +2,10 @@
 // Upstream keeps owning its own strings in i18n.ts; only ShareMyMemo-only keys live here.
 const enExtra: Record<string, string> = {
   "nav.playbook": "Playbook",
+  "nav.g.common": "Common",
+  "nav.g.content": "Content",
+  "nav.g.connect": "AI connections",
+  "nav.g.more": "More",
   "lang.label": "Language",
   "lang.auto": "Auto (system)",
   "lang.help": "Interface language. Server messages follow the same choice.",
@@ -17,6 +21,8 @@ const enExtra: Record<string, string> = {
   "set.checkUpdates": "Check for updates / open releases (GitHub)",
   "set.checkNow": "Check for updates now",
   "desk.upToDate": "You're on the latest version",
+  "tell.tryExample": "Try saying:",
+  "tell.drawerTitle": "Review changes to save",
   "cmd.label": "Command palette",
   "cmd.placeholder": "Search memories, pages or actions…",
   "cmd.placeholderShort": "Search or jump to…",
