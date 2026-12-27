@@ -91,4 +91,32 @@ describe("Settings in the app", () => {
     await flushPromises();
     expect(shell.setBriefTime).toHaveBeenCalledWith("07:30");
   });
+
+  it("shows that a check is running instead of a button that looks dead", async () => {
+    // ShareMyMemo (2026): the command's answer is a dialog seconds away; the button says it is looking until
+    // then, and a second click can't start a second check.
+    let finish: () => void = () => {};
+    shell.checkForUpdates.mockImplementationOnce(() => new Promise<undefined>((resolve) => { finish = () => resolve(undefined); }));
+    const w = mount(SettingsSheet, {
+      global: { stubs: { ApprovalSwitch: true, AssistantSettings: true, CloudSettings: true, ModalDialog: { template: "<div><slot /></div>" } } },
+    });
+    await flushPromises();
+    const button = w.get('[data-test="check-now"]');
+    expect(button.text()).toContain("Check Now");
+    expect((button.element as HTMLButtonElement).disabled).toBe(false);
+
+    await button.trigger("click");
+    expect(button.attributes("aria-busy")).toBe("true");
+    expect((button.element as HTMLButtonElement).disabled).toBe(true);
+    expect(button.text()).toContain("Checking…");
+    expect(button.find(".spinner").exists()).toBe(true);
+
+    await button.trigger("click"); // a second click while the first is pending does nothing
+    expect(shell.checkForUpdates).toHaveBeenCalledTimes(1);
+
+    finish();
+    await flushPromises();
+    expect(button.attributes("aria-busy")).toBe("false");
+    expect(button.text()).toContain("Check Now");
+  });
 });

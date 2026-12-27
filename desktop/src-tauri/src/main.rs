@@ -456,7 +456,8 @@ fn set_china_mirrors(shared: tauri::State<Arc<Shared>>, enabled: bool) -> Result
 
 /// "Check Now" in Settings, like "Check for Updates…" in the menus: the answer comes as a dialog.
 #[tauri::command]
-fn check_for_updates(shared: tauri::State<Arc<Shared>>) {
+fn check_for_updates(app: AppHandle, shared: tauri::State<Arc<Shared>>) {
+    checking_updates(&app);
     shared.check_now.store(true, Ordering::SeqCst);
 }
 
@@ -1169,6 +1170,27 @@ fn set_update_item(app: &AppHandle, label: &str, enabled: bool) {
     }
 }
 
+/// ShareMyMemo (2026): a check asked for by hand says so from the moment it starts. Before, clicking
+/// "Check for Updates…" changed nothing on screen until the dialog appeared seconds later — nothing to see,
+/// nothing to tell a slow network from a dead menu item. Shown only when nothing newer is on offer yet:
+/// once an update is found, that item becomes "Install …" and stays that way.
+fn checking_updates(app: &AppHandle) {
+    let shared = app.state::<Arc<Shared>>();
+    if shared.update.lock().unwrap().is_some() {
+        return;
+    }
+    set_update_item(app, &tr("正在检查更新…", "Checking for updates…"), false);
+}
+
+/// Put the menu item back to what it should say when a check ends without an update to offer.
+fn updates_checked(app: &AppHandle) {
+    let shared = app.state::<Arc<Shared>>();
+    if shared.update.lock().unwrap().is_some() {
+        return;
+    }
+    set_update_item(app, &tr("检查更新…", "Check for Updates…"), true);
+}
+
 fn dialog_on_window(app: &AppHandle, title: &str, message: &str) -> tauri_plugin_dialog::MessageDialogBuilder<tauri::Wry> {
     let builder = app.dialog().message(message).title(title);
     match main_window(app).filter(|w| w.is_visible().unwrap_or(false)) {
@@ -1185,15 +1207,35 @@ fn ask_install(app: &AppHandle) {
         return;
     }
     let notes = updates::summary(update.body.as_deref().unwrap_or(""), 700);
-    let message = format!(
-        "You have {}.{}\n\nInstall it now? ShareMyMemo restarts; your memory folder and the AI apps you connected aren't touched.",
-        update.current_version,
-        if notes.is_empty() { String::new() } else { format!(" What's new:\n\n{notes}") }
-    );
+    // ShareMyMemo (2026): this dialog follows the system language like the menus and tray do. It used to be
+    // English only, in a Chinese build (`tr(zh, en)`), and the release notes came from CHANGELOG in English.
+    let message = if wants_chinese() {
+        format!(
+            "你现在用的是 {}。{}\n\n现在更新吗？更新会重启 ShareMyMemo；你的记忆文件夹和已连接的 AI 应用都不会被改动。",
+            update.current_version,
+            if notes.is_empty() { String::new() } else { format!(" 这次改了什么：\n\n{notes}") }
+        )
+    } else {
+        format!(
+            "You have {}.{}\n\nInstall it now? ShareMyMemo restarts; your memory folder and the AI apps you connected aren't touched.",
+            update.current_version,
+            if notes.is_empty() { String::new() } else { format!(" What's new:\n\n{notes}") }
+        )
+    };
     use tauri_plugin_dialog::{MessageDialogButtons, MessageDialogKind};
-    let yes = dialog_on_window(app, &format!("ShareMyMemo {} is available", update.version), &message)
-        .buttons(MessageDialogButtons::OkCancelCustom("Install and Restart".into(), "Later".into()))
-        .blocking_show();
+    let yes = dialog_on_window(
+        app,
+        &tr(
+            &format!("ShareMyMemo {} 可以更新了", update.version),
+            &format!("ShareMyMemo {} is available", update.version),
+        ),
+        &message,
+    )
+    .buttons(MessageDialogButtons::OkCancelCustom(
+        tr("现在更新并重启", "Install and Restart").into(),
+        tr("以后再说", "Later").into(),
+    ))
+    .blocking_show();
     if yes {
         set_update_item(app, &tr("正在下载更新…", "Downloading the update…"), false);
         let problem = updates::install(app, &update);
@@ -1201,11 +1243,17 @@ fn ask_install(app: &AppHandle) {
         set_update_item(app, &tr(&format!("安装 ShareMyMemo {}…", update.version), &format!("Install ShareMyMemo {}…", update.version)), true);
         let open = dialog_on_window(
             app,
-            "ShareMyMemo couldn't be updated",
-            &format!("{problem}\n\nYou can download ShareMyMemo {} from its release page instead.", update.version),
+            &tr("ShareMyMemo 更新失败", "ShareMyMemo couldn't be updated"),
+            &tr(
+                &format!("{problem}\n\n你可以到项目的 Release 页面手动下载 ShareMyMemo {}。", update.version),
+                &format!("{problem}\n\nYou can download ShareMyMemo {} from its release page instead.", update.version),
+            ),
         )
         .kind(MessageDialogKind::Warning)
-        .buttons(MessageDialogButtons::OkCancelCustom("Open Release Page".into(), "Close".into()))
+        .buttons(MessageDialogButtons::OkCancelCustom(
+            tr("打开 Release 页面", "Open Release Page").into(),
+            tr("关闭", "Close").into(),
+        ))
         .blocking_show();
         if open {
             if let Ok(url) = Url::parse(updates::RELEASES) {
@@ -1229,11 +1277,14 @@ fn check_updates_loop(app: AppHandle, automatic: bool) {
         let due = automatic && Instant::now() >= next && shared.settings.lock().unwrap().check_updates;
         if (asked || due) && !shared.installing.load(Ordering::SeqCst) {
             next = Instant::now() + updates::EVERY;
+            if asked {
+                checking_updates(&app);  // "Checking for updates…", so a click always shows something
+            }
             use tauri_plugin_dialog::MessageDialogKind;
             match updates::check(&app) {
                 updates::Check::Available(update) => {
                     let new = offered.insert(update.version.clone());
-                    set_update_item(&app, &format!("Install ShareMyMemo {}…", update.version), true);
+                    set_update_item(&app, &format!("安装 ShareMyMemo {}…", update.version), true);
                     let found = update.version.clone();
                     *shared.update.lock().unwrap() = Some(*update);
                     let window_open = main_window(&app).is_some_and(|w| w.is_visible().unwrap_or(false));
@@ -1243,23 +1294,45 @@ fn check_updates_loop(app: AppHandle, automatic: bool) {
                         let _ = app
                             .notification()
                             .builder()
-                            .title(format!("ShareMyMemo {found} is available"))
-                            .body(format!("Install it from ShareMyMemo's menu in {MENU_PLACE}."))
+                            .title(&tr(
+                                &format!("ShareMyMemo {found} 可以更新了"),
+                                &format!("ShareMyMemo {found} is available"),
+                            ))
+                            .body(&tr(
+                                &format!("从 ShareMyMemo 的菜单里选择安装（{MENU_PLACE}）。"),
+                                &format!("Install it from ShareMyMemo's menu in {MENU_PLACE}."),
+                            ))
                             .show();
                     }
                 }
                 updates::Check::Current => {
+                    updates_checked(&app);
                     if asked {
-                        dialog_on_window(&app, "ShareMyMemo is up to date", &format!("{version} is the latest version."))
-                            .blocking_show();
+                        dialog_on_window(
+                            &app,
+                            &tr("已是最新版本", "ShareMyMemo is up to date"),
+                            &tr(
+                                &format!("{version} 已经是最新版本。"),
+                                &format!("{version} is the latest version."),
+                            ),
+                        )
+                        .blocking_show();
                     }
                 }
                 updates::Check::Failed(e) => {
+                    updates_checked(&app);
                     eprintln!("OpenMyMemo: couldn't check for updates: {e}");
                     if asked {
-                        dialog_on_window(&app, "ShareMyMemo couldn't check for updates", &format!("{e}\n\nCheck your internet connection and try again."))
-                            .kind(MessageDialogKind::Warning)
-                            .blocking_show();
+                        dialog_on_window(
+                            &app,
+                            &tr("检查更新失败", "ShareMyMemo couldn't check for updates"),
+                            &tr(
+                                &format!("{e}\n\n请检查网络连接后再试一次。"),
+                                &format!("{e}\n\nCheck your internet connection and try again."),
+                            ),
+                        )
+                        .kind(MessageDialogKind::Warning)
+                        .blocking_show();
                     }
                 }
             }
@@ -1275,6 +1348,7 @@ fn on_update_item(app: &AppHandle) {
         let handle = app.clone();
         std::thread::spawn(move || ask_install(&handle));
     } else {
+        checking_updates(app);
         shared.check_now.store(true, Ordering::SeqCst);
     }
 }

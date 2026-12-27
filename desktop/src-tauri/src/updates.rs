@@ -66,16 +66,27 @@ pub fn install(app: &AppHandle, update: &Update) -> String {
 
 /// What's new, for the dialog: the release notes as plain lines (the changelog's Markdown without its
 /// emphasis and links), cut at `max` characters.
+// ShareMyMemo (2026): headings, tables and rules are skipped. Release notes written in Markdown for the web page
+// used to come out as "## 这次改了什么", "| 系统 | 文件 |" and "---" in the dialog; a reader sees a wall of pipes.
 pub fn summary(notes: &str, max: usize) -> String {
     let mut text = String::new();
-    for line in notes.lines().map(str::trim).filter(|l| !l.is_empty()) {
-        let line = line.trim_start_matches(['-', '*', ' ']).replace("**", "").replace('`', "");
+    for raw in notes.lines().map(str::trim) {
+        if raw.is_empty() || raw.starts_with('#') || raw.starts_with('|') || raw.starts_with("```") {
+            continue;
+        }
+        if raw.chars().all(|c| c == '-' || c == '*' || c == '=' || c == ' ' || c == '_') {
+            continue;  // a rule (---, ===)
+        }
+        let line = raw.trim_start_matches(['-', '*', ' ']).replace("**", "").replace('`', "");
         let line = unlink(&line);
+        if line.trim().is_empty() {
+            continue;
+        }
         if !text.is_empty() {
             text.push('\n');
         }
         text.push_str("• ");
-        text.push_str(&line);
+        text.push_str(line.trim());
     }
     if text.chars().count() <= max {
         return text;
@@ -110,5 +121,25 @@ mod tests {
         assert_eq!(summary(notes, 12), "• The app o…");
         assert_eq!(summary("", 100), "");
         assert_eq!(unlink("[a](b) and [c] (d) [e](f"), "a and [c] (d) [e](f");
+    }
+
+    #[test]
+    fn markdown_written_for_the_web_page_reads_as_notes() {
+        // ShareMyMemo (2026): the dialog gets the release body as it was written for GitHub, tables included.
+        let notes = "ShareMyMemo 1.0.3（基于上游 OpenMyMemo v0.5.1）\n\n\
+                     **这次改了什么**\n\n\
+                     1. 更新提示改成中文。\n\
+                     2. 检查更新时显示进度。\n\n\
+                     | 系统 | 文件 |\n\
+                     | --- | --- |\n\
+                     | Windows | setup.exe |\n\n\
+                     ---\n\n\
+                     [完整改动](https://github.com/R227BOUT/ShareMyMemo/blob/main/CHANGELOG.md)";
+        let text = summary(notes, 500);
+        assert!(!text.contains('|'), "table rows are not notes: {text}");
+        assert!(!text.contains('#'), "headings are not notes: {text}");
+        assert!(!text.contains("---"), "rules are not notes: {text}");
+        assert!(text.contains("• 1. 更新提示改成中文。"), "{text}");
+        assert!(text.contains("• 完整改动"), "{text}");
     }
 }

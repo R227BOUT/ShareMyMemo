@@ -49,11 +49,19 @@ watch(
   { immediate: true },
 );
 
+// ShareMyMemo (2026): a new token takes a moment and replaces the old one; the button says so while it runs.
+const rotating = ref(false);
 async function rotate() {
-  const res = await act(() => api.rotate(c.value.id));
-  if (res) {
-    snippets.value = res.snippets;
-    token.value = res.token;
+  if (rotating.value) return;
+  rotating.value = true;
+  try {
+    const res = await act(() => api.rotate(c.value.id));
+    if (res) {
+      snippets.value = res.snippets;
+      token.value = res.token;
+    }
+  } finally {
+    rotating.value = false;
   }
 }
 
@@ -113,7 +121,7 @@ function confirmRemove() {
 
     <div class="flex flex-wrap items-center justify-between gap-3 px-4.5 py-3.5">
       <div class="min-w-0 space-y-0.5">
-        <div class="font-semibold">{{ t("con.write") }}</div>
+        <h3 class="section-title">{{ t("con.write") }}</h3>
         <p class="text-[13px] text-muted">{{ t(`con.writeHelp.${c.write}`) }}</p>
       </div>
       <div class="seg" role="radiogroup" :aria-label="t('con.write')">
@@ -133,7 +141,7 @@ function confirmRemove() {
     <div class="space-y-2.5 px-4.5 py-3.5">
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0 space-y-0.5">
-          <div class="font-semibold">{{ t("con.read") }}</div>
+          <h3 class="section-title">{{ t("con.read") }}</h3>
           <p class="text-[13px] text-muted">{{ t("con.readCount", { n: seenCount, total: topicCount }) }}</p>
         </div>
         <button v-if="c.read_topics !== 'all'" class="btn btn-link btn-sm" @click="readAll">{{ t("con.selectAll") }}</button>
@@ -165,12 +173,12 @@ function confirmRemove() {
     </div>
 
     <div v-if="builtIn" class="space-y-0.5 px-4.5 py-3.5">
-      <div class="font-semibold">{{ t("con.includePrivate") }}</div>
+      <h3 class="section-title">{{ t("con.includePrivate") }}</h3>
       <p class="text-[13px] text-muted">{{ t("con.assistantPrivate", { where: assistantPlace() }) }}</p>
     </div>
     <div v-else class="flex items-center justify-between gap-4 px-4.5 py-3.5">
       <div class="min-w-0 space-y-0.5">
-        <div class="font-semibold">{{ t("con.includePrivate") }}</div>
+        <h3 class="section-title">{{ t("con.includePrivate") }}</h3>
         <p class="text-[13px] text-muted">{{ c.include_private ? t("con.includePrivateOn") : t("con.includePrivateOff") }}</p>
       </div>
       <button role="switch" class="switch" :aria-checked="c.include_private" :aria-label="t('con.includePrivate')" @click="togglePrivate">
@@ -180,7 +188,7 @@ function confirmRemove() {
 
     <div v-if="canAsk" class="flex items-center justify-between gap-4 px-4.5 py-3.5">
       <div class="min-w-0 space-y-0.5">
-        <div class="font-semibold">{{ t("con.ask") }}</div>
+        <h3 class="section-title">{{ t("con.ask") }}</h3>
         <p class="text-[13px] text-muted">{{ c.ask ? t("con.askOn", { name }) : t("con.askOff") }}</p>
       </div>
       <button role="switch" class="switch" :aria-checked="c.ask" :aria-label="t('con.ask')" data-test="ask" @click="toggleAsk">
@@ -190,7 +198,7 @@ function confirmRemove() {
 
     <div v-if="c.blocked_topics.length" class="flex flex-wrap items-center justify-between gap-3 px-4.5 py-3.5">
       <div class="min-w-0 space-y-0.5">
-        <div class="font-semibold">{{ t("con.blocked") }}</div>
+        <h3 class="section-title">{{ t("con.blocked") }}</h3>
         <p class="text-[13px] text-muted">{{ t("con.blockedHelp") }}</p>
       </div>
       <div class="flex flex-wrap gap-1.5">
@@ -202,12 +210,24 @@ function confirmRemove() {
 
     <p v-if="builtIn" class="px-4.5 py-3.5 text-[13px] text-muted">{{ t("con.assistantSetup", { where: assistantPlace() }) }}</p>
     <div v-else-if="!viaCloud">
-      <div class="flex flex-wrap items-center justify-between gap-3 px-4.5 py-3.5">
-        <div class="min-w-0 space-y-0.5">
-          <div class="font-semibold">{{ t("con.config") }}</div>
+      <!-- ShareMyMemo (2026): the token button used to be the only thing in this block and sat at its far right,
+           below the fold in the detail panel; people who needed a new token never found it. Now the block says
+           what the token is for and the button carries the label. -->
+      <div class="flex flex-wrap items-start justify-between gap-3 px-4.5 py-3.5">
+        <div class="min-w-0 space-y-1">
+          <h3 class="section-title">{{ t("con.config") }}</h3>
           <p class="text-[13px] text-muted">{{ ownSetup ? t("apps.setupHelp", { name }) : t("con.setupHelp") }}</p>
+          <p v-if="c.kind === 'http'" class="text-[13px] text-ink-2">{{ t("con.tokenHelp") }}</p>
         </div>
-        <button v-if="c.kind === 'http'" class="btn btn-sm" @click="rotate">{{ t("con.rotate") }}</button>
+        <button
+          v-if="c.kind === 'http'"
+          type="button"
+          class="btn btn-sm shrink-0"
+          data-test="rotate"
+          :disabled="rotating"
+          :aria-busy="rotating"
+          @click="rotate"
+        >{{ t(rotating ? "con.rotating" : "con.rotate") }}</button>
       </div>
       <div v-if="token" class="notice notice-wait mx-4.5 mb-3.5 flex-col items-stretch gap-1.5">
         <div>{{ t("con.tokenOnce") }}</div>

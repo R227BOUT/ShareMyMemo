@@ -2,6 +2,15 @@
 
 What changed in each release, for people who use ShareMyMemo (upstream history below 0.5.1 is kept as-is). Every release is also on [GitHub](https://github.com/R227BOUT/ShareMyMemo/releases).
 
+## 1.0.3 — 2026-12-27 (基于上游 OpenMyMemo v0.5.1)
+
+- **更新提示说中文了。** 「ShareMyMemo X 可以更新了」这个对话框原来只有英文（正文、按钮、失败提示全写死在 Rust 里），中文界面上突然跳出英文，像另一个软件。现在它和菜单、托盘一样跟随系统语言：标题、正文、`现在更新并重启` / `以后再说`、失败对话框的 `打开 Release 页面` / `关闭`，以及「已是最新版本」和「检查更新失败」两个回应都一样。顺带改了 `summary()`：GitHub Release 上写的 Markdown 标题、表格、分隔线（`## …`、`| 系统 | 文件 |`、`---`）以前会原样塞进对话框，现在跳过，只留真正的条目。
+- **点「检查更新」马上有反应。** 以前点了什么都不变，要等几秒后弹窗才知道它在动。现在菜单项立刻变成 `正在检查更新…` 并暂时不可点，检查完（没有更新或有错）自动恢复成 `检查更新…`；设置页的「立即检查」按钮同样显示转圈 + `正在检查…`，期间不可重复点。
+- **重新生成令牌找得到了。** 豆包工作这类 HTTP 应用的令牌只显示一次，忘了之后原来的提示只说「去权限管理点重新生成令牌」，但那个按钮藏在详情面板最底部的「配置」段里，不滚动根本看不见。现在：提示改成「关闭这条提示，在下方配置一段点重新生成令牌」；配置段新增一行说明令牌用途与失效规则；按钮显示 `正在生成…` 并在生成期间禁用。
+- **整个界面的分隔线看得见了。** 代码审查发现分隔线对比度只有 **1.17:1（浅色）/ 1.31:1（深色）**，远低于「能分辨边界」所需的 1.5:1，所以权限详情里「写入权限 / 可读范围 / 包含私密主题 / 应用内询问我 / 配置」这几段在视觉上会连成一片。现在浅色 `--color-sep` 0.08 → 0.18（≈1.45:1）、描边 0.14 → 0.24，深色 0.12 → 0.20、描边 0.2 → 0.30；强制深色主题（设置里手动选深色）同步修正——之前它和系统深色是两套值。`--color-faint`（最弱的辅助文字）浅色 2.52:1 → 4.28:1、深色 3.65:1 → 5.23:1，两者都过了 WCAG 对正文 4.5:1 / 大字 3:1 的要求。整个应用里 35 处 `divide-sep`、20 处 `border-sep` 一次性受益。
+- **权限详情的段落有了层次。** 各段标题从「和正文同字号加粗」改成小号大写、带字距的标签（`.section-title`），一眼能扫出段落边界，而不是读成一大段文字。
+- **新增对比度回归测试**（`web/src/contrast.test.ts`）：直接读样式表计算对比度并断言下限，另有一条断言两套深色主题的色值必须一致——防止以后调色把这次修复悄悄改回去。
+
 ## 1.0.2 — 2026-12-27 (基于上游 OpenMyMemo v0.5.1，1.0.1 的审查修正与文案重写)
 
 - **Review-driven hardening of the folder switch (1.0.2).** A production-grade code review of the 1.0.1 change set found real data-loss paths and they are all closed now: a target folder that already holds ShareMyMemo state is refused before anything is written (the copy used to overwrite its `meta.json` / `history.jsonl` silently); a failed copy removes the top-level entries it created instead of leaving half a vault that the next switch would adopt; the copy and its file count follow symlinks (`fs::metadata`) and stop at a depth cap, so a linked `memories/` on another drive is actually copied; a failed `use_vault` resets the switching flag and puts the window back on the panel or setup page (it used to sit on "Copying… n/n" forever, and the copy-failure path could navigate to port 0 — a blank window); the memory-folder check is one rule in one place (`core::state_dir`, `.sharemymemo/` wins), shared by the app and the server; folder comparisons are canonicalized and case-folded, so a target spelled with different capitalisation can't make the copy walk into itself.

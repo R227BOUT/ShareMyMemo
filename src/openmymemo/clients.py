@@ -707,11 +707,11 @@ def _http_manual(vault: Vault, client: Client, env: Env, port: int | None = None
         )
         message = msg(
             f"{client.name} already has an HTTP connector, and its token is shown only once. To get a new one: "
-            f"Connectors → {client.name} → Permissions → New token; the page then shows the full config with the "
-            "new token (the old one stops working). " + note,
-            f"{client.name} 的 HTTP 连接器已存在，出于安全考虑令牌只显示一次。如需重新获取："
-            f"左侧「连接器」→ {client.name} → 权限管理 → 点击「重新生成令牌」，页面会直接显示包含新令牌的完整配置"
-            "（旧令牌随即失效）。" + note,
+            "close this note and click \"New token\" in the Configuration block below; the page then shows the full "
+            "config with the new token (the old one stops working — update the app with the new one). " + note,
+            f"{client.name} 的 HTTP 连接器已存在，出于安全考虑令牌只显示一次。"
+            f"要重新获取：关闭这条提示，在下方**配置**一段点「重新生成令牌」，页面会立刻显示包含新令牌的完整配置"
+            "（旧令牌随即失效，应用里要改用新的）。" + note,
         )
     return Result("manual", message, changed=token is not None, snippet=guide)
 

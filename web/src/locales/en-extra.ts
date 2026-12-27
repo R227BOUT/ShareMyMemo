@@ -72,6 +72,9 @@ const enExtra: Record<string, string> = {
 
   "keys.quick": "Quick note",
   "mem.deleteRow": "Delete",
+  "desk.checking": "Checking…",
+  "con.rotating": "Creating…",
+  "con.tokenHelp": "The token is shown only once. If you lost it, click \"New token\": the page shows the full configuration with the new token right away and the old one stops working — then update the app once with it.",
   // C: ShareMyMemo-only onboarding keys live here, not in upstream's i18n.ts (see the note at the top of this file).
   "onb.folder.change": "Change memory folder…",
   // C: accurate: the "copy your memories?" question only comes up when the current folder holds memories and the

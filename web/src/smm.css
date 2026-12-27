@@ -11,15 +11,17 @@
   --color-hover: rgb(11 26 44 / 0.045);
   --color-fill: rgb(11 26 44 / 0.07);
   --color-fill-strong: rgb(11 26 44 / 0.11);
-  --color-sep: rgb(11 26 44 / 0.08);
-  --color-ring: rgb(11 26 44 / 0.07);
-  --color-line: rgb(11 26 44 / 0.14);
+  /* ShareMyMemo (2026): contrast pass. The old separators were 1.17:1 on white — table rows and sections
+     read as one block. 0.18 gives ~1.45:1 (a boundary you can see without it shouting), 0.24 for outlines. */
+  --color-sep: rgb(11 26 44 / 0.18);
+  --color-ring: rgb(11 26 44 / 0.10);
+  --color-line: rgb(11 26 44 / 0.24);
   --color-overlay: rgb(6 13 28 / 0.38);
 
   --color-ink: #0e1c2e;
   --color-ink-2: #36495e;
   --color-muted: #647789;
-  --color-faint: #96a5b4;
+  --color-faint: #6b7c8f;  /* ShareMyMemo (2026): was #96a5b4 = 2.5:1, below the 3:1 floor for legible small text */
 
   --color-accent: #0a7e9b;
   --color-accent-hover: #086a83;
@@ -108,6 +110,23 @@
     animation: spin 0.85s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
+  /* ShareMyMemo (2026): a section heading inside a subdivided card. Bold body text sat at the same weight as its
+     own explanation, so a panel of five blocks read as one paragraph; a small tracked label separates them. */
+  .section-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .spinner.spinner-sm {
+    width: 12px;
+    height: 12px;
+    border-width: 1.5px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spinner { animation-duration: 2.4s; }
+  }
   .modal-panel { animation: modal-pop 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
   @keyframes modal-fade { from { opacity: 0; } to { opacity: 1; } }
   @keyframes modal-pop { from { opacity: 0; transform: translateY(6px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
@@ -148,15 +167,16 @@
     --color-hover: rgb(92 225 255 / 0.055);
     --color-fill: rgb(92 225 255 / 0.085);
     --color-fill-strong: rgb(92 225 255 / 0.14);
-    --color-sep: rgb(92 225 255 / 0.12);
-    --color-ring: rgb(92 225 255 / 0.09);
-    --color-line: rgb(92 225 255 / 0.2);
+    /* ShareMyMemo (2026): contrast pass (was 0.12 / 0.2 -> 1.31:1, same blur as the light theme). */
+    --color-sep: rgb(92 225 255 / 0.2);
+    --color-ring: rgb(92 225 255 / 0.12);
+    --color-line: rgb(92 225 255 / 0.3);
     --color-overlay: rgb(2 6 16 / 0.68);
 
     --color-ink: #f2efe6;
     --color-ink-2: #d5ddea;
     --color-muted: #8aa0bf;
-    --color-faint: #5c7394;
+    --color-faint: #768ea9;  /* ShareMyMemo (2026): was #5c7394 = 3.65:1; 5.2:1 now */
 
     --color-accent: #5ce1ff;
     --color-accent-hover: #8aebff;
@@ -219,15 +239,15 @@
     --color-hover: rgb(92 225 255 / 0.055);
     --color-fill: rgb(92 225 255 / 0.085);
     --color-fill-strong: rgb(92 225 255 / 0.14);
-    --color-sep: rgb(92 225 255 / 0.12);
-    --color-ring: rgb(92 225 255 / 0.09);
-    --color-line: rgb(92 225 255 / 0.2);
+    --color-sep: rgb(92 225 255 / 0.2);  /* ShareMyMemo (2026): contrast pass, see the media query above */
+    --color-ring: rgb(92 225 255 / 0.12);
+    --color-line: rgb(92 225 255 / 0.3);
     --color-overlay: rgb(2 6 16 / 0.68);
 
     --color-ink: #f2efe6;
     --color-ink-2: #d5ddea;
     --color-muted: #8aa0bf;
-    --color-faint: #5c7394;
+    --color-faint: #768ea9;  /* ShareMyMemo (2026): 3.65:1 -> 5.2:1 */
 
     --color-accent: #5ce1ff;
     --color-accent-hover: #8aebff;

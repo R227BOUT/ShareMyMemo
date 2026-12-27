@@ -50,7 +50,18 @@ const setBriefTime = (e: Event) => {
 };
 const toggleUpdates = () => run(() => shell.setCheckUpdates(!app.value?.check_updates));
 const toggleChinaMirrors = () => run(() => shell.setChinaMirrors(!app.value?.china_mirrors));
-const checkNow = () => run(() => shell.checkForUpdates());
+// ShareMyMemo (2026): the command answers with a dialog, which can be seconds away on a slow network. Until
+// then the button says it is looking (spinner + "Checking…" + disabled), so a click never looks ignored.
+const checking = ref(false);
+const checkNow = async () => {
+  if (checking.value) return;
+  checking.value = true;
+  try {
+    await run(() => shell.checkForUpdates());
+  } finally {
+    checking.value = false;
+  }
+};
 const setAppearance = (a: Appearance) => run(() => applyAppearance(a));
 </script>
 
@@ -130,7 +141,17 @@ const setAppearance = (a: Appearance) => run(() => applyAppearance(a));
               <div class="font-semibold">{{ t("desk.updates") }}</div>
               <p class="text-[13px] text-muted">{{ t("desk.updatesHelp") }}</p>
             </div>
-            <button type="button" class="btn btn-sm" @click="checkNow">{{ t("desk.checkNow") }}</button>
+            <button
+              type="button"
+              class="btn btn-sm inline-flex items-center gap-1.5"
+              data-test="check-now"
+              :disabled="checking"
+              :aria-busy="checking"
+              @click="checkNow"
+            >
+              <span v-if="checking" class="spinner spinner-sm" aria-hidden="true" />
+              {{ t(checking ? "desk.checking" : "desk.checkNow") }}
+            </button>
             <button
               role="switch"
               class="switch"
