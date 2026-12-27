@@ -513,41 +513,135 @@ async fn choose_vault(app: AppHandle) -> Result<(), String> {
             ))
             .blocking_show();
             if yes {
+                // C: a target that already holds state is refused before anything is shown or written:
+                // C: `is_empty_target` accepts a folder of hidden entries and the copy overwrites files, so a
+                // C: half-finished earlier copy (or a vault whose memories/ was moved away) had its meta.json /
+                // C: history.jsonl silently replaced by this folder's.
+                if let Some(held) = state_files_in(&picked) {
+                    let message = tr(
+                        &format!(
+                            "新文件夹里已经有 ShareMyMemo 的数据：\n{}\n\n直接复制会覆盖这些文件，所以没有做任何更改。\n\n请换一个空文件夹，或者先把这里的数据移走。",
+                            held.display()
+                        ),
+                        &format!(
+                            "The new folder already holds ShareMyMemo data:\n{}\n\nCopying into it would overwrite those files, so nothing was changed.\n\nChoose an empty folder, or move that data away first.",
+                            held.display()
+                        ),
+                    );
+                    dialog_on_window(&app, &tr("新文件夹里已有数据", "The new folder already holds data"), &message)
+                        .blocking_show();
+                    restore_panel(&app, &shared);
+                    return Ok(());
+                }
                 // ShareMyMemo (2026): show the setup page while the copy runs, with the progress on it, rather
                 // than leaving a blank window. The old server keeps its port until the switch below, so the
                 // monitor leaves the setup page alone meanwhile.
                 shared.switching.store(true, Ordering::SeqCst);
                 show_splash(&app, &shared);
-                splash_status(&app, "Copying your memories\u{2026}", "", "");
                 let total = count_files(&current);
                 let mut done = 0u64;
                 let mut reported = 0u64;
                 let status_app = app.clone();
+                // C: the top-level entries this run creates, removed again if the copy fails: a failed copy used
+                // C: to leave half a memory folder behind, and the next attempt saw a non-empty folder, skipped
+                // C: the offer, and switched to the incomplete copy instead.
+                let created = new_top_entries(&current, &picked);
                 let result = copy_folder_with(&current, &picked, &mut done, &mut |n: u64| {
                     // Every 16 files (and the last one): often enough to see it move, not once per file.
                     if n - reported >= 16 || n == total {
                         reported = n;
-                        splash_status(&status_app, "Copying your memories\u{2026}", &format!("{n}/{total}"), "");
+                        // C: `splash_switch` (stage + counts) instead of an English sentence the setup page had to
+                        // C: parse with a regex, so rewording the text can no longer switch the page off.
+                        splash_switch(&status_app, "copy", n, total);
                     }
                 });
                 if let Err(e) = result {
+                    remove_all(&created);
                     shared.switching.store(false, Ordering::SeqCst);
                     let message = tr(
                         &format!("无法把记忆复制到新文件夹：{e}\n\n仍然使用原来的文件夹，没有做任何更改。"),
                         &format!("Couldn't copy your memories to the new folder: {e}\n\nThe current folder is still in use; nothing was changed."),
                     );
                     dialog_on_window(&app, &tr("复制失败", "Copy failed"), &message).blocking_show();
-                    // Back to the panel that is still serving the current folder.
-                    let port = shared.port.load(Ordering::SeqCst);
-                    if let (Some(w), Ok(url)) = (main_window(&app), Url::parse(&format!("http://127.0.0.1:{port}/?desktop=1"))) {
-                        let _ = w.navigate(url);
-                    }
+                    restore_panel(&app, &shared);
                     return Ok(());
                 }
             }
         }
     }
-    use_vault(&shared, picked).map(|_| ())
+    // C: `use_vault` can still fail after the window has moved to the setup page (settings.json that can't be
+    // C: written): the setup page then sat on "Copying… n/n" with no buttons, because the monitor only drives it
+    // C: while port == 0 and the port was still the old one. Cleared and put back here, whatever happened.
+    match use_vault(&shared, picked) {
+        Ok(_) => Ok(()),
+        Err(e) => {
+            shared.switching.store(false, Ordering::SeqCst);
+            restore_panel(&app, &shared);
+            Err(e)
+        }
+    }
+}
+
+/// ShareMyMemo (2026): put the window back somewhere it can act — the panel when a server is running, else the
+/// setup page, whose error state offers Retry and Choose another folder.
+/// C: the copy-failure path used to navigate to `http://127.0.0.1:{port}/` whatever the port was; with port == 0
+/// C: (the folder chosen from the setup page during a first start) that is a URL nothing listens on, so the
+/// C: window went blank with nothing to click: exactly the blank page this change set out to remove.
+fn restore_panel(app: &AppHandle, shared: &Arc<Shared>) {
+    let port = shared.port.load(Ordering::SeqCst);
+    if port != 0 {
+        if let (Some(w), Ok(url)) = (main_window(app), Url::parse(&format!("http://127.0.0.1:{port}/?desktop=1"))) {
+            let _ = w.navigate(url);
+            return;
+        }
+    }
+    show_splash(app, shared);
+    splash_status(
+        app,
+        &tr("未能切换记忆文件夹", "Couldn't switch the memory folder"),
+        &tr("仍然使用原来的记忆文件夹，没有做任何更改。", "Your current memory folder is still in use; nothing was changed."),
+        "error",
+    );
+}
+
+/// ShareMyMemo (2026): a file anywhere directly under the target's state folder, if it has one. The copy
+/// overwrites files, so a target that already holds state is not copied into.
+fn state_files_in(picked: &Path) -> Option<PathBuf> {
+    for dir in [".sharemymemo", ".openmymemo"] {
+        let Ok(entries) = std::fs::read_dir(picked.join(dir)) else { continue };
+        if let Some(entry) = entries.filter_map(Result::ok).next() {
+            return Some(entry.path());
+        }
+    }
+    None
+}
+
+/// ShareMyMemo (2026): the top-level entries of `from` that `to` doesn't hold yet: what a failed copy created and
+/// so what can be removed again.
+fn new_top_entries(from: &Path, to: &Path) -> Vec<PathBuf> {
+    let Ok(entries) = std::fs::read_dir(from) else { return Vec::new() };
+    entries
+        .filter_map(Result::ok)
+        .map(|e| to.join(e.file_name()))
+        // A broken symlink is a link too: only what `copy` could have created counts as removable.
+        .filter(|p| std::fs::symlink_metadata(p).is_err())
+        .collect()
+}
+
+/// Remove what a failed copy created: a folder with everything under it, a file by itself. Failures are ignored
+/// (the copy already failed; the dialog says what happened).
+fn remove_all(paths: &[PathBuf]) {
+    for path in paths {
+        match std::fs::symlink_metadata(path) {
+            Ok(meta) if meta.is_dir() => {
+                let _ = std::fs::remove_dir_all(path);
+            }
+            Ok(_) => {
+                let _ = std::fs::remove_file(path);
+            }
+            Err(_) => {}
+        }
+    }
 }
 
 /// ShareMyMemo (2026): put the setup page in the window now, unless it is already showing (switching a folder
@@ -558,6 +652,26 @@ fn show_splash(app: &AppHandle, shared: &Arc<Shared>) {
         if w.url().ok().as_ref() != Some(&url) {
             let _ = w.navigate(url);
         }
+    }
+}
+
+/// ShareMyMemo (2026): tell the setup page which folder-switch stage it is in, `stage` being "copy", "restart" or
+/// "load", with the copy's counts. Structured rather than a sentence the page had to match with a regex, so the
+/// wording and the page can't drift apart. `window.__setSwitch` is the only entry point (splash/index.html).
+// C: added for the folder-switch progress: the page matched the English status text (`/Copying your memories/i`)
+// C: and the counts out of the detail string (`/^(\d+)\/(\d+)/`), so any rewording silently dropped the page back
+// C: to the first-start steps. Also logged once per stage, as `splash_status` does.
+fn splash_switch(app: &AppHandle, stage: &str, done: u64, total: u64) {
+    let shared = app.state::<Arc<Shared>>();
+    let line = format!("switch {stage} {done}/{total}");
+    if *shared.last_status.lock().unwrap() != line {
+        eprintln!("ShareMyMemo: {line}");
+        *shared.last_status.lock().unwrap() = line;
+    }
+    if let Some(w) = main_window(app) {
+        let _ = w.eval(format!(
+            "window.__setSwitch && window.__setSwitch({stage:?}, {done}, {total})"
+        ));
     }
 }
 
@@ -575,16 +689,17 @@ fn use_vault(shared: &Shared, picked: PathBuf) -> Result<bool, String> {
     Ok(true)
 }
 
-/// ShareMyMemo (2026): a memory folder keeps its state in `.sharemymemo/`; folders from earlier versions still
-/// have `.openmymemo/` until they are next opened, and count as memory folders all the same.
-const STATE_DIRS: [&str; 2] = [".sharemymemo", ".openmymemo"];
-
 /// ShareMyMemo (2026): whether switching from `current` to `picked` would leave memories behind — the
 /// current folder is a memory folder with content, and `picked` is new or empty (so copying into it loses
 /// nothing). A folder that already holds a memory folder, or one nested inside the other, isn't copied.
 fn needs_migration(current: &Path, picked: &Path) -> bool {
+    // C: `core::state_dir` (the same rule as Vault._state_dir) instead of a local list of state folders: the app
+    // C: and the server now agree on which folder is the memory folder's state, `.sharemymemo/` winning over the
+    // C: legacy `.openmymemo/` whenever both exist. The comment above `STATE_DIRS` used to say this and the code
+    // C: accepted either, so a folder with an empty `.sharemymemo/` and a full `.openmymemo/` passed here and
+    // C: then failed to start (the server reads `.sharemymemo/` once it exists).
     fn is_vault(p: &Path) -> bool {
-        STATE_DIRS.iter().any(|d| p.join(*d).join("topics.yaml").is_file()) && p.join("memories").is_dir()
+        core::state_dir(p).join("topics.yaml").is_file() && p.join("memories").is_dir()
     }
     fn is_empty_target(p: &Path) -> bool {
         match std::fs::read_dir(p) {
@@ -595,12 +710,11 @@ fn needs_migration(current: &Path, picked: &Path) -> bool {
         }
     }
     fn has_content(p: &Path) -> bool {
-        let indexed = STATE_DIRS.iter().filter_map(|d| std::fs::read_to_string(p.join(*d).join("meta.json")).ok()).any(|t| {
-            serde_json::from_str::<serde_json::Value>(&t)
-                .ok()
-                .and_then(|v| v.get("memories").and_then(|m| m.as_object().map(|o| !o.is_empty())))
-                .unwrap_or(false)
-        });
+        let indexed = std::fs::read_to_string(core::state_dir(p).join("meta.json"))
+            .ok()
+            .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+            .and_then(|v| v.get("memories").and_then(|m| m.as_object().map(|o| !o.is_empty())))
+            .unwrap_or(false);
         if indexed {
             return true;
         }
@@ -613,30 +727,84 @@ fn needs_migration(current: &Path, picked: &Path) -> bool {
                 })
         })
     }
+    // C: compared on canonical, case-folded paths: `Path::starts_with` is case-sensitive, so on Windows (and on
+    // C: macOS) a folder inside `current` spelled with other capitals got past these two guards and the copy
+    // C: walked into itself until the stack ran out. `copy_folder_with` refuses that too, as the last gate.
+    let (from, to) = (compare_path(current), compare_path(picked));
     current != picked
         && is_vault(current)
         && has_content(current)
         && !is_vault(picked)
         && is_empty_target(picked)
-        && !picked.starts_with(current)
-        && !current.starts_with(picked)
+        && !inside(&to, &from)
+        && !inside(&from, &to)
 }
 
-/// ShareMyMemo (2026): copy a memory folder's whole contents into `to`, hidden files such as
-/// `.sharemymemo/` (earlier `.openmymemo/`) included. The caller has checked `to` holds no memory folder yet.
-fn copy_folder(from: &Path, to: &Path) -> std::io::Result<()> {
-    let mut done = 0u64;
-    copy_folder_with(from, to, &mut done, &mut |_| {})
+/// A path as the file system sees it, for comparing two folders: symlinks and `..` resolved, and the case folded
+/// where the file system ignores it. A folder that doesn't exist yet is resolved through its closest existing
+/// parent, so a target that is about to be created compares too.
+fn compare_path(path: &Path) -> PathBuf {
+    let mut rest: Vec<std::ffi::OsString> = Vec::new();
+    let mut probe = path.to_path_buf();
+    loop {
+        if let Ok(real) = std::fs::canonicalize(&probe) {
+            let mut out = real;
+            for name in rest.iter().rev() {
+                out.push(name);
+            }
+            return out;
+        }
+        match (probe.file_name().map(|n| n.to_os_string()), probe.parent()) {
+            (Some(name), Some(parent)) if parent != probe => {
+                rest.push(name);
+                probe = parent.to_path_buf();
+            }
+            _ => return path.to_path_buf(),
+        }
+    }
 }
+
+/// Whether `a` is `b`, or lies inside `b`.
+fn inside(a: &Path, b: &Path) -> bool {
+    // The default macOS and Windows file systems ignore case; the Linux ones don't.
+    #[cfg(any(windows, target_os = "macos"))]
+    let (a, b) = (
+        PathBuf::from(a.to_string_lossy().to_lowercase()),
+        PathBuf::from(b.to_string_lossy().to_lowercase()),
+    );
+    #[cfg(not(any(windows, target_os = "macos")))]
+    let (a, b) = (a.to_path_buf(), b.to_path_buf());
+    a.starts_with(&b)
+}
+
+// C: `copy_folder(from, to)`, the two-line wrapper around `copy_folder_with` below, lost its last caller when the
+// C: progress callback was added (main.rs only ever calls `copy_folder_with` now), so it was dead code and
+// C: `cargo test` warned about it; it is gone. `copy_folder_with` keeps its signature: the tests call it with four
+// C: arguments. It copies a memory folder's whole contents, hidden files such as `.sharemymemo/` (earlier
+// C: `.openmymemo/`) included; the caller has checked `to` holds no memory folder yet.
+
+/// The deepest nesting a copy follows: a symlink pointing back up its own tree stops here rather than running
+/// until the stack or the disk is full.
+const MAX_COPY_DEPTH: usize = 64;
 
 /// How many files lie under `path` (0 when it can't be read): the total shown while a folder is copied.
+// C: walks through `fs::metadata` (which follows symlinks) and stops at MAX_COPY_DEPTH, exactly like the copy,
+// C: so the count and the copy always talk about the same files (a symlinked folder counted 0 before and was
+// C: skipped by the copy, which made "12/12 files copied" hide a folder that was never copied).
 fn count_files(path: &Path) -> u64 {
+    count_files_at(path, 0)
+}
+
+fn count_files_at(path: &Path, depth: usize) -> u64 {
+    if depth > MAX_COPY_DEPTH {
+        return 0;
+    }
     let Ok(entries) = std::fs::read_dir(path) else { return 0 };
     entries
         .filter_map(Result::ok)
-        .map(|e| match e.file_type().ok() {
-            Some(k) if k.is_dir() => count_files(&e.path()),
-            Some(k) if k.is_file() => 1,
+        .map(|e| match std::fs::metadata(e.path()) {
+            Ok(meta) if meta.is_dir() => count_files_at(&e.path(), depth + 1),
+            Ok(meta) if meta.is_file() => 1,
             _ => 0,
         })
         .sum()
@@ -645,14 +813,36 @@ fn count_files(path: &Path) -> u64 {
 /// Copy `from` into `to`; `done` counts the files copied so far and `progress` is told after each one, so the
 /// setup page can show how far a folder switch has got.
 fn copy_folder_with(from: &Path, to: &Path, done: &mut u64, progress: &mut dyn FnMut(u64)) -> std::io::Result<()> {
+    // C: never copy a folder into itself: a target inside `from` (another spelling of the path, a symlink) would
+    // C: be walked again as it grows. `needs_migration` checks this too; this is the last gate before the writes.
+    if inside(&compare_path(to), &compare_path(from)) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "the new folder is inside the memory folder",
+        ));
+    }
+    copy_into(from, to, done, progress, 0)
+}
+
+// C: `fs::metadata` (which follows symlinks) instead of `DirEntry::file_type` (which does not): a symlinked file
+// C: or folder — `memories/` on another drive, or linked in from Dropbox — was neither a dir nor a file, so it
+// C: was skipped without a word and the switch went ahead on a copy that was missing it. `depth` bounds a link
+// C: that points back up the tree.
+fn copy_into(from: &Path, to: &Path, done: &mut u64, progress: &mut dyn FnMut(u64), depth: usize) -> std::io::Result<()> {
+    if depth > MAX_COPY_DEPTH {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("{} is nested too deeply to copy", from.display()),
+        ));
+    }
     std::fs::create_dir_all(to)?;
     for entry in std::fs::read_dir(from)? {
         let entry = entry?;
         let target = to.join(entry.file_name());
-        let kind = entry.file_type()?;
-        if kind.is_dir() {
-            copy_folder_with(&entry.path(), &target, done, progress)?;
-        } else if kind.is_file() {
+        let meta = std::fs::metadata(entry.path())?;
+        if meta.is_dir() {
+            copy_into(&entry.path(), &target, done, progress, depth + 1)?;
+        } else if meta.is_file() {
             std::fs::copy(entry.path(), &target)?;
             *done += 1;
             progress(*done);
@@ -911,8 +1101,9 @@ fn monitor(app: AppHandle, paths: Paths) {
         // steps while a folder is being switched, the first-start steps otherwise.
         if on_splash && failures == 0 {
             if switching {
-                splash_status(&app, "Switching memory folder\u{2026}",
-                              "Restarting the local service on the new folder, then loading the panel.", "");
+                // C: the structured stage instead of the English sentence the setup page matched with a regex, so
+                // C: rewording the text can no longer drop the page back to the first-start steps.
+                splash_switch(&app, "restart", 0, 0);
             } else {
                 splash_status(&app, "Checking ShareMyMemo\u{2026}", "Checking the Python runtime and local service.", "");
             }

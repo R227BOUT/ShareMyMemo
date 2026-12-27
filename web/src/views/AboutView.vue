@@ -13,46 +13,46 @@ const UPSTREAM = "https://github.com/MyMemoAI/openmymemo";
 const ZH = {
   kicker: "关于",
   title: "ShareMyMemo",
-  slogan: "一个本地的记忆夹，给所有你在用的 AI 看。",
-  intro: "你的偏好、手头的项目和定过的规矩，都存在自己电脑的一个文件夹里。WorkBuddy、ZCode、Qoder、Cherry Studio 只要接上它，读到的就是同一份。",
+  slogan: "一份记忆，接上你手头的每一个 AI。",
+  intro: "你的偏好、正在做的事、定过的规矩，写进本机的一个文件夹；接上的 AI 读到的都是同一份，改了什么你都看得见。",
   version: "版本",
   sections: [
     {
-      h: "这是个什么东西",
+      h: "它是什么",
       p: [
-        "名字很直白：share my memory，把「我的记忆」拿出来分享。",
-        "它是一个装在本机的记忆夹。记忆就是普通的 Markdown 文件，用记事本也能打开改；通过 MCP 协议同时给几个 AI 用，换个工具不用从头自我介绍。",
+        "一个装在本机的记忆文件夹。里面是普通的 Markdown 文本，记事本就能打开；通过 MCP 同时给几个 AI 读，换工具不用从头自我介绍。",
+        "它自己不带模型：读记忆、写记忆、判断改没改对，靠的都是你已经接上的 AI 应用本身。不额外接大模型，也就没有按 token 计费的账单——这是它和大多数「AI 记忆」产品的根本区别。",
       ],
     },
     {
-      h: "为什么会有这个版本",
+      h: "为什么有这个版本",
       p: [
-        "底子是开源项目 OpenMyMemo（MyMemoAI/openmymemo，Apache-2.0）。原版做得很扎实，只是面向英文用户：界面和说明是英文，默认推荐的 AI 也多是海外产品，第一次安装还要连海外软件源。",
-        "所以我照着国内的习惯把它重做了一遍：界面翻成中文（英文也留着随时切），首启默认走国内镜像，国产 AI 客户端排在前面，交互也重画了。默认情况下，你写下的记忆只存在自己电脑里，不上传云端。",
+        "底子是开源项目 OpenMyMemo（MyMemoAI/openmymemo，Apache-2.0），原版做得扎实，但面向英文用户：界面英文、推荐的 AI 多是海外产品、首次安装还要连海外软件源。",
+        "这个版本照国内的使用习惯重做：界面中文（英文保留可切），首启走国内镜像，WorkBuddy、豆包工作、ZCode、Qoder 这些国产客户端排在前面。默认情况下，记忆只存在你这台电脑上。",
       ],
     },
     {
-      h: "它能帮你省什么事",
+      h: "省掉什么事",
       p: [
-        "换一个 AI 就得重新交代一遍我是谁、我在做什么，这种事以后不用再干了。",
-        "不想把生活和工作上的事交给云端，那就放在自己盘里，断网也能用。",
-        "跟 AI 说过的规矩过两天就忘，写在这里一次，接上的 AI 都读得到。",
+        "换一个 AI 就重新交代一遍「我是谁、我在做什么」——这件事以后不用再做。",
+        "和 AI 说过的规矩过两天就忘：写进来一次，接上的 AI 都读得到。",
+        "不想把生活和工作的事交给云端：放在自己盘里，断网照样用。",
       ],
     },
     {
-      h: "平时怎么用",
+      h: "适合谁",
       p: [
-        "手上同时用好几个 AI 的人：写作一个、办公一个、查资料一个，共用同一套背景和偏好。",
-        "写东西的人：把人物设定、文风要求存进来，换模型续写不会跑偏。",
-        "在意隐私的人：记忆文件随时能备份、能拷走，也能用别的编辑器直接看。",
+        "同时用好几个 AI 的人：写作一个、办公一个、查资料一个，共用同一份背景和偏好。",
+        "写东西的人：人物设定、文风要求存进来，换模型续写不跑偏。",
+        "在意隐私的人：记忆是纯文本，随时能备份、能拷走、能用别的编辑器直接看。",
       ],
     },
     {
       h: "要不要上云，你自己定",
       p: [
-        "默认情况下，记忆只存在这台电脑里：不用注册账号、不上传，断网也能用。只有你自己去开上游的可选云功能，数据才会离开本机；不开，它就一直只在本机。",
-        "开了 OpenMyMemo Cloud（让网页版 AI 也能用记忆，需要 MyMemo 的付费方案）：它是中转，不是托管，记忆仍然存在你电脑上。你登录并连接这台电脑后，网页版 AI 读到的内容会经这个服务转发，私密主题默认不对它开放，AI 提的修改也都要你确认；退出登录或断开连接后，就不再经过它。",
-        "开了 MyMemo Memory 同步（可选）：会把非私密主题的记忆副本存到 MyMemo 云端，好处是你电脑关机时网页版 AI 也能用；私密主题除非你自己勾选，否则不会上传；随时可以关闭并删除云端副本。云端怎么存、存多久，按 MyMemo 的隐私政策执行。我做的这个中文版本身没有账号和统计，也不收集你的记忆。",
+        "默认记忆只存在这台电脑里：不用注册账号、不上传，断网能用。只有你主动去开上游的可选云功能，数据才会离开本机。",
+        "OpenMyMemo Cloud（让网页版 AI 也能用记忆，需 MyMemo 付费方案）：它是中转，不是托管，记忆仍在你的电脑上。登录并绑定这台电脑后，网页版 AI 读到的内容经它转发，私密主题默认不开放，AI 的修改都要你确认；退出登录即断开。",
+        "MyMemo Memory 同步（可选）：把非私密主题的记忆副本存到 MyMemo 云端，电脑关机时网页版 AI 也能用；私密主题不勾选就不上传，随时可关可删。云端怎么存，按 MyMemo 的隐私政策。这个中文版本身没有账号、没有统计，不收集你的记忆。",
       ],
     },
   ],
@@ -70,45 +70,45 @@ const EN = {
   kicker: "About",
   title: "ShareMyMemo",
   slogan: "One memory, shared by every AI you use.",
-  intro: "A local-first memory vault for AI: your preferences, projects and rules stay on your own computer, and WorkBuddy, ZCode, Qoder, Cherry Studio and more all read the same memory.",
+  intro: "Your preferences, projects and rules live in one folder on your computer; every AI you connect reads the same memory, and you see every change it makes.",
   version: "Version",
   sections: [
     {
       h: "What it is",
       p: [
-        "ShareMyMemo means what it says: share my memory. The things you tell AI — your habits, your rules, the work you are doing — become one clear memory you own and can take anywhere.",
-        "It runs on your own machine: memories are plain Markdown files you can read, edit and back up. Through MCP it serves several AI clients at once, so switching tools never means starting from scratch.",
+        "A memory folder on your own machine. The memories are plain Markdown files — Notepad can open them — served over MCP to several AI clients at once, so switching tools never means starting from scratch.",
+        "It brings no model of its own: reading, writing and reviewing memory is done by the AI apps you already use. No extra LLM to hook up, and no per-token bill — the main difference from most \"AI memory\" products.",
       ],
     },
     {
-      h: "Why it exists",
+      h: "Why this edition exists",
       p: [
-        "The upstream project OpenMyMemo (MyMemoAI/openmymemo, Apache-2.0) is a great piece of work, built for an English and overseas audience: English-first text, overseas AI clients first, overseas download sources on first start.",
-        "ShareMyMemo is a Chinese-community adaptation built on top of it by R227BOUT: fully localised Chinese interface with English kept, mainland China mirrors by default on first start, domestic AI clients listed first, a clearer interface and interaction for local users. By default your memories stay on your own computer and are not uploaded.",
+        "The upstream project OpenMyMemo (MyMemoAI/openmymemo, Apache-2.0) is solid work, but built for an English-speaking audience: English-first text, overseas AI clients, overseas download sources on first start.",
+        "ShareMyMemo reworks it for users in mainland China: a Chinese interface (English stays, switchable), China mirrors on first start, and domestic clients — WorkBuddy, Doubao Work, ZCode, Qoder — listed first. By default your memories stay on this computer.",
       ],
     },
     {
-      h: "The problem it solves",
+      h: "What it saves you",
       p: [
-        "Your memory is scattered across AI chat windows: switch tools and you explain yourself all over again.",
-        "Privacy: preferences and project details needn't live in the cloud — everything stays in one folder on your computer and works offline.",
-        "Rules you set get forgotten: write them once and every connected AI can read them.",
+        "No more re-introducing yourself — who you are, what you're working on — every time you switch AI tools.",
+        "Rules you tell an AI get forgotten in days: write them here once and every connected AI reads them.",
+        "Private matters needn't live in the cloud: they sit on your own drive and work offline.",
       ],
     },
     {
-      h: "Where it fits",
+      h: "Who it fits",
       p: [
-        "People who use several AI tools — writing, work, study — and want one shared set of preferences.",
-        "Writers and creators who want characters, style rules and project notes to survive a tool switch.",
-        "Privacy-minded users: memories are plain Markdown you can open, move or back up any time.",
+        "People running several AI tools — writing, work, research — on one shared set of background and preferences.",
+        "Writers and creators: store character sheets and style rules, and a model switch won't derail the story.",
+        "Privacy-minded users: plain text you can back up, copy out, or open in any editor.",
       ],
     },
     {
       h: "Cloud is opt-in — your call",
       p: [
-        "By default memories stay on this computer: no account, no upload, and it works offline. Data only leaves your computer if you turn on the upstream's optional cloud features yourself.",
-        "OpenMyMemo Cloud (lets web AI apps use your memory; needs a paid MyMemo plan): it is a relay, not hosting — your memory still lives on your computer. Once you sign in and link this computer, what a web app reads passes through the service in transit; private topics are excluded by default and every change waits for your approval. Sign out or unlink and nothing goes through it.",
-        "MyMemo Memory sync (optional): keeps a copy of memories outside private topics in MyMemo's cloud, so web apps and MyMemo's AI can use them while your computer is off. Private topics are not uploaded unless you pick them, and you can turn sync off and delete the cloud copy at any time. How the service stores data is governed by MyMemo's privacy policy. This Chinese edition itself has no accounts, no analytics and never collects your memories.",
+        "By default memories stay on this computer: no account, no upload, works offline. Data leaves only if you turn on the upstream's optional cloud features yourself.",
+        "OpenMyMemo Cloud (lets web AI apps use your memory; needs a paid MyMemo plan): a relay, not hosting — the memory still lives on your computer. Private topics are excluded by default and every change waits for your approval; sign out to disconnect.",
+        "MyMemo Memory sync (optional): keeps a copy of non-private topics in MyMemo's cloud so web apps work while your computer is off; private topics aren't uploaded unless you pick them, and you can turn it off and delete the copy any time. This edition itself has no accounts, no analytics, and never collects your memories.",
       ],
     },
   ],

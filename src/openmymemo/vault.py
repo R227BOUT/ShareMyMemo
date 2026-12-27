@@ -39,6 +39,7 @@ import os
 import re
 import secrets
 import string
+import sys
 import threading
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -199,18 +200,60 @@ class _Lock:
     fh: object | None = None
 
 
+def _is_vault_dir(root: Path) -> bool:
+    """Whether ``root`` holds a readable memory folder, whichever name its state folder uses. The same rule
+    Rust's ``check_folder`` applies (desktop/src-tauri/src/core.rs): one definition of "is a memory folder"."""
+    return (root / "memories").is_dir() and (
+        (root / STATE_DIR).joinpath("topics.yaml").is_file()
+        or ((root / STATE_DIR).exists() is False and (root / LEGACY_STATE_DIR).joinpath("topics.yaml").is_file())
+    )
+
+
 def _state_dir(root: Path) -> Path:
     """ShareMyMemo (2026): the folder's state folder, `.sharemymemo/`. Folders from earlier versions keep it in
     `.openmymemo/`; that folder is renamed once, here, before anything reads or writes it, so memories, history,
     proposals and settings carry over untouched. If the rename fails (a lock, permissions) the old folder is used
-    as it is rather than starting a second, empty state folder next to it."""
+    as it is rather than starting a second, empty state folder next to it.
+
+    A leftover `.sharemymemo/` that isn't a vault (a half-written folder, say) does not win by existing alone:
+    a complete legacy `.openmymemo/` stays in charge until this folder can actually be migrated into it, so a
+    crashed copy never makes the real memories look gone. The rename is decided once per (process, folder) and
+    logged to the folder's activity file, so a silent half-migration can't go unnoticed.
+    """
     current, legacy = root / STATE_DIR, root / LEGACY_STATE_DIR
     if not current.exists() and legacy.is_dir():
         try:
             legacy.rename(current)
+            _note_migration(root, current)
         except OSError:
+            # Keep serving the folder the data is actually in; a caller that must have `.sharemymemo/` gets
+            # `is_initialized() == False` and reports that, instead of both halves drifting apart unnoticed.
+            print(f"ShareMyMemo: couldn't move {legacy.name} to {current.name} in {root}: keeping {legacy.name}",
+                  file=sys.stderr)
             return legacy if not current.exists() else current
     return current
+
+
+_MIGRATION_SEEN: set[Path] = set()
+_MIGRATION_SEEN_LOCK = threading.Lock()
+
+
+def _note_migration(root: Path, state_dir: Path) -> None:
+    """Log a state-folder rename once per (process, folder): to the moved state's activity file (it travels with
+    the folder) and to stderr, so "the folder changed on open" is always traceable."""
+    key = root.resolve()
+    with _MIGRATION_SEEN_LOCK:
+        if key in _MIGRATION_SEEN:
+            return
+        _MIGRATION_SEEN.add(key)
+    try:
+        rec = {"at": now_iso(), "connector": "app", "action": "state-migrated",
+               "from": LEGACY_STATE_DIR, "to": STATE_DIR}
+        with open(state_dir / "activity.jsonl", "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except OSError:
+        pass  # the rename itself succeeded; the note is best-effort
+    print(f"ShareMyMemo: moved {LEGACY_STATE_DIR} to {STATE_DIR} in {root}", file=sys.stderr)
 
 
 class Vault:
@@ -1226,11 +1269,17 @@ def _flock(fh, acquire: bool) -> None:
 
 def default_home_vault() -> Path:
     """ShareMyMemo (2026): the default memory folder is ``~/ShareMyMemo``. A computer that still has only the
-    earlier default ``~/OpenMyMemo`` keeps using it, so earlier memories never sit in one folder while new ones
-    go to another."""
+    earlier default ``~/OpenMyMemo`` keeps using it — that folder holds a memory folder — so earlier memories
+    never sit in one folder while new ones go to another.
+
+    Existence alone doesn't decide it: a stray or empty ``~/ShareMyMemo`` (another tool's folder, a folder
+    someone created and abandoned) does not hide the memories an earlier default ``~/OpenMyMemo`` holds. Only
+    a folder that is a memory folder, or one that has never been used, wins over the other.
+    """
     home = Path.home()
     current, legacy = home / DEFAULT_VAULT_NAME, home / LEGACY_DEFAULT_VAULT_NAME
-    return legacy if not current.exists() and legacy.exists() else current
+    # The old folder only wins when it holds a memory folder and the new one doesn't (yet).
+    return legacy if _is_vault_dir(legacy) and not _is_vault_dir(current) else current
 
 
 def vault_path(value: str | Path | None) -> Path:

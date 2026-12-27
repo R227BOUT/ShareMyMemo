@@ -935,7 +935,11 @@ const zhCN: Record<string, string> = {
   "onb.showGuide": "重新显示新手引导",
   "onb.folder": "你的记忆文件夹",
   "onb.folder.change": "更改记忆文件夹…",
-  "onb.folder.changeHint": "换到新的空文件夹时，会先问你要不要把现在的记忆一起复制过去。",
+  // C: wording fixed: the app only asks about copying when the current folder actually holds memories and the new
+  //    one is empty (main.rs needs_migration), so on a first run — the guide's most common case — it asks nothing.
+  "onb.folder.changeHint": "换到新的空文件夹时，如果现在的文件夹里已经有记忆，会先问你要不要一起复制过去。",
+  // C: waiting label while the native dialog or the copy is under way (was missing: the button looked dead).
+  "onb.folder.changing": "正在切换文件夹…",
   "onb.welcome.title": "你的 AI 记忆，放在自己的电脑里",
   "onb.welcome.folder.title": "就是本机的一个文件夹",
   "onb.welcome.folder.text": "你的记忆都是纯文本文件，任何编辑器都能打开。不依赖云端，也不需要账号。",

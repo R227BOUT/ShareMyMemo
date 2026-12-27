@@ -873,11 +873,24 @@ fn setup_message(p: &Paths) -> (&'static str, &'static str) {
     }
 }
 
+/// ShareMyMemo (2026): the state folder a memory folder uses, `.sharemymemo/`, or `.openmymemo/` for a folder
+/// that hasn't been opened since the rename. This is one rule for the whole app: `Vault._state_dir` in
+/// src/openmymemo/vault.py does the same (`.sharemymemo/` wins whenever it exists, and the legacy folder is
+/// renamed on the next open), so Rust and the server always agree on which folder is the memory folder's state.
+// C: was two literals ([".sharemymemo", ".openmymemo"]) in core.rs and again in main.rs, and main.rs accepted a
+// C: folder when *either* folder had topics.yaml, while the server only ever reads `.sharemymemo/` once it
+// C: exists — a folder Rust accepted could then fail to start. One helper, "current wins", used by both files.
+pub fn state_dir(path: &Path) -> PathBuf {
+    let current = path.join(".sharemymemo");
+    if current.exists() { current } else { path.join(".openmymemo") }
+}
+
 /// Whether `path` can be the memory folder: a ShareMyMemo vault, or a folder that is missing or holds only
 /// hidden entries (the server creates the vault there). The same rule as `Vault.open_or_create`.
 /// ShareMyMemo (2026): a folder not opened since earlier versions still has `.openmymemo/` and counts too.
 pub fn check_folder(path: &Path) -> Result<(), String> {
-    let has_state = [".sharemymemo", ".openmymemo"].iter().any(|d| path.join(*d).join("topics.yaml").is_file());
+    // C: `state_dir` instead of "either folder": the same folder the server reads (Vault._state_dir).
+    let has_state = state_dir(path).join("topics.yaml").is_file();
     if has_state && path.join("memories").is_dir() {
         return Ok(());
     }
@@ -1266,6 +1279,15 @@ http.server.HTTPServer(("127.0.0.1", int(sys.argv[2])), State).serve_forever()
         fs::create_dir_all(legacy.join("memories")).unwrap();
         fs::write(legacy.join(".openmymemo/topics.yaml"), "").unwrap();
         assert!(check_folder(&legacy).is_ok());
+        // C: both folders present: the server reads `.sharemymemo/` (Vault._state_dir), so a `.sharemymemo/`
+        // C: without topics.yaml is *not* a memory folder even when a legacy `.openmymemo/` has one. Refused
+        // C: here rather than accepted and then left unstartable, which is what the two-literal rule did.
+        let mixed = root.join("mixed");
+        fs::create_dir_all(mixed.join(".sharemymemo")).unwrap();
+        fs::create_dir_all(mixed.join(".openmymemo")).unwrap();
+        fs::create_dir_all(mixed.join("memories")).unwrap();
+        fs::write(mixed.join(".openmymemo/topics.yaml"), "").unwrap();
+        assert!(check_folder(&mixed).is_err());
         let busy = root.join("busy");
         fs::create_dir_all(&busy).unwrap();
         fs::write(busy.join("notes.txt"), "mine").unwrap();

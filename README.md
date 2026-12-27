@@ -1,11 +1,11 @@
 # ShareMyMemo
 
-> 面向国内用户的多 AI 本地共享记忆库（下文简称 SMM）：中英双语界面、国内网络加速、原生适配 WorkBuddy / 豆包工作 / ZCode / Qoder 等国产 AI 客户端。你的 AI 记忆就是一个本地文件夹——任何模型都能读写它，每一次改动你都看得见、可撤销。
+> 面向国内用户的多 AI 本地共享记忆库（下文简称 SMM）：中英双语界面、国内网络加速、原生适配 WorkBuddy / 豆包工作 / ZCode / Qoder 等国产 AI 客户端。你的 AI 记忆就是一个本地文件夹——任何模型都能读写它，每一次改动你都看得见、可撤销。**它自己不接大模型：记忆的读写靠你已经接入的 AI Agent 完成，不需要额外的 LLM、没有按 token 计费的账单。**
 
 <!-- mcp-name: io.github.MyMemoAI/openmymemo -->
 <!-- ShareMyMemo is an Apache-2.0 fork/community edition of MyMemoAI/openmymemo. The mcp-name marker above and the Python package name `openmymemo` are kept unchanged for format/protocol compatibility; ShareMyMemo is not an official MyMemoAI release. -->
 
-> v1.0.1. 基于上游 [OpenMyMemo](https://github.com/MyMemoAI/openmymemo) `v0.5.1`。本仓库更新记录见 [CHANGELOG.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/CHANGELOG.md)，记忆文件夹格式见 [docs/MEMORY_FORMAT.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/docs/MEMORY_FORMAT.md)，上游更新记录见 [上游 CHANGELOG](https://github.com/MyMemoAI/openmymemo/blob/main/CHANGELOG.md)。
+> v1.0.2. 基于上游 [OpenMyMemo](https://github.com/MyMemoAI/openmymemo) `v0.5.1`。本仓库更新记录见 [CHANGELOG.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/CHANGELOG.md)，记忆文件夹格式见 [docs/MEMORY_FORMAT.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/docs/MEMORY_FORMAT.md)，上游更新记录见 [上游 CHANGELOG](https://github.com/MyMemoAI/openmymemo/blob/main/CHANGELOG.md)。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/R227BOUT/ShareMyMemo/main/docs/images/panel-memories-dark.png">
@@ -225,7 +225,7 @@ AI 应用可见的工具：`memory_context`、`memory_search`、`memory_get`、`
 
 ## 助手（可选）
 
-ShareMyMemo 不需要任何模型。如果你想让模型帮忙做规则做不好的事，可在 设置 → 助手 打开（浏览器面板：连接 AI 应用页底部），或终端执行：
+ShareMyMemo 的核心功能不依赖任何模型：读记忆、写记忆、变更审批、记忆安全分、昨日摘要，全部由本机规则和你已接入的 AI Agent 完成。也就是说，不配任何模型、不联网调用任何 API，它就是完整可用的。「助手」是给愿意多花一点配置的人准备的增强项，只做规则做不好的事——比如把一大段粘贴文本切分成条、按含义扩展搜索词。不想配，跳过这节即可。要开的话，在 设置 → 助手 打开（浏览器面板：连接 AI 应用页底部），或终端执行：
 
 ```bash
 openmymemo assistant set --kind local --model llama3.2          # 本机 Ollama 或其他服务

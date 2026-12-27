@@ -109,8 +109,26 @@ function actor(a: string) {
 }
 
 const filePath = computed(() => `memories/${m.value.topic}.md`);
-const reveal = () => shell.reveal(`${store.state?.vault}/${filePath.value}`);
-const revealHistory = () => shell.reveal(`${store.state?.vault}/.sharemymemo/history.jsonl`);
+/** C: the folder path, guarded. `state` is still null on the first paint, and the old template literal produced
+ *  "undefined/memories/…", which reveal_path answers with "… doesn't exist yet." — and nothing showed it. */
+const vaultPath = computed(() => store.state?.vault ?? "");
+/**
+ * C: one place that reveals a path inside the folder and reports a failure.
+ * Why: `shell.reveal()` returns a promise; the old `() => shell.reveal(...)` dropped a rejection on the floor, so a
+ * missing folder meant a click that did nothing at all. It also skips the call while the vault path is unknown.
+ */
+async function revealIn(rel: string) {
+  if (!vaultPath.value) return;
+  try {
+    await shell.reveal(`${vaultPath.value}/${rel}`);
+  } catch (e) {
+    toast(e instanceof Error ? e.message : String(e), "error");
+  }
+}
+const reveal = () => revealIn(filePath.value);
+/** C: the state folder is `.sharemymemo/` since 1.0.1 (vault.py renames `.openmymemo/` on the first open), so the
+ *  revealed path follows the file that is actually written. */
+const revealHistory = () => revealIn(".sharemymemo/history.jsonl");
 const archive = () => act(() => api.archive(m.value.id));
 const restore = () => act(() => api.restore(m.value.id));
 

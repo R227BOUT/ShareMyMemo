@@ -318,6 +318,36 @@
         renderStepList(T.switchSteps);
       }
 
+      // C: one implementation of the folder-switch stage, fed by main.rs `splash_switch` through
+      // window.__setSwitch (stage "copy" / "restart" / "load" plus the copy's counts) instead of being parsed out
+      // of the English status text with a regex: rewording that text used to turn the whole page off silently.
+      // Every call is idempotent and monotonic (enterSwitchMode returns early, setStage only moves forward), so a
+      // repeated or out-of-order call cannot move the bar backwards.
+      function applySwitchStage(next, done, total) {
+        enterSwitchMode();
+        state = "working";
+        document.body.classList.remove("error", "offline");
+        if (next === "copy") {
+          setStage(0, 45, 12, T.switchStages[0]);
+          $("status").textContent = T.copyingTitle;
+          // A count of 0 (a folder this app can't read) shows the stage, never "16/0 files copied".
+          $("detail").textContent = total > 0
+            ? (zh ? `已复制 ${done} / ${total} 个文件` : `${done} / ${total} files copied`)
+            : T.switchingDetail;
+        } else if (next === "restart") {
+          setStage(1, 78, 52, T.switchStages[1]);
+          $("status").textContent = T.switchingTitle;
+          $("detail").textContent = T.switchingDetail;
+        } else {
+          setStage(2, 96, 80, T.switchStages[2]);
+          $("status").textContent = T.restartingTitle;
+          $("detail").textContent = T.switchingDetail;
+        }
+      }
+      window.__setSwitch = (next, done, total) => {
+        applySwitchStage(String(next || ""), Number(done) || 0, Number(total) || 0);
+      };
+
       function localizeDetail(detail) {
         if (!detail) return "";
         for (const [re, text] of T.details) if (re.test(detail)) return text;
@@ -358,23 +388,17 @@
         }
         if (/Copying your memories|Switching memory folder/i.test(status)) enterSwitchMode();
         if (switchMode) {
-          state = "working";
-          document.body.classList.remove("error", "offline");
-          let title = T.restartingTitle;
-          let body = T.switchingDetail;
+          // C: the text route is kept for a status that arrives as a sentence (an older or newer core, and the
+          // counts in the copy's detail); it now goes through applySwitchStage, the same implementation
+          // window.__setSwitch uses, so there is one place that knows the stages.
+          const m = /^(\d+)\/(\d+)/.exec(detail);
           if (/Copying your memories/i.test(status)) {
-            title = T.copyingTitle;
-            setStage(0, 45, 12, T.switchStages[0]);
-            const m = /^(\d+)\/(\d+)/.exec(detail);
-            body = m ? (zh ? `已复制 ${m[1]} / ${m[2]} 个文件` : `${m[1]} / ${m[2]} files copied`) : "";
+            applySwitchStage("copy", m ? Number(m[1]) : 0, m ? Number(m[2]) : 0);
           } else if (/Switching memory folder/i.test(status)) {
-            title = T.switchingTitle;
-            setStage(1, 78, 52, T.switchStages[1]);
+            applySwitchStage("restart", 0, 0);
           } else {
-            setStage(2, 96, 80, T.switchStages[2]);
+            applySwitchStage("load", 0, 0);
           }
-          $("status").textContent = title;
-          $("detail").textContent = body;
           return;
         }
         state = "working";

@@ -65,12 +65,26 @@ async function reveal() {
     toast(e instanceof Error ? e.message : String(e), "error");
   }
 }
+/**
+ * C: one shared "a folder switch is under way" flag.
+ * Why: the native folder dialog and the copy it may start can take tens of seconds, and `choose_vault` is an
+ * `async fn` on the Rust side, so a second click enters it a second time (two dialogs, or a second copy/switching
+ * over the first). It also must not run while `saveAbout` is writing (its requests would land in the folder that is
+ * being copied away). The flag is set before the await and cleared in `finally`, including the error path.
+ */
+const changing = ref(false);
 /** ShareMyMemo (2026): pick another memory folder right from the guide; the app asks about copying and restarts. */
 async function changeVault() {
+  if (changing.value || saving.value) return; // C: no second dialog, and never while answers are being saved
+  changing.value = true; // C: gives the buttons a visible waiting state (disabled + aria-busy)
   try {
     await shell.chooseVault();
+    // C: cancel, "same folder" and a failed copy all resolve here (the app reports them in its own dialogs), so
+    //    nothing is toasted on success — only a rejected command is an error the panel can show itself.
   } catch (e) {
     toast(e instanceof Error ? e.message : String(e), "error");
+  } finally {
+    changing.value = false; // C: also on the error path, so the buttons never stay dead
   }
 }
 
@@ -272,8 +286,17 @@ function next() {
             <button type="button" class="btn btn-sm" @click="reveal">
               <AppIcon name="memories" :size="14" />{{ t("ins.showInFinder") }}
             </button>
-            <button type="button" class="btn btn-sm" data-test="change-vault" @click="changeVault">
-              {{ t("onb.folder.change") }}
+            <!-- C: disabled + aria-busy + a "changing" label, so a slow dialog/copy reads as work in progress
+                 instead of a dead button, and a second click can't start a second switch. -->
+            <button
+              type="button"
+              class="btn btn-sm"
+              data-test="change-vault"
+              :disabled="changing"
+              :aria-busy="changing"
+              @click="changeVault"
+            >
+              {{ t(changing ? "onb.folder.changing" : "onb.folder.change") }}
             </button>
           </span>
         </div>
@@ -404,8 +427,16 @@ function next() {
               <button type="button" class="btn btn-sm" @click="reveal">
                 <AppIcon name="memories" :size="14" />{{ t("ins.showInFinder") }}
               </button>
-              <button type="button" class="btn btn-sm" data-test="change-vault" @click="changeVault">
-                {{ t("onb.folder.change") }}
+              <!-- C: same waiting state as the button on the welcome step (one flag for both). -->
+              <button
+                type="button"
+                class="btn btn-sm"
+                data-test="change-vault"
+                :disabled="changing"
+                :aria-busy="changing"
+                @click="changeVault"
+              >
+                {{ t(changing ? "onb.folder.changing" : "onb.folder.change") }}
               </button>
             </div>
           </div>

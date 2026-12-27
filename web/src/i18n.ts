@@ -942,8 +942,9 @@ const strings: Record<string, string> = {
   "onb.finish": "Go to my memories",
   "onb.showGuide": "Show the welcome guide",
   "onb.folder": "Your memory folder",
-  "onb.folder.change": "Change memory folder…",
-  "onb.folder.changeHint": "Picking a new, empty folder first asks whether to copy your current memories into it.",
+  // C: `onb.folder.change`, `onb.folder.changeHint` and `onb.folder.changing` moved to locales/en-extra.ts.
+  //    Why: this file is upstream's and scripts/sync_upstream.py restores it verbatim from upstream, which would
+  //    drop ShareMyMemo-only keys again (the buttons would then print the raw key on an English panel).
   "onb.welcome.title": "Your AI memory, on your own computer",
   "onb.welcome.folder.title": "A folder on this computer",
   "onb.welcome.folder.text": "Your memories are plain text files you can open in any editor. No cloud, no account.",
