@@ -1217,8 +1217,8 @@ fn monitor(app: AppHandle, paths: Paths) {
                     if let Err(e) = delete_folder_with_retries(&old) {
                         if old.exists() {
                             let message = tr(
-                                &format!("已经切换到新文件夹，但旧文件夹没有完全删除：\n{}\n\n{e}\n\n剩下的文件可以手动删掉，不影响使用。"),
-                                &format!("Switched to the new folder, but the old one couldn't be fully removed:\n{}\n\n{e}\n\nWhat is left can be deleted by hand; it doesn't affect anything."),
+                                &format!("已经切换到新文件夹，但旧文件夹没有完全删除：\n{old}\n\n{e}\n\n剩下的文件可以手动删掉，不影响使用。"),
+                                &format!("Switched to the new folder, but the old one couldn't be fully removed:\n{old}\n\n{e}\n\nWhat is left can be deleted by hand; it doesn't affect anything."),
                             );
                             dialog_on_window(&app, &tr("旧文件夹有残留", "Old folder left behind"), &message).blocking_show();
                         }
