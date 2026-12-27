@@ -5,7 +5,7 @@
 <!-- mcp-name: io.github.MyMemoAI/openmymemo -->
 <!-- ShareMyMemo is an Apache-2.0 fork/community edition of MyMemoAI/openmymemo. The mcp-name marker above and the Python package name `openmymemo` are kept unchanged for format/protocol compatibility; ShareMyMemo is not an official MyMemoAI release. -->
 
-> v1.0.0. 基于上游 [OpenMyMemo](https://github.com/MyMemoAI/openmymemo) `v0.5.1`。本仓库更新记录见 [CHANGELOG.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/CHANGELOG.md)，记忆文件夹格式见 [docs/MEMORY_FORMAT.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/docs/MEMORY_FORMAT.md)，上游更新记录见 [上游 CHANGELOG](https://github.com/MyMemoAI/openmymemo/blob/main/CHANGELOG.md)。
+> v1.0.1. 基于上游 [OpenMyMemo](https://github.com/MyMemoAI/openmymemo) `v0.5.1`。本仓库更新记录见 [CHANGELOG.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/CHANGELOG.md)，记忆文件夹格式见 [docs/MEMORY_FORMAT.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/docs/MEMORY_FORMAT.md)，上游更新记录见 [上游 CHANGELOG](https://github.com/MyMemoAI/openmymemo/blob/main/CHANGELOG.md)。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/R227BOUT/ShareMyMemo/main/docs/images/panel-memories-dark.png">
