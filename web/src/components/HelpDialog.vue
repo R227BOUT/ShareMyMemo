@@ -24,12 +24,19 @@ function sendFeedback() {
   emit("close");
   ui.feedbackOpen = true;
 }
+// ShareMyMemo (2026): same waiting state as the sidebar's button — the row says it is looking until the
+// dialog answers, so a click never looks ignored, and a second click can't start a second check.
+const checkingUpdate = ref(false);
 async function checkUpdate() {
+  if (checkingUpdate.value) return;
+  checkingUpdate.value = true;
   try {
     const res: unknown = await shell.checkForUpdates();
     if (res === false) toast(t("desk.upToDate"));
   } catch (e) {
     toast(e instanceof Error ? e.message : String(e), "error");
+  } finally {
+    checkingUpdate.value = false;
   }
 }
 async function revealLog() {
@@ -51,8 +58,17 @@ async function revealLog() {
       <button type="button" class="flex w-full items-center gap-2 px-4.5 py-3 text-left font-semibold transition-colors hover:bg-hover" data-test="open-guide" @click="go('#/welcome')">
         <span class="flex-1">{{ t("set.openGuide") }}</span><AppIcon name="star" :size="14" class="text-muted" />
       </button>
-      <button v-if="native && app" type="button" class="flex w-full items-center gap-2 px-4.5 py-3 text-left font-semibold transition-colors hover:bg-hover" data-test="check-updates" @click="checkUpdate">
-        <span class="flex-1">{{ t("set.checkNow") }}</span><AppIcon name="refresh" :size="14" class="text-muted" />
+      <button
+        v-if="native && app"
+        type="button"
+        class="flex w-full items-center gap-2 px-4.5 py-3 text-left font-semibold transition-colors hover:bg-hover"
+        data-test="check-updates"
+        :aria-busy="checkingUpdate"
+        :disabled="checkingUpdate"
+        @click="checkUpdate"
+      >
+        <span class="flex-1">{{ checkingUpdate ? t("desk.checking") : t("set.checkNow") }}</span>
+        <AppIcon name="refresh" :size="14" class="text-muted" :class="checkingUpdate ? 'spin' : ''" />
       </button>
       <a :href="RELEASES" target="_blank" rel="noopener" class="flex items-center gap-2 px-4.5 py-3 font-semibold transition-colors hover:bg-hover" data-test="releases-link">
         <span class="flex-1">{{ t("set.checkUpdates") }}</span><AppIcon name="download" :size="14" class="text-muted" />

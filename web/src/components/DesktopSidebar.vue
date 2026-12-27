@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Modified by ShareMyMemo (2026): display-layer group titles (zh-CN/en).
-import { computed, onMounted, reactive, watch } from "vue";
+import { computed, onMounted, reactive, ref, watch } from "vue";
 import { native, shell, ui } from "../desktop";
 import type { IconName } from "../icons";
 import { groupTitle, t, tn } from "../i18n";
@@ -62,13 +62,20 @@ const NAV_GROUPS: { id: string; labelKey: string; ids: string[] }[] = [
 
 onMounted(loadAppearance);
 
-/** ShareMyMemo (2026): check for updates straight from the sidebar (same action as the Help dialog). */
+/** ShareMyMemo (2026): check for updates straight from the sidebar (same action as the Help dialog).
+ *  The arrow spins while the check runs and the button can't be clicked twice: without that, a click looked
+ *  like nothing happened until the dialog appeared a few seconds later. */
+const checkingUpdate = ref(false);
 async function quickUpdate() {
+  if (checkingUpdate.value) return;
+  checkingUpdate.value = true;
   try {
     const res: unknown = await shell.checkForUpdates();
     if (res === false) toast(t("desk.upToDate"));
   } catch (e) {
     toast(e instanceof Error ? e.message : String(e), "error");
+  } finally {
+    checkingUpdate.value = false;
   }
 }
 const navGroups = computed(() =>
@@ -230,11 +237,13 @@ const row = (on: boolean, muted = false) => [
           type="button"
           class="btn btn-ghost btn-icon text-ink-2"
           data-test="quick-update"
-          :title="t('set.checkNow')"
-          :aria-label="t('set.checkNow')"
+          :title="checkingUpdate ? t('desk.checking') : t('set.checkNow')"
+          :aria-label="checkingUpdate ? t('desk.checking') : t('set.checkNow')"
+          :aria-busy="checkingUpdate"
+          :disabled="checkingUpdate"
           @click="quickUpdate"
         >
-          <AppIcon name="refresh" :size="15" />
+          <AppIcon name="refresh" :size="15" :class="checkingUpdate ? 'spin' : ''" />
         </button>
         <button
           type="button"

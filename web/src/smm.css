@@ -119,6 +119,11 @@
     text-transform: uppercase;
     color: var(--color-muted);
   }
+  /* ShareMyMemo (2026): spin an icon in place while the action behind it runs (the sidebar's update check). */
+  .spin { animation: spin 0.9s linear infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .spin { animation-duration: 2.6s; }
+  }
   .spinner.spinner-sm {
     width: 12px;
     height: 12px;
