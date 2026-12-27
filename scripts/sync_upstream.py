@@ -232,7 +232,7 @@ def verify_fork(root: Path = ROOT) -> list[tuple[bool, str, str]]:
         "恢复 desktop/src-tauri/windows/hooks.nsh",
     )
     add(
-        has("desktop/src-tauri/tauri.conf.json", "io.github.r227bout.sharemymemo", "R227BOUT/ShareMyMemo"),
+        has("desktop/src-tauri/tauri.conf.json", "io.github.r227bout.sharemymemo", "Rob227/ShareMyMemo"),
         "桌面标识与自动更新源",
         "保留 ShareMyMemo identifier 与更新地址",
     )

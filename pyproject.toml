@@ -41,11 +41,11 @@ dependencies = [
 openmymemo = "openmymemo.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/R227BOUT/ShareMyMemo"
-Repository = "https://github.com/R227BOUT/ShareMyMemo"
-Documentation = "https://github.com/R227BOUT/ShareMyMemo/blob/main/docs/MEMORY_FORMAT.md"
-Issues = "https://github.com/R227BOUT/ShareMyMemo/issues"
-Changelog = "https://github.com/R227BOUT/ShareMyMemo/releases"
+Homepage = "https://github.com/Rob227/ShareMyMemo"
+Repository = "https://github.com/Rob227/ShareMyMemo"
+Documentation = "https://github.com/Rob227/ShareMyMemo/blob/main/docs/MEMORY_FORMAT.md"
+Issues = "https://github.com/Rob227/ShareMyMemo/issues"
+Changelog = "https://github.com/Rob227/ShareMyMemo/releases"
 
 [project.optional-dependencies]
 semantic = [

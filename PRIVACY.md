@@ -151,4 +151,4 @@ Changes to this policy are published in this file, with a new date at the top. T
 
 ## Contact
 
-Questions about this policy for ShareMyMemo: open an issue at https://github.com/R227BOUT/ShareMyMemo/issues. Report security problems privately as described in [SECURITY.md](./SECURITY.md).
+Questions about this policy for ShareMyMemo: open an issue at https://github.com/Rob227/ShareMyMemo/issues. Report security problems privately as described in [SECURITY.md](./SECURITY.md).

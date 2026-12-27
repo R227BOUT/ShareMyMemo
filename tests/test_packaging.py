@@ -87,7 +87,7 @@ def test_the_privacy_policy_is_where_directories_look_for_it():
     # ShareMyMemo (2026): the README is Chinese; the section keeps the same meaning and links to PRIVACY.md.
     assert re.search(r"^## (Privacy Policy|隐私政策)$", readme, re.M)
     policies = load("integrations/claude-desktop/manifest.json")["privacy_policies"]
-    assert policies == ["https://github.com/R227BOUT/ShareMyMemo/blob/main/PRIVACY.md"]
+    assert policies == ["https://github.com/Rob227/ShareMyMemo/blob/main/PRIVACY.md"]
     assert policies[0] in readme and (ROOT / "PRIVACY.md").is_file()
 
 

@@ -6,7 +6,7 @@ import { lang } from "../i18n";
 import { LOGO_URL } from "../logo";
 import { store } from "../store";
 
-const REPO = "https://github.com/R227BOUT/ShareMyMemo";
+const REPO = "https://github.com/Rob227/ShareMyMemo";
 const RELEASES = `${REPO}/releases`;
 const UPSTREAM = "https://github.com/MyMemoAI/openmymemo";
 
@@ -159,7 +159,7 @@ const C = computed(() => (lang.value === "zh-CN" ? ZH : EN));
         </div>
         <div class="flex flex-wrap items-start gap-x-3 gap-y-1 py-2.5">
           <dt class="w-40 shrink-0 text-muted">{{ C.authorLabel }}</dt>
-          <dd class="flex-1 font-medium">R227BOUT</dd>
+          <dd class="flex-1 font-medium">Rob227</dd>
         </div>
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
           <dt class="w-40 shrink-0 text-muted">{{ C.version }}</dt>

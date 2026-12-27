@@ -1,6 +1,6 @@
 # Changelog
 
-What changed in each release, for people who use ShareMyMemo (upstream history below 0.5.1 is kept as-is). Every release is also on [GitHub](https://github.com/R227BOUT/ShareMyMemo/releases).
+What changed in each release, for people who use ShareMyMemo (upstream history below 0.5.1 is kept as-is). Every release is also on [GitHub](https://github.com/Rob227/ShareMyMemo/releases).
 
 ## 1.0.0 — 2026-12-27 (基于上游 OpenMyMemo v0.5.1)
 
@@ -22,7 +22,7 @@ ShareMyMemo 的独立编号首版。下面是这一版包含的全部内容；�
 - **整个界面的分隔线看得见了。** 分隔线对比度原为 1.17:1（浅）/1.31:1（深），远低于分辨边界所需的 1.5:1，导致权限详情各段糊成一片；现为 1.45:1 / 1.62:1。最弱的辅助文字从 2.52:1 提到 4.28:1（浅）、3.65:1 提到 5.23:1（深），都过了 WCAG 4.5:1。手动选择的深色主题与系统深色此前是两套不一致的值，现已统一。权限各段标题改为小号大写标签。
 - **每个应用卡片标出接入方式**（`stdio` / `HTTP` / `Cloud`），悬停有说明。
 - **旧版本和备份在哪里，写在界面里**：历史区说明版本全文在 `.sharemymemo/history.jsonl` 并给出定位按钮；设置页说明记忆文件夹本身就是完整备份。
-- **关于页文案重写**，「致谢与署名」精简为「二次开发者 | R227BOUT」。
+- **关于页文案重写**，「致谢与署名」精简为「二次开发者 | Rob227」。
 - **更新提示说中文**（标题、正文、按钮、失败提示，以及「已是最新」「检查失败」），更新说明里的 Markdown 标题/表格/分隔线不再原样塞进对话框。
 - **点「检查更新」立刻有反馈**：菜单项变「正在检查更新…」、设置页与侧边栏按钮转圈并禁用。检查命令现在**等到有答案才返回**（以前设个标志就返回，转圈几毫秒就停，肉眼看不到）。
 - **更新失败提示能看懂**：按原因给中文说明（网络中断、无写入权限、磁盘不足、签名校验未通过），并指引到 Release 页面手动下载——那个链接此前误指向上游 MyMemoAI 的发布页，现已指向本仓库。
@@ -38,6 +38,7 @@ ShareMyMemo 的独立编号首版。下面是这一版包含的全部内容；�
 ### 发版与质量
 
 - **版本号独立**：从本版起使用自己的版本线（基于上游 OpenMyMemo v0.5.1）。PyPI 与 MCP Registry 发布已移除，只发桌面安装包与更新文件。
+- **仓库与署名改为 `Rob227`**：GitHub 账号改名后，README、CHANGELOG、隐私/安全说明、安装器与自动更新地址、关于页「二次开发者」、反馈与文档链接统一指向 `github.com/Rob227/ShareMyMemo`（旧地址由 GitHub 自动跳转）。桌面应用的安装身份仍沿用 `io.github.r227bout.sharemymemo`，不改，否则会被系统当成另一个应用、丢掉已有安装与更新通道。
 - **发版前秘密扫描**：`scripts/check_secrets.py` 扫工作树与全部 git 历史，CI 与 Release 都先跑它。
 - **测试**：前端 vitest 32 个测试文件；后端含批量接口、按主题导出、状态目录迁移与改名失败回退的用例；对比度有回归测试防止被调回去。
 
@@ -45,7 +46,7 @@ ShareMyMemo 的独立编号首版。下面是这一版包含的全部内容；�
 
 - Fork baseline from upstream OpenMyMemo v0.5.1 (`ba82be39`), retaining full git history and Apache-2.0 `LICENSE`, adding `NOTICE` and upstream attribution in `README.md`.
 - Desktop identity is now product name `ShareMyMemo`, bundle identifier `io.github.r227bout.sharemymemo` (Windows NSIS and macOS `.app` share this identity; default vault folder `~/OpenMyMemo` is unchanged so existing memories are shared). The Rust launcher (`BUNDLE_ID`, `APP_NAME`), window title, tray, menus, dialogs, in-panel GitHub link and feedback issue URL now point to ShareMyMemo.
-- Auto-update uses ShareMyMemo's own updater public key and `https://github.com/R227BOUT/ShareMyMemo/releases/latest/download/latest.json` instead of upstream's, so updates never overwrite this fork with an upstream build. Versioning starts at `0.5.2` (semver above `0.5.1`).
+- Auto-update uses ShareMyMemo's own updater public key and `https://github.com/Rob227/ShareMyMemo/releases/latest/download/latest.json` instead of upstream's, so updates never overwrite this fork with an upstream build. Versioning starts at `0.5.2` (semver above `0.5.1`).
 - `release.yml` publishes only desktop installers, updater files, `latest.json` and `SHA256SUMS.txt` to GitHub Releases; upstream's PyPI (`openmymemo`) and MCP Registry (`io.github.MyMemoAI`) publish jobs are removed so tags never fail trying to publish into MyMemoAI's namespaces.
 - **Native bilingual interface (简体中文 / English).** The panel picks the system language on first start and can be switched in Settings (Auto / 简体中文 / English). About 970 strings were translated; default group and topic names are mapped in the display layer only, so files in the memory folder are never rewritten when the language changes. Relative times and dates follow the language. Server-built messages (memory safety score, brief summary line, notifications, client setup guides) follow the panel language through the `X-OpenMyMemo-Lang` header, with English as the default for the CLI, MCP tools and existing tests.
 - **Works on mainland China networks by default.** `uv` now uses the Aliyun PyPI mirror and the npmmirror Python-build-standalone mirror for the first install (and updates), unless `UV_DEFAULT_INDEX` / `UV_PYTHON_INSTALL_MIRROR` are already set in the environment. Settings → General has a switch ("Download from mirrors in mainland China", on by default); the choice is saved in `settings.json` and applies to the next install or update of the Python environment.

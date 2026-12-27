@@ -1515,7 +1515,7 @@ fn on_menu(app: &AppHandle, id: &str) {
             }
         }
         "help" => {
-            if let Ok(url) = Url::parse("https://github.com/R227BOUT/ShareMyMemo") {
+            if let Ok(url) = Url::parse("https://github.com/Rob227/ShareMyMemo") {
                 open_outside(&url);
             }
         }
@@ -1933,7 +1933,7 @@ mod tests {
         assert_eq!(win("http://127.0.0.1:8790/"), Link::Open);
         assert_eq!(win("file:///etc/passwd"), Link::Block);
         // New windows open nothing in the app; only links that may leave it are handed to macOS.
-        assert!(opens_outside(&Url::parse("https://github.com/R227BOUT/ShareMyMemo").unwrap()));
+        assert!(opens_outside(&Url::parse("https://github.com/Rob227/ShareMyMemo").unwrap()));
         assert!(!opens_outside(&Url::parse("about:blank").unwrap()));
         assert!(!opens_outside(&Url::parse("file:///Users").unwrap()));
     }

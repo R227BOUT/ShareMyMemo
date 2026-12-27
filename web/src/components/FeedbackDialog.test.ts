@@ -5,7 +5,7 @@ import type { FeedbackLinks } from "../api";
 import FeedbackDialog from "./FeedbackDialog.vue";
 
 const links: FeedbackLinks = {
-  issue_url: "https://github.com/R227BOUT/ShareMyMemo/issues/new?template=feedback.yml&version=0.4.0&os=macOS%2015.4%20%28arm64%29",
+  issue_url: "https://github.com/Rob227/ShareMyMemo/issues/new?template=feedback.yml&version=0.4.0&os=macOS%2015.4%20%28arm64%29",
   email: null,
   email_url: null,
   about: "OpenMyMemo 0.4.0 · macOS 15.4 (arm64)",

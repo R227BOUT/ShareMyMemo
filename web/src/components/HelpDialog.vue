@@ -9,7 +9,7 @@ import ModalDialog from "./ModalDialog.vue";
 
 const emit = defineEmits<{ close: [] }>();
 const app = ref<AppSettings | null>(null);
-const GITHUB = "https://github.com/R227BOUT/ShareMyMemo";
+const GITHUB = "https://github.com/Rob227/ShareMyMemo";
 const RELEASES = `${GITHUB}/releases`;
 
 onMounted(async () => {

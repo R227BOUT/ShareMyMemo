@@ -98,7 +98,7 @@ fi
 # Last, the copy that wrote this file, even on a disk image, while it is still there.
 if [ -z "$app" ] && [ -n "$recorded" ] && usable "$recorded"; then app=$recorded; fi
 if [ -z "$app" ]; then
-  echo "ShareMyMemo isn't set up on this Mac: open the ShareMyMemo app once (https://github.com/R227BOUT/ShareMyMemo/releases), then try again." >&2
+  echo "ShareMyMemo isn't set up on this Mac: open the ShareMyMemo app once (https://github.com/Rob227/ShareMyMemo/releases), then try again." >&2
   exit 1
 fi
 # The build's own environment folder: its version and pyproject.toml's modification time (core.rs build_env).

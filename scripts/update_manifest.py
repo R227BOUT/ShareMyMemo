@@ -16,7 +16,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DOWNLOAD = "https://github.com/R227BOUT/ShareMyMemo/releases/download/v{version}/{name}"
+DOWNLOAD = "https://github.com/Rob227/ShareMyMemo/releases/download/v{version}/{name}"
 PLATFORMS = {
     "darwin-aarch64": "ShareMyMemo-{version}-arm64.app.tar.gz",
     "darwin-x86_64": "ShareMyMemo-{version}-x86_64.app.tar.gz",

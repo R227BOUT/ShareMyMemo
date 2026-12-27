@@ -11,7 +11,7 @@ from urllib.parse import quote, urlencode
 
 from . import __version__
 
-ISSUE_FORM = "https://github.com/R227BOUT/ShareMyMemo/issues/new"
+ISSUE_FORM = "https://github.com/Rob227/ShareMyMemo/issues/new"
 EMAIL = None  # ShareMyMemo does not route feedback to the upstream author's personal email
 
 

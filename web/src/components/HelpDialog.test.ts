@@ -31,7 +31,7 @@ describe("Help & about dialog", () => {
   it("checks for updates and opens the feedback dialog from here", async () => {
     const w = mount(HelpDialog);
     await flushPromises();
-    expect(w.find('[data-test="releases-link"]').attributes("href")).toContain("github.com/R227BOUT/ShareMyMemo/releases");
+    expect(w.find('[data-test="releases-link"]').attributes("href")).toContain("github.com/Rob227/ShareMyMemo/releases");
     expect(w.find('[data-test="feedback"]').exists()).toBe(true);
     await w.get('[data-test="feedback"]').trigger("click");
     expect(ui.feedbackOpen).toBe(true);

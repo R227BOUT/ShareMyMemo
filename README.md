@@ -2,19 +2,25 @@
 
 > 面向国内用户的多 AI 本地共享记忆库（下文简称 SMM）：中英双语界面、国内网络加速、原生适配 WorkBuddy / 豆包工作 / ZCode / Qoder 等国产 AI 客户端。你的 AI 记忆就是一个本地文件夹——任何模型都能读写它，每一次改动你都看得见、可撤销。**它自己不接大模型：记忆的读写靠你已经接入的 AI Agent 完成，不需要额外的 LLM、没有按 token 计费的账单。**
 
+> **写什么、写到哪里，先记住这一条：项目交接时写入文档，其他碎片内容写入记忆。**
+>
+> - **项目交接 → 文档（Documents，文件里是 `type: document`）**：一个项目的背景、目标、进度、约定、待办，整篇写进一份文档，比如「项目 X 交接说明」。文档是一整篇散文（上限 20,000 字符），AI 读到的是**完整原文**，而且排在其他记忆之前；换一个 AI 接着做时，读一份文档就接上了，不用在一堆碎片里自己拼。在面板左侧 **文档** 页新建 / 编辑，或让 AI 写入。
+> - **其他碎片内容 → 记忆（Memories）**：单独的一条偏好、结论、踩过的坑、一条事实，一条一条写进记忆，按主题归类（文件见 `memories/*.md`）。方便搜索、增删、逐条确认，也不会把文档写成一锅粥。
+> - 想让 AI 照着做，把面板左侧 **提示词模板** 页里的规矩模板粘进各 AI 的「自定义指令 / 规则 / 记忆」：「大项目交接写文档，小经验写记忆」。格式细节见下文 **[记忆文件夹](#记忆文件夹)**。
+
 <!-- mcp-name: io.github.MyMemoAI/openmymemo -->
 <!-- ShareMyMemo is an Apache-2.0 fork/community edition of MyMemoAI/openmymemo. The mcp-name marker above and the Python package name `openmymemo` are kept unchanged for format/protocol compatibility; ShareMyMemo is not an official MyMemoAI release. -->
 
-> v1.0.0. 基于上游 [OpenMyMemo](https://github.com/MyMemoAI/openmymemo) `v0.5.1`。本仓库更新记录见 [CHANGELOG.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/CHANGELOG.md)，记忆文件夹格式见 [docs/MEMORY_FORMAT.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/docs/MEMORY_FORMAT.md)，上游更新记录见 [上游 CHANGELOG](https://github.com/MyMemoAI/openmymemo/blob/main/CHANGELOG.md)。
+> v1.0.0. 基于上游 [OpenMyMemo](https://github.com/MyMemoAI/openmymemo) `v0.5.1`。本仓库更新记录见 [CHANGELOG.md](https://github.com/Rob227/ShareMyMemo/blob/main/CHANGELOG.md)，记忆文件夹格式见 [docs/MEMORY_FORMAT.md](https://github.com/Rob227/ShareMyMemo/blob/main/docs/MEMORY_FORMAT.md)，上游更新记录见 [上游 CHANGELOG](https://github.com/MyMemoAI/openmymemo/blob/main/CHANGELOG.md)。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/R227BOUT/ShareMyMemo/main/docs/images/panel-memories-dark.png">
-  <img alt="ShareMyMemo 面板：左侧按主题分组展示记忆，右侧是标有「编辑记忆」的修改区，以及版本历史（旧版本完整内容保存在记忆文件夹的 .sharemymemo/history.jsonl 里）" src="https://raw.githubusercontent.com/R227BOUT/ShareMyMemo/main/docs/images/panel-memories-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Rob227/ShareMyMemo/main/docs/images/panel-memories-dark.png">
+  <img alt="ShareMyMemo 面板：左侧按主题分组展示记忆，右侧是标有「编辑记忆」的修改区，以及版本历史（旧版本完整内容保存在记忆文件夹的 .sharemymemo/history.jsonl 里）" src="https://raw.githubusercontent.com/Rob227/ShareMyMemo/main/docs/images/panel-memories-light.png">
 </picture>
 
 ## 与上游的关系与当前状态
 
-- **当前阶段：Phase 1（1.0.0）**。ShareMyMemo 正在把国内汉化补丁版验证过的能力升级为源码原生实现，已完成的核心改造：原生中英双语切换（界面 + 后端提示 + 默认分组显示名映射）、国内 PyPI / Python 镜像加速（设置页可关）、WorkBuddy / 豆包工作 / ZCode / Qoder / LobsterAI / DuMate 等国产客户端默认卡片、「提示词模板」页（内置 4 大类场景的可复制提示词），以及手型光标、不乱弹浏览器、归档后可彻底删除、更换记忆文件夹时自动询问并把原文件夹内容复制过去等交互修复。**正式安装包请从本仓库的 [Releases](https://github.com/R227BOUT/ShareMyMemo/releases) 获取 `v1.0.0` 及以上版本**（ShareMyMemo 从 1.0.0 起使用独立版本号；早期内测版沿用上游编号 0.5.2，请勿把上游安装包当作 ShareMyMemo 使用）。
+- **当前阶段：Phase 1（1.0.0）**。ShareMyMemo 正在把国内汉化补丁版验证过的能力升级为源码原生实现，已完成的核心改造：原生中英双语切换（界面 + 后端提示 + 默认分组显示名映射）、国内 PyPI / Python 镜像加速（设置页可关）、WorkBuddy / 豆包工作 / ZCode / Qoder / LobsterAI / DuMate 等国产客户端默认卡片、「提示词模板」页（内置 4 大类场景的可复制提示词），以及手型光标、不乱弹浏览器、归档后可彻底删除、更换记忆文件夹时自动询问并把原文件夹内容复制过去等交互修复。**正式安装包请从本仓库的 [Releases](https://github.com/Rob227/ShareMyMemo/releases) 获取 `v1.0.0` 及以上版本**（ShareMyMemo 从 1.0.0 起使用独立版本号；早期内测版沿用上游编号 0.5.2，请勿把上游安装包当作 ShareMyMemo 使用）。
 - **上游来源（Attribution）**：本项目基于原作者 **Leo / MyMemo** 的开源项目 [https://github.com/MyMemoAI/openmymemo](https://github.com/MyMemoAI/openmymemo) 二次开发，基线版本 **v0.5.1**（commit `ba82be39c4dda60faf3d2ee95f17b1474776c3fd`），遵循 **Apache License 2.0**（见根目录 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)）。
 - **非官方声明**：ShareMyMemo 是独立维护的社区版本，与 MyMemoAI 官方无隶属或背书关系。所有核心记忆读写与检索均在本机完成。
 - **记忆目录兼容**：默认记忆文件夹为 `~/ShareMyMemo`（Windows 为 `C:\Users\<用户名>\ShareMyMemo`）；电脑上只有旧版默认的 `~/OpenMyMemo` 时继续使用它，不会把记忆拆到两个文件夹。记忆库内部的元数据目录已改名为 `.sharemymemo/`：旧库首次打开时会把原来的 `.openmymemo/` 自动改名过去（历史、设置、提案原样保留），旧版留下的 `.openmymemo-backup` 备份也继续认。纯文本 Markdown 格式与上游完全一致，你在上游版积累的现有记忆可直接沿用，也可与兼容工具共享。
@@ -28,7 +34,7 @@
 
 ### 实际使用示例：一个 AI 写入，另一个 AI 读出来接着做
 
-![三个 Agent 共用同一个记忆库的实测拼图：左 WorkBuddy.AI 把一条记忆写进 SMM；中 豆包工作读出 WorkBuddy 刚写的记忆，并写下自己的会话接续结论；右 Antigravity 一次读出今天 WorkBuddy 和豆包分别写入的记忆](https://raw.githubusercontent.com/R227BOUT/ShareMyMemo/main/docs/images/cross-ai-example.jpg)
+![三个 Agent 共用同一个记忆库的实测拼图：左 WorkBuddy.AI 把一条记忆写进 SMM；中 豆包工作读出 WorkBuddy 刚写的记忆，并写下自己的会话接续结论；右 Antigravity 一次读出今天 WorkBuddy 和豆包分别写入的记忆](https://raw.githubusercontent.com/Rob227/ShareMyMemo/main/docs/images/cross-ai-example.jpg)
 
 左：**WorkBuddy** 写一条记忆进 SMM 并回读确认。中：**豆包工作** 说「读取 SMM 中 WorkBuddy 最新写入的一条记忆，并复述内容」，读出后自己又写了一条新记忆。右：**Antigravity** 一次读出「今天 WorkBuddy 和豆包分别写入的记忆」，两个 AI 各写的一条都在。三个客户端之间没有互相配置，只是连到同一个本地记忆文件夹。
 
@@ -97,7 +103,7 @@ OpenMyMemo——今天 ShareMyMemo 所继承的项目——就是我当时希望
 
 面向所有人：不用终端、不用改配置文件、不用自己装 Python。
 
-1. 从 [Releases](https://github.com/R227BOUT/ShareMyMemo/releases) 下载对应你 Mac 的磁盘镜像：Apple 芯片（M1 及以后）用 `ShareMyMemo-<version>-arm64.dmg`，Intel 芯片用 `ShareMyMemo-<version>-x86_64.dmg`（macOS 12 或更新；不确定型号看  → 关于本机："芯片：Apple …" 或 "处理器：… Intel …"）。
+1. 从 [Releases](https://github.com/Rob227/ShareMyMemo/releases) 下载对应你 Mac 的磁盘镜像：Apple 芯片（M1 及以后）用 `ShareMyMemo-<version>-arm64.dmg`，Intel 芯片用 `ShareMyMemo-<version>-x86_64.dmg`（macOS 12 或更新；不确定型号看  → 关于本机："芯片：Apple …" 或 "处理器：… Intel …"）。
 2. 打开镜像，把 ShareMyMemo 拖进「应用程序」（直接从镜像打开时，它会主动提议帮你搬过去）。
 3. 从「应用程序」启动。上游正式版有签名和公证；**ShareMyMemo 目前为 ad hoc 签名**（没有付费 Apple Developer ID），首次打开：macOS 15 及以后，先试着打开，然后到 系统设置 → 隐私与安全性 点 **仍要打开**；更早版本右键应用选 **打开**。
 4. 首次启动会在 `~/Library/Application Support/io.github.r227bout.sharemymemo/` 下准备 Python 及运行库，默认经国内镜像下载。只有这一次需要联网；之后应用几秒内启动，日常记忆使用全在本地。
@@ -111,7 +117,7 @@ OpenMyMemo——今天 ShareMyMemo 所继承的项目——就是我当时希望
 
 支持 Windows 10 / 11（64 位 x64）。
 
-1. 从 [Releases](https://github.com/R227BOUT/ShareMyMemo/releases) 下载 `ShareMyMemo-<version>-x64-setup.exe`（标准安装版，首次启动经国内镜像下载 Python 环境）并运行。不想安装？改用 `ShareMyMemo-<version>-x64-portable.zip`：解压到任意位置，运行 `openmymemo-desktop.exe`；`portable.flag` 会让 Python、虚拟环境、缓存、日志和设置全部放在同级 `data\` 目录，整个文件夹可以随意搬走或装进 U 盘（首次启动同样只需联网下载一次 Python 环境）。安装界面提供简体中文 / English，可在 **选择安装位置** 页自定义目录（默认 `%LOCALAPPDATA%\ShareMyMemo`），仅安装给当前用户、不需要管理员权限。也支持静默安装指定目录：`ShareMyMemo-<version>-x64-setup.exe /S /D=D:\Apps\ShareMyMemo`（`/D=` 必须是最后一个参数）。安装包尚未签名，Windows SmartScreen 可能提示「已保护你的电脑」：点 **更多信息** → **仍要运行**。桌面与开始菜单快捷方式使用 ShareMyMemo 图标，安装器还会刷新资源管理器的图标缓存，从旧版升级不会残留旧图标。
+1. 从 [Releases](https://github.com/Rob227/ShareMyMemo/releases) 下载 `ShareMyMemo-<version>-x64-setup.exe`（标准安装版，首次启动经国内镜像下载 Python 环境）并运行。不想安装？改用 `ShareMyMemo-<version>-x64-portable.zip`：解压到任意位置，运行 `openmymemo-desktop.exe`；`portable.flag` 会让 Python、虚拟环境、缓存、日志和设置全部放在同级 `data\` 目录，整个文件夹可以随意搬走或装进 U 盘（首次启动同样只需联网下载一次 Python 环境）。安装界面提供简体中文 / English，可在 **选择安装位置** 页自定义目录（默认 `%LOCALAPPDATA%\ShareMyMemo`），仅安装给当前用户、不需要管理员权限。也支持静默安装指定目录：`ShareMyMemo-<version>-x64-setup.exe /S /D=D:\Apps\ShareMyMemo`（`/D=` 必须是最后一个参数）。安装包尚未签名，Windows SmartScreen 可能提示「已保护你的电脑」：点 **更多信息** → **仍要运行**。桌面与开始菜单快捷方式使用 ShareMyMemo 图标，安装器还会刷新资源管理器的图标缓存，从旧版升级不会残留旧图标。
 2. 首次启动会在 `%LOCALAPPDATA%\io.github.r227bout.sharemymemo\` 下准备 Python 及运行库（默认走国内镜像，只有这一次需要联网）。启动页会分阶段显示进度（检查运行时 → 下载 Python 与依赖 → 启动本地服务），带进度条和已等待时间，不会看起来像卡死。之后应用几秒内启动，日常使用全在本地。
 3. 同样的引导会连接你的 AI 应用、搬运其他助手已有的记忆。你的记忆存放在 `%USERPROFILE%\ShareMyMemo`。
 
@@ -119,10 +125,10 @@ OpenMyMemo——今天 ShareMyMemo 所继承的项目——就是我当时希望
 
 ### 命令行
 
-面向开发者，以及习惯终端的人。没有任何功能是关在应用里的：应用做的每件事都是命令，文件夹格式（[docs/MEMORY_FORMAT.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/docs/MEMORY_FORMAT.md)）就是接口。需要 [uv](https://docs.astral.sh/uv/)。**ShareMyMemo 用户注意**：本项目不发布到 PyPI（避免占用 MyMemoAI 的命名空间），`uv tool install openmymemo` 装的是上游英文包。要安装带中英双语面板和国内镜像的 ShareMyMemo 命令行，请用：
+面向开发者，以及习惯终端的人。没有任何功能是关在应用里的：应用做的每件事都是命令，文件夹格式（[docs/MEMORY_FORMAT.md](https://github.com/Rob227/ShareMyMemo/blob/main/docs/MEMORY_FORMAT.md)）就是接口。需要 [uv](https://docs.astral.sh/uv/)。**ShareMyMemo 用户注意**：本项目不发布到 PyPI（避免占用 MyMemoAI 的命名空间），`uv tool install openmymemo` 装的是上游英文包。要安装带中英双语面板和国内镜像的 ShareMyMemo 命令行，请用：
 
 ```bash
-uv tool install git+https://github.com/R227BOUT/ShareMyMemo.git
+uv tool install git+https://github.com/Rob227/ShareMyMemo.git
 ```
 
 上游的 PyPI 安装方式（保留备查）：
@@ -166,7 +172,7 @@ openmymemo review                            # AI 自你上次查看后改了什
 | **Claude Desktop** | 用 `uv run python scripts/build_mcpb.py` 从本仓库构建 `openmymemo-<version>.mcpb`（ShareMyMemo 不发布 mcpb 到上游的 Release，装上游的包是英文版），双击安装（或 设置 → 扩展）。什么都不用填：记忆文件夹留空即用 `~/ShareMyMemo`。装完完全退出 Claude Desktop 再打开。它自带 Python 与依赖安装，不需要 uv。 |
 | **Claude Code** | `/plugin marketplace add MyMemoAI/openmymemo`，然后 `/plugin install openmymemo@openmymemo`，重启 Claude Code。会添加 `/openmymemo:memory` 和 `/openmymemo:remember`。 |
 | **Codex** | 三步，见下文 [Codex](#codex)。 |
-| **Gemini CLI** | `gemini extensions install https://github.com/R227BOUT/ShareMyMemo`（装本仓库的版本；上游那条装的是英文版），重启 Gemini CLI。默认用 `~/ShareMyMemo`；换其他文件夹请改用 `openmymemo connect gemini-cli`。 |
+| **Gemini CLI** | `gemini extensions install https://github.com/Rob227/ShareMyMemo`（装本仓库的版本；上游那条装的是英文版），重启 Gemini CLI。默认用 `~/ShareMyMemo`；换其他文件夹请改用 `openmymemo connect gemini-cli`。 |
 | **Cursor** | 面板 → 连接 AI 应用 → **连接**，或 `openmymemo connect cursor`。 |
 | **VS Code** | 面板 → 连接 AI 应用 → **连接**，或 `openmymemo connect vscode`。 |
 
@@ -241,8 +247,8 @@ AI 应用可见的工具：`memory_context`、`memory_search`、`memory_get`、`
 ## 首页
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/R227BOUT/ShareMyMemo/main/docs/images/panel-home-dark.png">
-  <img alt="ShareMyMemo 首页：告诉 ShareMyMemo 新变化的输入框、两项等待决定的变更与四项未查看的变更、85 分的记忆安全分与扣分项修法，以及今日动态" src="https://raw.githubusercontent.com/R227BOUT/ShareMyMemo/main/docs/images/panel-home-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Rob227/ShareMyMemo/main/docs/images/panel-home-dark.png">
+  <img alt="ShareMyMemo 首页：告诉 ShareMyMemo 新变化的输入框、两项等待决定的变更与四项未查看的变更、85 分的记忆安全分与扣分项修法，以及今日动态" src="https://raw.githubusercontent.com/Rob227/ShareMyMemo/main/docs/images/panel-home-light.png">
 </picture>
 
 面板默认打开首页：什么需要你处理、记忆状态如何。和 ShareMyMemo 的一切一样，这些由本机规则算出，私密主题永远只显示数量。
@@ -265,7 +271,7 @@ openmymemo assistant test                                        # 发一个最�
 openmymemo assistant status | off
 ```
 
-**MyMemo 托管模型**适合不想配 key、也不想本机跑模型的人：在 设置 → 助手 选 "MyMemo"（或 `openmymemo assistant signin`），用 MyMemo 账号登录。它经 MyMemo 服务调用 Claude Haiku 5.5，走 OpenMyMemo Assistant 套餐：$5/月，含每月 $5 的 Claude Haiku 5.5 用量；限时开荒活动期内翻倍为 $10/月，直到 MyMemo 结束活动。设置 → 助手 有本月用量表；`openmymemo assistant plan` 以进度条显示（`[██████░░░░] 62%  $6.20 of $10.00 used this month`），活动期间也会注明。当月额度用完，ShareMyMemo 自动退回纯规则模式，下月重置。未选择并登录前不会向 MyMemo 发送任何东西；MyMemo 与 Anthropic 仅为回答请求处理请求文本本身，MyMemo 不留存任何文本（见 [PRIVACY.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/PRIVACY.md#mymemos-hosted-model)）。
+**MyMemo 托管模型**适合不想配 key、也不想本机跑模型的人：在 设置 → 助手 选 "MyMemo"（或 `openmymemo assistant signin`），用 MyMemo 账号登录。它经 MyMemo 服务调用 Claude Haiku 5.5，走 OpenMyMemo Assistant 套餐：$5/月，含每月 $5 的 Claude Haiku 5.5 用量；限时开荒活动期内翻倍为 $10/月，直到 MyMemo 结束活动。设置 → 助手 有本月用量表；`openmymemo assistant plan` 以进度条显示（`[██████░░░░] 62%  $6.20 of $10.00 used this month`），活动期间也会注明。当月额度用完，ShareMyMemo 自动退回纯规则模式，下月重置。未选择并登录前不会向 MyMemo 发送任何东西；MyMemo 与 Anthropic 仅为回答请求处理请求文本本身，MyMemo 不留存任何文本（见 [PRIVACY.md](https://github.com/Rob227/ShareMyMemo/blob/main/PRIVACY.md#mymemos-hosted-model)）。
 
 开启助手后：导入由模型切分成条（预览会标出它漏掉的行），「整理进主题」采用模型建议；AI 应用的搜索和 `openmymemo recall` 会扩展同义词与翻译，并把最佳匹配排前。它还负责：
 
@@ -307,7 +313,7 @@ openmymemo recall "我喜欢喝什么？" --max-chars 1500   # 排好序、可�
 
 ## AI 写入时会发生什么
 
-![变更确认页：AI 对你亲手写的记忆的修改、以及往私密主题里加的内容，都在等你决定，可接受、编辑后接受、拒绝](https://raw.githubusercontent.com/R227BOUT/ShareMyMemo/main/docs/images/panel-changes.png)
+![变更确认页：AI 对你亲手写的记忆的修改、以及往私密主题里加的内容，都在等你决定，可接受、编辑后接受、拒绝](https://raw.githubusercontent.com/Rob227/ShareMyMemo/main/docs/images/panel-changes.png)
 
 - **新增立即生效。** 在你查看前标记为「新增」：可在面板变更页、`openmymemo review`，或下个 Claude Code / Codex 会话开头的一行摘要里看到。
 - **改动你亲手写、导入或确认过的记忆，会等你确认。** 私密主题（默认 `health`、`finance`）里的一切同样等你。AI 永远不会悄悄改你写的内容。
@@ -332,7 +338,7 @@ openmymemo recall "我喜欢喝什么？" --max-chars 1500   # 排好序、可�
 
 每个主题文件以 YAML frontmatter 开头（`type`、`title`、`description`、`group`、`private`）。用任何编辑器改 `memories/*.md` 都行：加一行就是新增记忆，删一行就是归档，把一行挪到别的文件就是换主题。ShareMyMemo 下次读取时补上 `^id` 并把变更记入历史。
 
-`type: document` 的文件是文档：一整篇散文（比如你的协作偏好、某个项目的背景），上限 20,000 字符。它的正文是一条记忆，编号 `doc:<文件名>`，AI 应用拿到的是完整原文，且排在其他记忆之前。在面板文档页、`openmymemo doc` 或任何编辑器里创建和修改；应用的读取权限与 `private` 开关和主题的行为一致。其他工具按 [docs/MEMORY_FORMAT.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/docs/MEMORY_FORMAT.md) 即可读写这个文件夹。
+`type: document` 的文件是文档：一整篇散文（比如你的协作偏好、某个项目的背景），上限 20,000 字符。它的正文是一条记忆，编号 `doc:<文件名>`，AI 应用拿到的是完整原文，且排在其他记忆之前。在面板文档页、`openmymemo doc` 或任何编辑器里创建和修改；应用的读取权限与 `private` 开关和主题的行为一致。其他工具按 [docs/MEMORY_FORMAT.md](https://github.com/Rob227/ShareMyMemo/blob/main/docs/MEMORY_FORMAT.md) 即可读写这个文件夹。
 
 从 v0.1 升级：用 v0.2 打开一次文件夹，文件会补上 frontmatter，其余内容不变，你的审批设置照旧保留。
 
@@ -340,11 +346,11 @@ openmymemo recall "我喜欢喝什么？" --max-chars 1500   # 排好序、可�
 
 服务只监听 127.0.0.1。面板 API 校验 `Host`、`Origin` 和跨站页面无法伪造的请求头；`/mcp` 必须携带连接器令牌。`health` 与 `finance` 主题默认对所有 AI 隐藏；无论审批开关或应用的写入模式如何设置，AI 对私密主题的改动一律等你确认。
 
-发现漏洞？请按 [SECURITY.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/SECURITY.md) 的方式私密报告。
+发现漏洞？请按 [SECURITY.md](https://github.com/Rob227/ShareMyMemo/blob/main/SECURITY.md) 的方式私密报告。
 
 ## 隐私政策
 
-你的记忆留在你自己的电脑里：不开启 MyMemo Memory 同步，MyMemo 收不到它；ShareMyMemo 没有账号、遥测和统计。你连接的 AI 应用只读取你允许的主题（`health`、`finance` 未经你同意不读），并按各自政策把读到的内容发给自己的模型服务商。ShareMyMemo 联网只发生在：安装或首次启动时下载 Python 及其库；Mac / Windows 应用每天一次检查新版本（不发送任何关于你的信息，可关闭）；以及 OpenMyMemo Cloud——未登录并绑定本机前什么都不做，绑定后网页应用读取的记忆在传输途中经 MyMemo 服务中转。MyMemo Memory 同步是绑定电脑上另一个独立同意项，开启后 MyMemo 保留你记忆的一份副本（私密主题仅在你勾选时），直到你删除。可选的助手功能只在你开启后，把功能用到的记忆文本发给你选的模型：本机模型留在本机；MyMemo 托管模型经 MyMemo 中转给 Anthropic 的 Claude，MyMemo 不留存文本。本机按含义搜索在开启时从 Hugging Face 下载模型，不发送任何内容。完整政策（含各项数据存在哪里）见 [PRIVACY.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/PRIVACY.md)。
+你的记忆留在你自己的电脑里：不开启 MyMemo Memory 同步，MyMemo 收不到它；ShareMyMemo 没有账号、遥测和统计。你连接的 AI 应用只读取你允许的主题（`health`、`finance` 未经你同意不读），并按各自政策把读到的内容发给自己的模型服务商。ShareMyMemo 联网只发生在：安装或首次启动时下载 Python 及其库；Mac / Windows 应用每天一次检查新版本（不发送任何关于你的信息，可关闭）；以及 OpenMyMemo Cloud——未登录并绑定本机前什么都不做，绑定后网页应用读取的记忆在传输途中经 MyMemo 服务中转。MyMemo Memory 同步是绑定电脑上另一个独立同意项，开启后 MyMemo 保留你记忆的一份副本（私密主题仅在你勾选时），直到你删除。可选的助手功能只在你开启后，把功能用到的记忆文本发给你选的模型：本机模型留在本机；MyMemo 托管模型经 MyMemo 中转给 Anthropic 的 Claude，MyMemo 不留存文本。本机按含义搜索在开启时从 Hugging Face 下载模型，不发送任何内容。完整政策（含各项数据存在哪里）见 [PRIVACY.md](https://github.com/Rob227/ShareMyMemo/blob/main/PRIVACY.md)。
 
 ## 开发
 
@@ -390,10 +396,10 @@ pnpm tauri build --bundles nsis --config '{"bundle":{"resources":{"core/":"core/
 
 ## 求助与贡献
 
-- **遇到问题？** 运行 `openmymemo doctor`。它检查记忆文件夹、uv、面板和每个 AI 应用，告诉你该修什么，且不会打印你的记忆内容。解决不了就[提 Issue](https://github.com/R227BOUT/ShareMyMemo/issues/new/choose)，把它的输出贴进来。
+- **遇到问题？** 运行 `openmymemo doctor`。它检查记忆文件夹、uv、面板和每个 AI 应用，告诉你该修什么，且不会打印你的记忆内容。解决不了就[提 Issue](https://github.com/Rob227/ShareMyMemo/issues/new/choose)，把它的输出贴进来。
 - **想法与提问** 也欢迎开 Issue；较大的改动建议先以提案形式讨论。
 - **反馈渠道：** 面板底部「发送反馈」（桌面应用：设置 → 帮助，或 Mac 菜单栏 帮助 → 发送反馈…），或 `openmymemo feedback`。它会带着你的版本与系统信息开一个 GitHub Issue（公开）或邮件（私密）；请不要在反馈里附上记忆内容。
-- **贡献代码：** 环境搭建、测试与提 PR 的规范见 [CONTRIBUTING.md](https://github.com/R227BOUT/ShareMyMemo/blob/main/CONTRIBUTING.md)。
+- **贡献代码：** 环境搭建、测试与提 PR 的规范见 [CONTRIBUTING.md](https://github.com/Rob227/ShareMyMemo/blob/main/CONTRIBUTING.md)。
 - **OpenMyMemo 的发布与收录渠道：** [docs/distribution.md](https://github.com/MyMemoAI/openmymemo/blob/main/docs/distribution.md)。
 
 ## 与 MyMemo 的关系

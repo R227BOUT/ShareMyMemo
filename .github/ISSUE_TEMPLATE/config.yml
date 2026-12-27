@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
   - name: Report a security problem
-    url: https://github.com/R227BOUT/ShareMyMemo/security/advisories/new
+    url: https://github.com/Rob227/ShareMyMemo/security/advisories/new
     about: Please report vulnerabilities privately, not in a public issue. See SECURITY.md.
   - name: Read the docs
-    url: https://github.com/R227BOUT/ShareMyMemo#readme
+    url: https://github.com/Rob227/ShareMyMemo#readme
     about: Install, connect AI apps and use the panel.

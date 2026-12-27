@@ -15,7 +15,7 @@
   },
   "homepage": "https://github.com/MyMemoAI/openmymemo",
   "support": "https://github.com/MyMemoAI/openmymemo/issues",
-  "privacy_policies": ["https://github.com/R227BOUT/ShareMyMemo/blob/main/PRIVACY.md"],
+  "privacy_policies": ["https://github.com/Rob227/ShareMyMemo/blob/main/PRIVACY.md"],
   "icon": "icon.png",
   "server": {
     "type": "uv",

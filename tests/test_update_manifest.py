@@ -39,9 +39,9 @@ def test_signed_files_become_the_manifest_and_unsigned_ones_are_left_out(tmp_pat
         "pub_date": "2026-10-22T09:30:00Z",
         "platforms": {
             "darwin-aarch64": {"signature": "c2lnLWFybQ==",
-                               "url": "https://github.com/R227BOUT/ShareMyMemo/releases/download/v0.3.0/ShareMyMemo-0.3.0-arm64.app.tar.gz"},
+                               "url": "https://github.com/Rob227/ShareMyMemo/releases/download/v0.3.0/ShareMyMemo-0.3.0-arm64.app.tar.gz"},
             "windows-x86_64": {"signature": "c2lnLXdpbg==",
-                               "url": "https://github.com/R227BOUT/ShareMyMemo/releases/download/v0.3.0/ShareMyMemo-0.3.0-x64-setup.exe"},
+                               "url": "https://github.com/Rob227/ShareMyMemo/releases/download/v0.3.0/ShareMyMemo-0.3.0-x64-setup.exe"},
         },
     }
     assert update_manifest.notes(CHANGELOG, "0.2.9") == "- Older."

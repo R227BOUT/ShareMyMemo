@@ -24,7 +24,7 @@ const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(30 * 60);
 /// The release page, for when an update can't be installed from the app.
 // ShareMyMemo (2026): was upstream's release page — a user whose update failed was sent to download a different
 // product. The fork's own releases, like the updater endpoint in tauri.conf.json.
-pub const RELEASES: &str = "https://github.com/R227BOUT/ShareMyMemo/releases/latest";
+pub const RELEASES: &str = "https://github.com/Rob227/ShareMyMemo/releases/latest";
 
 pub enum Check {
     Current,
@@ -164,7 +164,7 @@ mod tests {
 
     #[test]
     fn the_release_page_is_this_project_s_not_upstream_s() {
-        assert!(RELEASES.contains("R227BOUT/ShareMyMemo"));
+        assert!(RELEASES.contains("Rob227/ShareMyMemo"));
         assert!(!RELEASES.contains("MyMemoAI"));
     }
 
@@ -179,7 +179,7 @@ mod tests {
                      | --- | --- |\n\
                      | Windows | setup.exe |\n\n\
                      ---\n\n\
-                     [完整改动](https://github.com/R227BOUT/ShareMyMemo/blob/main/CHANGELOG.md)";
+                     [完整改动](https://github.com/Rob227/ShareMyMemo/blob/main/CHANGELOG.md)";
         let text = summary(notes, 500);
         assert!(!text.contains('|'), "table rows are not notes: {text}");
         assert!(!text.contains('#'), "headings are not notes: {text}");
