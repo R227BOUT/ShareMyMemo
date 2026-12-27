@@ -28,7 +28,9 @@ const shell = vi.hoisted(() => {
     setChinaMirrors: vi.fn(async (enabled: boolean) => {
       state.china_mirrors = enabled;
     }),
-    checkForUpdates: vi.fn(async () => undefined),
+    // matches the real bridge: resolves with "available" / "current" / "failed" once the check is done
+    // matches the real bridge: resolves with "available" / "current" / "failed" once the check is done
+    checkForUpdates: vi.fn(async (): Promise<string | undefined> => undefined),
     setNotice: vi.fn(async (kind: string, enabled: boolean) => {
       if (kind === "waiting") state.notify_waiting = enabled;
     }),
