@@ -115,7 +115,7 @@ const enExtra: Record<string, string> = {
   "onb.folder.change": "Change memory folder…",
   // C: accurate: the "copy your memories?" question only comes up when the current folder holds memories and the
   //    new one is empty (main.rs needs_migration), so a first run is told nothing of it.
-  "onb.folder.changeHint": "A new, empty folder is switched to directly; if your current folder holds memories, you are asked first whether to copy them over.",
+  "onb.folder.changeHint": "A new, empty folder is switched to directly; if your current folder holds memories, you are asked first whether to copy them over or move them and remove the old copy.",
   // C: waiting label while the native dialog or the copy runs, so the button never looks dead.
   "onb.folder.changing": "Changing folder…",
   "ins.historyWhere": "Every past version (v1, v2…) is kept in full in .sharemymemo/history.jsonl inside your memory folder.",

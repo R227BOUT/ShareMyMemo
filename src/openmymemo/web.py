@@ -19,6 +19,7 @@ import hashlib
 import json
 import os
 import socket
+import sys
 import threading
 import urllib.request
 from importlib.resources import files
@@ -1249,8 +1250,26 @@ def panel_server(vault: Vault, port: int, log_level: str = "warning"):
     return _panel_server_class()(config, cloud, vault)
 
 
+def _resync_apps(vault: Vault) -> None:
+    """Self-healing: point the AI apps that already have our entry at this vault.
+
+    Switching the memory folder used to leave every app's MCP config naming the old folder — its next session
+    read the old memories, or (once the old folder was gone) failed with `Connection closed`. Run at server start
+    so the configs follow the folder the server actually serves. Best effort: a config that can't be rewritten
+    must never keep the panel from starting. Notes go to stderr (stdout belongs to the stdio MCP protocol).
+    """
+    try:
+        changed = clients.resync(vault)
+    except Exception as e:  # noqa: BLE001 - one broken config file must not stop the server
+        print(f"ShareMyMemo: couldn't update the AI apps' MCP configs: {e}", file=sys.stderr)
+        return
+    for row in changed:
+        print(f"ShareMyMemo: {row['name']} now points at {vault.root} ({row['path']})", file=sys.stderr)
+
+
 def serve_panel(vault: Vault, port: int) -> None:
     """Run the panel in the foreground until interrupted (``openmymemo serve``, the Mac app's server)."""
+    _resync_apps(vault)
     panel_server(vault, port).run()
 
 
@@ -1273,6 +1292,7 @@ def start_background_panel(vault: Vault, port: int) -> str | None:
             same = False
         return url if same else None
 
+    _resync_apps(vault)
     server = panel_server(vault, port, log_level="error")
     threading.Thread(target=server.run, name="openmymemo-panel", daemon=True).start()
     return url

@@ -115,7 +115,7 @@ def test_json_writer_changes_only_our_entry_keeps_a_backup_once_and_round_trips(
 
     assert clients.write_json_entry(path, ("mcpServers",), entry) is True
     data = json.loads(path.read_text())
-    assert data == {"theme": "dark", "mcpServers": {"other": {"command": "x"}, "openmymemo": entry}}
+    assert data == {"theme": "dark", "mcpServers": {"other": {"command": "x"}, "sharemymemo": entry}}
     assert path.read_text().startswith('{\n    "theme"')  # the file's own indentation
     assert (os.name == "nt" or stat.S_IMODE(path.stat().st_mode) == 0o600)  # a file with secrets stays private
     backup = tmp_path / "mcp.json.sharemymemo-backup"
@@ -134,7 +134,7 @@ def test_json_writer_changes_only_our_entry_keeps_a_backup_once_and_round_trips(
 def test_json_writer_creates_a_missing_file_and_nested_keys(tmp_path):
     path = tmp_path / "deep" / "settings.json"
     assert clients.write_json_entry(path, ("mcp",), {"type": "local"}) is True
-    assert json.loads(path.read_text()) == {"mcp": {"openmymemo": {"type": "local"}}}
+    assert json.loads(path.read_text()) == {"mcp": {"sharemymemo": {"type": "local"}}}
     assert not (tmp_path / "deep" / "settings.json.sharemymemo-backup").exists()  # nothing to back up
     assert clients.remove_json_entry(tmp_path / "missing.json", ("mcp",)) is False
 
@@ -161,7 +161,7 @@ def test_json_writer_follows_a_symlink_to_the_real_file(tmp_path):
     link = tmp_path / "mcp.json"
     link.symlink_to(real)
     clients.write_json_entry(link, ("mcpServers",), {"command": "x"})
-    assert link.is_symlink() and json.loads(real.read_text())["mcpServers"]["openmymemo"] == {"command": "x"}
+    assert link.is_symlink() and json.loads(real.read_text())["mcpServers"]["sharemymemo"] == {"command": "x"}
 
 
 def test_the_temporary_file_is_private_from_the_start_and_cleaned_up_on_failure(tmp_path, monkeypatch):
@@ -181,11 +181,11 @@ def test_the_temporary_file_is_private_from_the_start_and_cleaned_up_on_failure(
 
 def test_plain_json_is_read_without_stripping_comments(vault, env, monkeypatch):
     big = {"projects": {f"/p/{i}": {"history": ["x" * 200] * 5} for i in range(200)},
-           "mcpServers": {"openmymemo": {"command": "x"}}}
+           "mcpServers": {"sharemymemo": {"command": "x"}}}
     (env.home / ".claude.json").write_text(json.dumps(big))  # Claude Code's state can run to megabytes
     path = env.home / ".config/zed/settings.json"
     path.parent.mkdir(parents=True)
-    path.write_text('// mine\n{"context_servers": {"openmymemo": {"command": "x"}}}')
+    path.write_text('// mine\n{"context_servers": {"sharemymemo": {"command": "x"}}}')
     stripped = []
     real = clients._strip_jsonc
     monkeypatch.setattr(clients, "_strip_jsonc", lambda text: stripped.append(len(text)) or real(text))
@@ -222,13 +222,13 @@ def test_toml_append_and_remove_round_trip(tmp_path):
     text = path.read_text()
     assert text.startswith(CODEX_CONFIG)  # nothing above is touched
     data = tomllib.loads(text)
-    assert data["mcp_servers"]["openmymemo"] == entry and data["mcp_servers"]["github"]["command"] == "gh-mcp"
+    assert data["mcp_servers"]["sharemymemo"] == entry and data["mcp_servers"]["github"]["command"] == "gh-mcp"
     assert clients.write_toml_entry(path, entry) is False
     assert (tmp_path / "config.toml.sharemymemo-backup").read_text() == CODEX_CONFIG
 
     assert clients.write_toml_entry(path, {**entry, "args": ["new"]}) is True  # an older entry is replaced
-    assert tomllib.loads(path.read_text())["mcp_servers"]["openmymemo"]["args"] == ["new"]
-    assert path.read_text().count("[mcp_servers.openmymemo]") == 1
+    assert tomllib.loads(path.read_text())["mcp_servers"]["sharemymemo"]["args"] == ["new"]
+    assert path.read_text().count("[mcp_servers.sharemymemo]") == 1
 
     assert clients.remove_toml_entry(path) is True
     assert path.read_text() == CODEX_CONFIG
@@ -237,7 +237,7 @@ def test_toml_append_and_remove_round_trip(tmp_path):
 
 def test_toml_removes_our_table_from_the_middle_and_keeps_neighbours_comments(tmp_path):
     path = tmp_path / "config.toml"
-    path.write_text('[mcp_servers.openmymemo]\ncommand = "x"\n\n[mcp_servers.openmymemo.env]\nA = "1"\n\n'
+    path.write_text('[mcp_servers.sharemymemo]\ncommand = "x"\n\n[mcp_servers.sharemymemo.env]\nA = "1"\n\n'
                     '# about github\n[mcp_servers.github]\ncommand = "gh"\n')
     assert clients.remove_toml_entry(path) is True
     assert path.read_text() == '# about github\n[mcp_servers.github]\ncommand = "gh"\n'
@@ -254,26 +254,26 @@ def test_toml_refuses_what_it_cant_change_safely(tmp_path):
     with pytest.raises(clients.Refused):
         clients.write_toml_entry(broken, {"command": "x"})
     dotted = tmp_path / "dotted.toml"
-    dotted.write_text('[mcp_servers]\nopenmymemo.command = "x"\n')
+    dotted.write_text('[mcp_servers]\nsharemymemo.command = "x"\n')
     with pytest.raises(clients.Refused):
         clients.remove_toml_entry(dotted)
-    assert dotted.read_text() == '[mcp_servers]\nopenmymemo.command = "x"\n'
+    assert dotted.read_text() == '[mcp_servers]\nsharemymemo.command = "x"\n'
 
 
 def test_toml_into_a_new_file(tmp_path):
     path = tmp_path / "codex" / "config.toml"
     assert clients.write_toml_entry(path, {"command": "x", "args": []}) is True
-    assert path.read_text() == '[mcp_servers.openmymemo]\ncommand = "x"\nargs = []\n'
+    assert path.read_text() == '[mcp_servers.sharemymemo]\ncommand = "x"\nargs = []\n'
     assert clients.remove_toml_entry(path) is True and path.read_text() == ""
 
 
 def test_toml_keeps_comments_after_our_table_at_the_end_of_the_file(tmp_path):
     path = tmp_path / "config.toml"
     tail = '# [profiles.work]\n# model = "o4"\n'
-    path.write_text('model = "gpt-5"\n\n[mcp_servers.openmymemo]\ncommand = "old"\n' + tail)
+    path.write_text('model = "gpt-5"\n\n[mcp_servers.sharemymemo]\ncommand = "old"\n' + tail)
     assert clients.write_toml_entry(path, {"command": "new"}) is True  # replaces our table
     assert tail in path.read_text()
-    assert tomllib.loads(path.read_text())["mcp_servers"]["openmymemo"] == {"command": "new"}
+    assert tomllib.loads(path.read_text())["mcp_servers"]["sharemymemo"] == {"command": "new"}
     assert clients.remove_toml_entry(path) is True
     assert path.read_text() == 'model = "gpt-5"\n\n' + tail
 
@@ -296,7 +296,7 @@ def test_connect_into_an_empty_home_then_disconnect(vault, env, app_id):
     result = clients.connect(vault, app_id, env)
     assert result.status == "done" and result.changed and result.restart
     assert result.path == str(client.config(env))
-    assert servers_in(client, env) == {"openmymemo": entry_for(vault, app_id)}
+    assert servers_in(client, env) == {"sharemymemo": entry_for(vault, app_id)}
     connector = Connectors(vault).get(app_id)
     assert connector.name == client.name and connector.kind == "stdio" and connector.write == "propose"
     row = clients.app_status(vault, client, env)
@@ -342,12 +342,12 @@ def test_a_file_with_comments_gets_the_snippet_instead(vault, env, app_id):
     path.write_text(text)
     result = clients.connect(vault, app_id, env)
     assert result.status == "manual" and "comments" in result.message
-    assert json.loads(result.snippet) == clients._nest(client.key, {"openmymemo": entry_for(vault, app_id)})
+    assert json.loads(result.snippet) == clients._nest(client.key, {"sharemymemo": entry_for(vault, app_id)})
     assert result.path == str(path)
     assert path.read_text() == text and not path.with_name(path.name + ".sharemymemo-backup").exists()
     assert Connectors(vault).list() == []  # nothing is connected until the person pastes it
     # an entry pasted by hand into a commented file still counts as connected
-    path.write_text("// mine\n" + json.dumps(clients._nest(client.key, {"openmymemo": entry_for(vault, app_id)})))
+    path.write_text("// mine\n" + json.dumps(clients._nest(client.key, {"sharemymemo": entry_for(vault, app_id)})))
     assert clients.app_status(vault, client, env)["connected"]
     off = clients.disconnect(vault, app_id, env)
     assert off.status == "manual" and "comments" in off.message
@@ -380,7 +380,7 @@ def test_cursor_ships_an_empty_list_of_servers(vault, env):
     path.write_text('{"mcpServers": []}')
     assert clients.disconnect(vault, "cursor", env).status == "done"
     assert clients.connect(vault, "cursor", env).changed
-    assert json.loads(path.read_text()) == {"mcpServers": {"openmymemo": entry_for(vault, "cursor")}}
+    assert json.loads(path.read_text()) == {"mcpServers": {"sharemymemo": entry_for(vault, "cursor")}}
 
 
 def test_a_null_list_of_servers_is_filled_in(vault, env, tmp_path):
@@ -389,29 +389,56 @@ def test_a_null_list_of_servers_is_filled_in(vault, env, tmp_path):
     path.write_text('{"mcpServers": null, "theme": "dark"}')
     assert clients.disconnect(vault, "cursor", env).status == "done"
     assert clients.connect(vault, "cursor", env).changed
-    assert json.loads(path.read_text()) == {"mcpServers": {"openmymemo": entry_for(vault, "cursor")}, "theme": "dark"}
+    assert json.loads(path.read_text()) == {"mcpServers": {"sharemymemo": entry_for(vault, "cursor")}, "theme": "dark"}
     nested = tmp_path / "amp.json"
     nested.write_text('{"a": null}')
     assert clients.write_json_entry(nested, ("a", "b"), {"command": "x"}) is True
-    assert json.loads(nested.read_text()) == {"a": {"b": {"openmymemo": {"command": "x"}}}}
+    assert json.loads(nested.read_text()) == {"a": {"b": {"sharemymemo": {"command": "x"}}}}
 
 
 def test_reconnecting_keeps_the_environment_the_person_gave_our_server(vault, env):
     path = env.home / ".cursor/mcp.json"
     path.parent.mkdir()
     proxy = {"HTTPS_PROXY": "http://proxy:3128"}
-    path.write_text(json.dumps({"mcpServers": {"openmymemo": {"command": "/old/omm", "args": [], "env": proxy}}}))
+    path.write_text(json.dumps({"mcpServers": {"sharemymemo": {"command": "/old/omm", "args": [], "env": proxy}}}))
     assert clients.connect(vault, "cursor", env).changed
-    assert json.loads(path.read_text())["mcpServers"]["openmymemo"] == {**entry_for(vault, "cursor"), "env": proxy}
+    assert json.loads(path.read_text())["mcpServers"]["sharemymemo"] == {**entry_for(vault, "cursor"), "env": proxy}
     assert not clients.connect(vault, "cursor", env).changed
+
+
+def test_switching_folder_points_the_apps_already_connected_at_the_new_one(vault, env, tmp_path):
+    """The configs keep naming the folder they were written for: resync moves them to the folder now in use."""
+    other = Vault.create(tmp_path / "Elsewhere")
+    for app_id in ("cursor", "workbuddy", "codex"):
+        assert clients.connect(vault, app_id, env).status == "done"
+
+    changed = clients.resync(other, env)
+    assert {row["id"] for row in changed} == {"cursor", "workbuddy", "codex"}
+    for app_id in ("cursor", "workbuddy", "codex"):
+        client = clients.get(app_id)
+        entry = clients.configured(client, env)
+        assert clients._command_of(entry) == clients._command_of(client.entry(clients._command(other, client)))
+        assert clients.app_status(other, client, env)["via"] == "config"
+    assert clients.resync(other, env) == []  # a second start changes nothing
+
+
+def test_an_entry_under_the_old_name_is_moved_to_the_new_one(vault, env):
+    """Configs written before 1.0.0 call us `openmymemo`: still read as connected, renamed on the next write."""
+    path = env.home / ".cursor/mcp.json"
+    path.parent.mkdir()
+    old = entry_for(vault, "cursor")
+    path.write_text(json.dumps({"mcpServers": {"openmymemo": old}}))
+    assert clients.app_status(vault, clients.get("cursor"), env)["connected"]
+    assert [row["id"] for row in clients.resync(vault, env)] == ["cursor"]
+    assert json.loads(path.read_text())["mcpServers"] == {"sharemymemo": old}
 
     config = env.home / ".codex/config.toml"
     config.parent.mkdir()
-    config.write_text('[mcp_servers.openmymemo]\ncommand = "/old/omm"\n\n[mcp_servers.openmymemo.env]\nA = "1"\n\n'
+    config.write_text('[mcp_servers.sharemymemo]\ncommand = "/old/omm"\n\n[mcp_servers.sharemymemo.env]\nA = "1"\n\n'
                       '[mcp_servers.github]\ncommand = "gh"\n')
     assert clients.connect(vault, "codex", env).changed
     data = tomllib.loads(config.read_text())
-    assert data["mcp_servers"]["openmymemo"] == {**entry_for(vault, "codex"), "env": {"A": "1"}}
+    assert data["mcp_servers"]["sharemymemo"] == {**entry_for(vault, "codex"), "env": {"A": "1"}}
     assert data["mcp_servers"]["github"] == {"command": "gh"}
     assert not clients.connect(vault, "codex", env).changed
     clients.disconnect(vault, "codex", env)
@@ -452,9 +479,9 @@ def test_claude_desktop_with_the_extension_is_connected_without_a_config_entry(v
     support.mkdir(parents=True)
     (support / "extensions-installations.json").write_text(json.dumps(
         {"extensions": {"local.mcpb.mymemo.openmymemo": {"id": "local.mcpb.mymemo.openmymemo",
-                                                         "manifest": {"name": "openmymemo"}}}}))
+                                                         "manifest": {"name": "sharemymemo"}}}}))
     row = clients.app_status(vault, clients.get("claude-desktop"), env)
-    assert row["connected"] and row["via"] == "plugin" and row["plugin"] == "the OpenMyMemo extension"
+    assert row["connected"] and row["via"] == "plugin" and row["plugin"] == "the ShareMyMemo extension"
     result = clients.connect(vault, "claude-desktop", env)
     assert result.status == "done" and "extension" in result.message and not result.changed
     assert not (support / "claude_desktop_config.json").exists()  # no second copy of the server
@@ -469,7 +496,7 @@ def test_disconnecting_an_app_before_its_first_call_still_turns_it_away(vault, e
     support.mkdir(parents=True)
     (support / "extensions-installations.json").write_text(json.dumps(
         {"extensions": {"local.mcpb.mymemo.openmymemo": {"id": "local.mcpb.mymemo.openmymemo",
-                                                         "manifest": {"name": "openmymemo"}}}}))
+                                                         "manifest": {"name": "sharemymemo"}}}}))
     assert clients.app_status(vault, clients.get("claude-desktop"), env)["connected"]  # no connector yet
     clients.disconnect(vault, "claude-desktop", env)
     with pytest.raises(Revoked):
@@ -483,7 +510,7 @@ def test_disconnecting_an_app_before_its_first_call_still_turns_it_away(vault, e
 def test_disconnecting_a_pasted_config_before_its_first_call_still_turns_it_away(vault, env):
     path = env.home / ".config/zed/settings.json"
     path.parent.mkdir(parents=True)
-    path.write_text('// mine\n{"context_servers": {"openmymemo": {"command": "/x/omm", "args": []}}}\n')
+    path.write_text('// mine\n{"context_servers": {"sharemymemo": {"command": "/x/omm", "args": []}}}\n')
     clients.disconnect(vault, "zed", env)
     with pytest.raises(Revoked):
         Connectors(vault).ensure("zed")
@@ -507,10 +534,10 @@ CLAUDE_WRITES = (
     "                env[k] = v; i += 1\n"
     "        elif opts[i] in ('--scope', '--transport'): i += 2\n"
     "        else: names.append(opts[i]); i += 1\n"
-    "    if names != ['openmymemo']: print(f'error: expected the server name, got {names}', file=sys.stderr); sys.exit(1)\n"
-    "    data.setdefault('mcpServers', {})['openmymemo'] = {'type': 'stdio', 'command': cmd[0], 'args': cmd[1:], 'env': env}\n"
+    "    if names != ['sharemymemo']: print(f'error: expected the server name, got {names}', file=sys.stderr); sys.exit(1)\n"
+    "    data.setdefault('mcpServers', {})['sharemymemo'] = {'type': 'stdio', 'command': cmd[0], 'args': cmd[1:], 'env': env}\n"
     "if args[:2] == ['mcp', 'remove']:\n"
-    "    data.get('mcpServers', {}).pop('openmymemo', None)\n"
+    "    data.get('mcpServers', {}).pop('sharemymemo', None)\n"
     "if args[:2] == ['mcp', 'add-json']:\n"
     "    data.setdefault('mcpServers', {})[args[4]] = json.loads(args[5])\n"
     "p.write_text(json.dumps(data))\n"
@@ -525,7 +552,7 @@ def test_claude_code_connects_through_its_own_command(vault, env):
 
     result = clients.connect(vault, "claude-code", env)
     assert result.status == "done" and result.restart and "new Claude Code session" in result.message
-    assert calls(log) == [["mcp", "add", "--scope", "user", "--transport", "stdio", "openmymemo", "--", *cmd]]
+    assert calls(log) == [["mcp", "add", "--scope", "user", "--transport", "stdio", "sharemymemo", "--", *cmd]]
     row = clients.app_status(vault, clients.get("claude-code"), env)
     assert row["connected"] and row["via"] == "config" and row["installed"]
     assert Connectors(vault).get("claude-code").name == "Claude Code"
@@ -535,12 +562,12 @@ def test_claude_code_connects_through_its_own_command(vault, env):
 
     off = clients.disconnect(vault, "claude-code", env)
     assert off.status == "done" and off.changed
-    assert calls(log)[-1] == ["mcp", "remove", "openmymemo", "--scope", "user"]
+    assert calls(log)[-1] == ["mcp", "remove", "sharemymemo", "--scope", "user"]
     assert json.loads(claude_json.read_text())["mcpServers"] == {"github": {"command": "gh"}}
 
 
 def test_claude_code_replaces_an_older_entry_and_falls_back_to_the_command(vault, env):
-    (env.home / ".claude.json").write_text(json.dumps({"mcpServers": {"openmymemo": {"command": "/old/omm"}}}))
+    (env.home / ".claude.json").write_text(json.dumps({"mcpServers": {"sharemymemo": {"command": "/old/omm"}}}))
     log = fake_cli(env, "claude", CLAUDE_WRITES)
     assert clients.connect(vault, "claude-code", env).status == "done"
     assert [c[:2] for c in calls(log)] == [["mcp", "remove"], ["mcp", "add"]]
@@ -550,25 +577,25 @@ def test_claude_code_replaces_an_older_entry_and_falls_back_to_the_command(vault
     (env.home / ".claude.json").write_text("{}")
     failed = clients.connect(vault, "claude-code", env)
     assert failed.status == "manual" and "something went wrong" in failed.message
-    assert failed.snippet.startswith("claude mcp add --scope user --transport stdio openmymemo -- ")
+    assert failed.snippet.startswith("claude mcp add --scope user --transport stdio sharemymemo -- ")
 
 
 def test_claude_code_reconnect_keeps_the_servers_environment(vault, env):
     old = {"type": "stdio", "command": "/old/omm", "args": [], "env": {"HTTPS_PROXY": "http://proxy:3128"}}
     claude_json = env.home / ".claude.json"
-    claude_json.write_text(json.dumps({"mcpServers": {"openmymemo": old}}))
+    claude_json.write_text(json.dumps({"mcpServers": {"sharemymemo": old}}))
     log = fake_cli(env, "claude", CLAUDE_WRITES)
     assert clients.connect(vault, "claude-code", env).status == "done"
     add = calls(log)[-1]
     assert add[:2] == ["mcp", "add"] and add[add.index("--env") + 1] == "HTTPS_PROXY=http://proxy:3128"
     # The fake parses --env as Claude Code does (variadic), so the name must not follow its values directly.
-    assert json.loads(claude_json.read_text())["mcpServers"]["openmymemo"]["env"] == old["env"]
+    assert json.loads(claude_json.read_text())["mcpServers"]["sharemymemo"]["env"] == old["env"]
 
 
 def test_claude_code_keeps_the_old_entry_when_the_new_one_cant_be_added(vault, env):
     old = {"type": "stdio", "command": "/old/omm", "args": ["mcp"], "env": {"A": "1"}}
     claude_json = env.home / ".claude.json"
-    claude_json.write_text(json.dumps({"mcpServers": {"openmymemo": old}}))
+    claude_json.write_text(json.dumps({"mcpServers": {"sharemymemo": old}}))
     fails_to_add = CLAUDE_WRITES.replace("if args[:2] == ['mcp', 'add']:", "if args[:2] == ['mcp', 'add']:\n"
                                          "    print('Error: boom', file=sys.stderr); sys.exit(1)\nif False:")
     log = fake_cli(env, "claude", fails_to_add)
@@ -576,13 +603,13 @@ def test_claude_code_keeps_the_old_entry_when_the_new_one_cant_be_added(vault, e
     assert result.status == "manual" and "boom" in result.message
     assert "--env A=1" in result.snippet
     assert [c[:2] for c in calls(log)] == [["mcp", "remove"], ["mcp", "add"], ["mcp", "add-json"]]
-    assert json.loads(claude_json.read_text())["mcpServers"]["openmymemo"] == old
+    assert json.loads(claude_json.read_text())["mcpServers"]["sharemymemo"] == old
 
 
 def test_claude_code_without_its_command_gets_the_command_to_run(vault, env):
     result = clients.connect(vault, "claude-code", env)
     assert result.status == "manual" and "couldn't find the claude command" in result.message
-    assert result.snippet == "claude mcp add --scope user --transport stdio openmymemo -- " + " ".join(
+    assert result.snippet == "claude mcp add --scope user --transport stdio sharemymemo -- " + " ".join(
         __import__("shlex").quote(a) for a in stdio_command(vault.root, "claude-code"))
     assert not (env.home / ".claude.json").exists()  # never written by OpenMyMemo
 
@@ -604,35 +631,49 @@ def test_claude_code_plugin_counts_as_connected(vault, env):
 
 def test_gemini_cli_with_the_extension_is_connected_without_a_config_entry(env):
     vault = Vault.create(env.home / "OpenMyMemo")  # the folder the extension serves
-    ext = env.home / ".gemini/extensions/openmymemo"
+    ext = env.home / ".gemini/extensions/sharemymemo"
     ext.mkdir(parents=True)
-    (ext / "gemini-extension.json").write_text(json.dumps({"name": "openmymemo", "version": "0.2.4"}))
+    (ext / "gemini-extension.json").write_text(json.dumps({"name": "sharemymemo", "version": "0.2.4"}))
     row = clients.app_status(vault, clients.get("gemini-cli"), env)
-    assert row["connected"] and row["via"] == "plugin" and row["plugin"] == "the OpenMyMemo extension"
+    assert row["connected"] and row["via"] == "plugin" and row["plugin"] == "the ShareMyMemo extension"
     result = clients.connect(vault, "gemini-cli", env)
     assert result.status == "done" and "extension" in result.message and not result.changed
     assert not (env.home / ".gemini/settings.json").exists()  # its entry would shadow the extension's server
     off = clients.disconnect(vault, "gemini-cli", env)
-    assert any("gemini extensions uninstall openmymemo" in s for s in off.steps)
-    # `gemini extensions disable openmymemo` (user scope) writes a rule for the home folder and its subfolders;
+    assert any("gemini extensions uninstall sharemymemo" in s for s in off.steps)
+    # `gemini extensions disable sharemymemo` (user scope) writes a rule for the home folder and its subfolders;
     # a rule for one project leaves it on everywhere else.
     enablement = env.home / ".gemini/extensions/extension-enablement.json"
-    enablement.write_text(json.dumps({"openmymemo": {"overrides": [f"!{env.home}/work/*"]}}))
+    enablement.write_text(json.dumps({"sharemymemo": {"overrides": [f"!{env.home}/work/*"]}}))
     assert clients.app_status(vault, clients.get("gemini-cli"), env)["via"] == "plugin"
-    enablement.write_text(json.dumps({"openmymemo": {"overrides": [f"!{env.home}/*"]}}))
+    enablement.write_text(json.dumps({"sharemymemo": {"overrides": [f"!{env.home}/*"]}}))
     assert clients.app_status(vault, clients.get("gemini-cli"), env)["via"] is None
-    enablement.write_text(json.dumps({"openmymemo": {"overrides": [f"!{env.home}/*", f"{env.home}/*"]}}))
+    enablement.write_text(json.dumps({"sharemymemo": {"overrides": [f"!{env.home}/*", f"{env.home}/*"]}}))
     assert clients.app_status(vault, clients.get("gemini-cli"), env)["via"] == "plugin"  # the last rule wins
+
+
+def test_a_gemini_extension_installed_under_the_old_name_still_counts(env):
+    """Configs and extension folders written before 1.0.0 called us openmymemo; they must still read as connected."""
+    vault = Vault.create(env.home / "OpenMyMemo")
+    ext = env.home / ".gemini/extensions/openmymemo"
+    ext.mkdir(parents=True)
+    (ext / "gemini-extension.json").write_text(json.dumps({"name": "openmymemo", "version": "0.2.4"}))
+    row = clients.app_status(vault, clients.get("gemini-cli"), env)
+    assert row["connected"] and row["via"] == "plugin" and row["plugin"] == "the ShareMyMemo extension"
+    # and its disable rule, keyed by that same folder name, is honoured
+    (env.home / ".gemini/extensions/extension-enablement.json").write_text(
+        json.dumps({"openmymemo": {"overrides": [f"!{env.home}/*"]}}))
+    assert clients.app_status(vault, clients.get("gemini-cli"), env)["via"] is None
 
 
 def test_the_gemini_extension_doesnt_connect_another_folder(vault, env):
     ext = env.home / ".gemini/extensions/openmymemo"
     ext.mkdir(parents=True)
-    (ext / "gemini-extension.json").write_text(json.dumps({"name": "openmymemo"}))
+    (ext / "gemini-extension.json").write_text(json.dumps({"name": "sharemymemo"}))
     assert clients.app_status(vault, clients.get("gemini-cli"), env)["via"] is None  # it serves ~/OpenMyMemo
     result = clients.connect(vault, "gemini-cli", env)
     assert result.status == "done" and result.changed
-    entry = json.loads((env.home / ".gemini/settings.json").read_text())["mcpServers"]["openmymemo"]
+    entry = json.loads((env.home / ".gemini/settings.json").read_text())["mcpServers"]["sharemymemo"]
     assert str(vault.root) in entry["args"]  # settings.json takes precedence over the extension's server
     assert clients.app_status(vault, clients.get("gemini-cli"), env)["via"] == "config"
     off = clients.disconnect(vault, "gemini-cli", env)
@@ -643,24 +684,24 @@ def test_a_gemini_settings_entry_wins_over_the_extension(env):
     home_vault, work = Vault.create(env.home / "OpenMyMemo"), Vault.create(env.home / "WorkMemory")
     ext = env.home / ".gemini/extensions/openmymemo"
     ext.mkdir(parents=True)
-    (ext / "gemini-extension.json").write_text(json.dumps({"name": "openmymemo"}))
+    (ext / "gemini-extension.json").write_text(json.dumps({"name": "sharemymemo"}))
     settings = env.home / ".gemini/settings.json"
     clients.connect(work, "gemini-cli", env)
     # Back to ~/OpenMyMemo: Gemini CLI would keep running the entry for WorkMemory, so Connect must change it.
     assert clients.app_status(home_vault, clients.get("gemini-cli"), env)["via"] == "config"
     result = clients.connect(home_vault, "gemini-cli", env)
     assert result.status == "done" and result.changed
-    args = json.loads(settings.read_text())["mcpServers"]["openmymemo"]["args"]
+    args = json.loads(settings.read_text())["mcpServers"]["sharemymemo"]["args"]
     assert str(home_vault.root) in args and str(work.root) not in args
     # An entry whose program is gone shows as broken, not as the extension, and Connect rewrites it.
     entry = {"command": str(env.home / "gone/openmymemo"), "args": ["mcp"]}
-    settings.write_text(json.dumps({"mcpServers": {"openmymemo": entry}}))
+    settings.write_text(json.dumps({"mcpServers": {"sharemymemo": entry}}))
     row = clients.app_status(home_vault, clients.get("gemini-cli"), env)
     assert row["via"] == "config" and row["broken"]
     assert clients.connect(home_vault, "gemini-cli", env).changed
     # Once the entry is gone, the extension serves ~/OpenMyMemo again.
     off = clients.disconnect(home_vault, "gemini-cli", env)
-    assert off.changed and any("gemini extensions uninstall openmymemo" in s for s in off.steps)
+    assert off.changed and any("gemini extensions uninstall sharemymemo" in s for s in off.steps)
     assert clients.app_status(home_vault, clients.get("gemini-cli"), env)["via"] == "plugin"
 
 
@@ -676,8 +717,8 @@ def test_codex_connect_appends_the_table_and_installs_the_hook(vault, env):
     assert "Restart Codex or the ChatGPT app" in result.message
     assert any("/hooks" in s and "Settings → Coding → Hooks" in s for s in result.steps)
     data = tomllib.loads(config.read_text())
-    assert data["mcp_servers"]["openmymemo"] == entry_for(vault, "codex") and "github" in data["mcp_servers"]
-    assert data["mcp_servers"]["openmymemo"]["startup_timeout_sec"] == 60  # room for the Mac app's first install
+    assert data["mcp_servers"]["sharemymemo"] == entry_for(vault, "codex") and "github" in data["mcp_servers"]
+    assert data["mcp_servers"]["sharemymemo"]["startup_timeout_sec"] == 60  # room for the Mac app's first install
     hooks = json.loads((env.home / ".codex/hooks.json").read_text())
     handler = hooks["hooks"]["SessionStart"][0]["hooks"][0]
     assert codex.is_ours(handler)
@@ -727,7 +768,7 @@ def test_codex_config_it_cant_change_safely_gets_the_snippet(vault, env):
     config.parent.mkdir()
     config.write_text('mcp_servers = { github = { command = "gh" } }\n')
     result = clients.connect(vault, "codex", env)
-    assert result.status == "manual" and result.snippet.startswith("[mcp_servers.openmymemo]")
+    assert result.status == "manual" and result.snippet.startswith("[mcp_servers.sharemymemo]")
     assert config.read_text() == 'mcp_servers = { github = { command = "gh" } }\n'
     assert not (env.home / ".codex/hooks.json").exists()
 
@@ -737,7 +778,7 @@ def test_codex_config_that_isnt_utf8_gets_the_snippet(vault, env):
     config.parent.mkdir()
     config.write_bytes(b'model = "\xff"\n')
     result = clients.connect(vault, "codex", env)
-    assert result.status == "manual" and result.snippet.startswith("[mcp_servers.openmymemo]")
+    assert result.status == "manual" and result.snippet.startswith("[mcp_servers.sharemymemo]")
     assert clients.disconnect(vault, "codex", env).status == "manual"
     assert config.read_bytes() == b'model = "\xff"\n'
 
@@ -752,7 +793,7 @@ def test_a_broken_codex_hooks_file_doesnt_stop_connecting_or_disconnecting(vault
         hooks.write_bytes(b'{"hooks": {}, "note": "\xff"}')
     result = clients.connect(vault, "codex", env)
     assert result.status == "done" and any("session hook" in s for s in result.steps)
-    assert "openmymemo" in tomllib.loads((env.home / ".codex/config.toml").read_text())["mcp_servers"]
+    assert "sharemymemo" in tomllib.loads((env.home / ".codex/config.toml").read_text())["mcp_servers"]
     assert Connectors(vault).get("codex")  # granted, though the hook couldn't be added
 
     off = clients.disconnect(vault, "codex", env)
@@ -837,21 +878,21 @@ def test_manual_apps_get_a_snippet_and_their_install_link(vault, env):
     assert goose.status == "manual" and Path(goose.path).as_posix().endswith(".config/goose/config.yaml")
     import yaml
 
-    entry = yaml.safe_load(goose.snippet)["extensions"]["openmymemo"]
+    entry = yaml.safe_load(goose.snippet)["extensions"]["sharemymemo"]
     assert entry["cmd"] == stdio_command(vault.root, "goose")[0] and entry["enabled"] is True
     assert Connectors(vault).list() == []
 
     trae = clients.connect(vault, "trae", env)
-    assert trae.link["url"].startswith("trae://trae.ai-ide/mcp-import?type=stdio&name=openmymemo&config=")
+    assert trae.link["url"].startswith("trae://trae.ai-ide/mcp-import?type=stdio&name=sharemymemo&config=")
     spaced = ["/Library/Application Support/x/openmymemo", "mcp"]
     assert clients._no_spaces(spaced) == ({"command": spaced[0], "args": ["mcp"]} if os.name == "nt" else {
         "command": "/bin/sh", "args": ["-c", 'exec "$0" "$@"', *spaced]})  # Windows has no /bin/sh
 
     cursor = clients.setup(vault, "cursor", env)
-    assert cursor["link"]["url"].startswith("cursor://anysphere.cursor-deeplink/mcp/install?name=openmymemo&config=")
+    assert cursor["link"]["url"].startswith("cursor://anysphere.cursor-deeplink/mcp/install?name=sharemymemo&config=")
     vscode = clients.setup(vault, "vscode", env)
-    assert vscode["link"]["url"].startswith("vscode:mcp/install?%7B%22name%22%3A%20%22openmymemo%22")
-    assert json.loads(vscode["snippet"])["servers"]["openmymemo"]["type"] == "stdio"
+    assert vscode["link"]["url"].startswith("vscode:mcp/install?%7B%22name%22%3A%20%22sharemymemo%22")
+    assert json.loads(vscode["snippet"])["servers"]["sharemymemo"]["type"] == "stdio"
 
     other = clients.connect(vault, "other", env)
     assert other.status == "manual" and "--connector" in other.snippet and "my-app" in other.snippet
@@ -871,7 +912,7 @@ def test_in_use_comes_from_activity(vault, env):
 def test_an_entry_whose_program_is_gone_is_broken(vault, env):
     path = env.home / ".cursor/mcp.json"
     path.parent.mkdir()
-    path.write_text(json.dumps({"mcpServers": {"openmymemo": {"command": str(env.home / "gone/openmymemo"), "args": []}}}))
+    path.write_text(json.dumps({"mcpServers": {"sharemymemo": {"command": str(env.home / "gone/openmymemo"), "args": []}}}))
     assert clients.app_status(vault, clients.get("cursor"), env)["broken"]
     clients.connect(vault, "cursor", env)
     assert not clients.app_status(vault, clients.get("cursor"), env)["broken"]
@@ -934,7 +975,7 @@ def test_cli_apps_connect_and_disconnect(vault, env):
 
     out = runner.invoke(app, [*base, "connect", "cursor"])
     assert out.exit_code == 0 and "Restart Cursor to finish" in out.stdout
-    assert json.loads((env.home / ".cursor/mcp.json").read_text())["mcpServers"]["openmymemo"]
+    assert json.loads((env.home / ".cursor/mcp.json").read_text())["mcpServers"]["sharemymemo"]
 
     out = runner.invoke(app, [*base, "connect", "goose"])
     assert out.exit_code == 0 and "extensions:" in out.stdout and "Restart Goose afterwards" in out.stdout
@@ -999,7 +1040,7 @@ def test_qoder_link_reproduces_the_official_postgres_example():
     official = ("qoder://aicoding.aicoding-deeplink/mcp/add?name=postgres&config=JTdCJTIyY29tbWFuZCUyMiUzQSUyMm5weCUyMiUyQyUy"
                 "MmFyZ3MlMjIlM0ElNUIlMjIteSUyMiUyQyUyMiU0MG1vZGVsY29udGV4dHByb3RvY29sJTJGc2VydmVyLXBvc3RncmVz"
                 "JTIyJTJDJTIycG9zdGdyZXNxbCUzQSUyRiUyRmxvY2FsaG9zdCUyRm15ZGIlMjIlNUQlN0Q%3D")
-    assert url == official.replace("name=postgres", "name=openmymemo")
+    assert url == official.replace("name=postgres", "name=sharemymemo")
 
 
 def test_doubao_work_gets_an_http_connector_on_the_real_panel_port(vault, env):
@@ -1025,7 +1066,7 @@ def test_doubao_work_gets_an_http_connector_on_the_real_panel_port(vault, env):
 def test_zcode_config_lives_under_mcp_servers(vault, env):
     assert clients.connect(vault, "zcode", env).status == "done"
     data = json.loads((env.home / ".zcode/cli/config.json").read_text())
-    assert data["mcp"]["servers"]["openmymemo"] == entry_for(vault, "zcode")
+    assert data["mcp"]["servers"]["sharemymemo"] == entry_for(vault, "zcode")
 
 
 def test_workbuddy_connect_hints_trusting_it_in_the_app(vault, env):

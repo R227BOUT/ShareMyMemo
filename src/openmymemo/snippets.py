@@ -14,6 +14,10 @@ import shutil
 import sys
 from pathlib import Path
 
+ENTRY = "sharemymemo"  # the name of our server entry in every app's config
+LEGACY_ENTRY = "openmymemo"  # what configs written before 1.0.0 call it: still read, replaced on write
+ENTRY_NAMES = (ENTRY, LEGACY_ENTRY)
+
 PANEL_PORT = 8787
 
 
@@ -60,18 +64,18 @@ def cursor_link(name: str, server: dict) -> str:
 def stdio_snippets(vault_root: Path, connector_id: str) -> dict[str, str]:
     cmd = stdio_command(vault_root, connector_id)
     server = {"command": cmd[0], "args": cmd[1:]}
-    json_cfg = json.dumps({"mcpServers": {"openmymemo": server}}, indent=2, ensure_ascii=False)
+    json_cfg = json.dumps({"mcpServers": {ENTRY: server}}, indent=2, ensure_ascii=False)
     home = Path.home()
     desktop = (home / "Library/Application Support/Claude/claude_desktop_config.json" if sys.platform == "darwin"
                else Path(os.environ.get("APPDATA", home)) / "Claude/claude_desktop_config.json")
-    vscode = json.dumps({"name": "openmymemo", "type": "stdio", **server}, ensure_ascii=False)
+    vscode = json.dumps({"name": ENTRY, "type": "stdio", **server}, ensure_ascii=False)
     return {
-        "cursor_link": cursor_link("openmymemo", server),
-        "claude_code": "claude mcp add --scope user openmymemo -- " + shlex.join(cmd),
+        "cursor_link": cursor_link(ENTRY, server),
+        "claude_code": f"claude mcp add --scope user {ENTRY} -- " + shlex.join(cmd),
         "claude_desktop": f"// {desktop}\n{json_cfg}",
         "cursor": f"// {home / '.cursor/mcp.json'}\n{json_cfg}",
         "vscode": "code --add-mcp " + shlex.quote(vscode),
-        "codex": "codex mcp add openmymemo -- " + shlex.join(cmd),
+        "codex": f"codex mcp add {ENTRY} -- " + shlex.join(cmd),
         "json": json_cfg,
     }
 
@@ -79,15 +83,15 @@ def stdio_snippets(vault_root: Path, connector_id: str) -> dict[str, str]:
 def http_snippets(url: str, token: str | None) -> dict[str, str]:
     bearer = token or "<your token>"
     headers = {"Authorization": f"Bearer {bearer}"}
-    json_cfg = json.dumps({"mcpServers": {"openmymemo": {"type": "http", "url": url, "headers": headers}}}, indent=2)
-    vscode = json.dumps({"name": "openmymemo", "type": "http", "url": url, "headers": headers})
+    json_cfg = json.dumps({"mcpServers": {ENTRY: {"type": "http", "url": url, "headers": headers}}}, indent=2)
+    vscode = json.dumps({"name": ENTRY, "type": "http", "url": url, "headers": headers})
     snippets = {
-        "claude_code": f"claude mcp add --scope user --transport http openmymemo {url} "
+        "claude_code": f"claude mcp add --scope user --transport http {ENTRY} {url} "
                        f"--header {shlex.quote('Authorization: Bearer ' + bearer)}",
         "cursor": f"// {Path.home() / '.cursor/mcp.json'}\n{json_cfg}",
         "vscode": "code --add-mcp " + shlex.quote(vscode),
         "json": json_cfg,
     }
     if token:
-        snippets = {"cursor_link": cursor_link("openmymemo", {"url": url, "headers": headers}), **snippets}
+        snippets = {"cursor_link": cursor_link(ENTRY, {"url": url, "headers": headers}), **snippets}
     return snippets

@@ -44,10 +44,9 @@ from .appfiles import backup as _backup
 from .appfiles import replace as _replace
 from .connectors import Connectors
 from .i18n import msg
-from .snippets import command_for, cursor_link, stdio_command
+from .snippets import ENTRY, ENTRY_NAMES, LEGACY_ENTRY, command_for, cursor_link, stdio_command
 from .vault import NotFound, Vault, VaultError
 
-ENTRY = "openmymemo"  # the name of our server in every app's config
 CLI_TIMEOUT = 30  # seconds for an app's own `mcp add` / `mcp remove`
 
 # Where command-line tools usually live. An app opened from the Finder (the Mac app's server) has no shell PATH.
@@ -254,10 +253,25 @@ def _servers(data: dict | None, key: tuple[str, ...]) -> dict | None:
     return node if isinstance(node, dict) else None
 
 
+def _ours(servers: dict | None) -> dict | None:
+    """Our entry, whether it is stored under the current name or the pre-1.0.0 one."""
+    if not isinstance(servers, dict):
+        return None
+    for name in ENTRY_NAMES:
+        if isinstance(servers.get(name), dict):
+            return servers[name]
+    return None
+
+
 def configured(client: Client, env: Env) -> dict | None:
     """Our entry in the app's config, if it has one."""
-    entry = (_servers(read_config(client, env), client.key) or {}).get(ENTRY)
-    return entry if isinstance(entry, dict) else None
+    return _ours(_servers(read_config(client, env), client.key))
+
+
+def _legacy_named(client: Client, env: Env) -> bool:
+    """Whether our entry still lives under the pre-1.0.0 name `openmymemo` (any write moves it to `sharemymemo`)."""
+    servers = _servers(read_config(client, env), client.key)
+    return isinstance(servers, dict) and isinstance(servers.get(LEGACY_ENTRY), dict)
 
 
 def _indent(text: str) -> int | str:
@@ -315,10 +329,11 @@ def write_json_entry(path: Path, key: tuple[str, ...], entry: dict) -> bool:
     servers = _node(data, key, path, create=True)
     if servers is None:
         raise Refused(f"{path} doesn't look like a settings file, so ShareMyMemo won't rewrite it.")
-    entry = _with_env(servers.get(ENTRY), entry)
-    if servers.get(ENTRY) == entry:
+    entry = _with_env(_ours(servers), entry)
+    if servers.get(ENTRY) == entry and LEGACY_ENTRY not in servers:
         return False
     servers[ENTRY] = entry
+    servers.pop(LEGACY_ENTRY, None)
     _backup(path)
     _replace(path, json.dumps(data, indent=_indent(text), ensure_ascii=False) + "\n")
     return True
@@ -330,9 +345,10 @@ def remove_json_entry(path: Path, key: tuple[str, ...]) -> bool:
         return False
     data, text = _load_json(path)
     servers = _node(data, key, path, create=False)
-    if servers is None or ENTRY not in servers:
+    if servers is None or not any(n in servers for n in ENTRY_NAMES):
         return False
-    del servers[ENTRY]
+    for n in ENTRY_NAMES:
+        servers.pop(n, None)
     _backup(path)
     _replace(path, json.dumps(data, indent=_indent(text), ensure_ascii=False) + "\n")
     return True
@@ -341,7 +357,7 @@ def remove_json_entry(path: Path, key: tuple[str, ...]) -> bool:
 # Codex keeps its settings in TOML. Python can read TOML but not write it, so we append our own table as text
 # and take exactly that table out again, and check by parsing that nothing else changed.
 
-_OUR_TABLE = re.compile(r'^\s*\[\s*mcp_servers\s*\.\s*(?:openmymemo|"openmymemo")\s*(?:\.[^\]]*)?\]\s*(?:#.*)?$')
+_OUR_TABLE = re.compile(r'^\s*\[\s*mcp_servers\s*\.\s*(?:sharemymemo|openmymemo|"sharemymemo"|"openmymemo")\s*(?:\.[^\]]*)?\]\s*(?:#.*)?$')
 _ANY_TABLE = re.compile(r"^\s*\[")
 
 
@@ -358,7 +374,7 @@ def _toml_value(v: object) -> str:
 
 
 def toml_table(entry: dict) -> str:
-    return "[mcp_servers.openmymemo]\n" + "".join(f"{k} = {_toml_value(v)}\n" for k, v in entry.items())
+    return f"[mcp_servers.{ENTRY}]\n" + "".join(f"{k} = {_toml_value(v)}\n" for k, v in entry.items())
 
 
 def _parse_toml(path: Path, text: str) -> dict:
@@ -372,7 +388,8 @@ def _without_ours(data: dict) -> dict:
     data = json.loads(json.dumps(data, default=str))
     servers = data.get("mcp_servers")
     if isinstance(servers, dict):
-        servers.pop(ENTRY, None)
+        for n in ENTRY_NAMES:
+            servers.pop(n, None)
         if not servers:
             data.pop("mcp_servers")
     return data
@@ -416,13 +433,13 @@ def write_toml_entry(path: Path, entry: dict) -> bool:
     """Append our ``[mcp_servers.openmymemo]`` table (replacing an older one). Returns whether the file changed."""
     text = _read_toml_text(path) or ""
     before = _parse_toml(path, text)
-    current = (before.get("mcp_servers") or {}).get(ENTRY) if isinstance(before.get("mcp_servers"), dict) else None
-    entry = _with_env(current, entry)  # an [mcp_servers.openmymemo.env] table comes back as an inline table
+    current = _ours(before.get("mcp_servers")) if isinstance(before.get("mcp_servers"), dict) else None
+    entry = _with_env(current, entry)  # an [mcp_servers.<name>.env] table comes back as an inline table
     if current == entry:
         return False
     base = _cut_toml_table(text) if current is not None else text
     if _without_ours(_parse_toml(path, base)) != _without_ours(before):
-        raise Refused(f"ShareMyMemo couldn't safely update the openmymemo entry in {path}.")
+        raise Refused(f"ShareMyMemo couldn't safely update its own entry in {path}.")
     sep = "" if not base.strip() else ("\n" if base.endswith("\n") else "\n\n")
     new = base + sep + toml_table(entry)
     try:
@@ -443,14 +460,14 @@ def remove_toml_entry(path: Path) -> bool:
         return False
     before = _parse_toml(path, text)
     servers = before.get("mcp_servers")
-    if not isinstance(servers, dict) or ENTRY not in servers:
+    if not isinstance(servers, dict) or not any(n in servers for n in ENTRY_NAMES):
         return False
     new = _cut_toml_table(text)
     try:
         after = tomllib.loads(new)
     except tomllib.TOMLDecodeError:
         after = None
-    if after is None or ENTRY in (after.get("mcp_servers") or {}) or _without_ours(after) != _without_ours(before):
+    if after is None or any(n in (after.get("mcp_servers") or {}) for n in ENTRY_NAMES) or _without_ours(after) != _without_ours(before):
         raise Refused(f"ShareMyMemo couldn't take its entry out of {path} by itself.")
     _backup(path)
     _replace(path, new)
@@ -763,15 +780,18 @@ def _cli_connect(vault: Vault, client: Client, env: Env, cmd: list[str]) -> Resu
     current = configured(client, env)
     add = client.add_args(cmd, _env_of(current))
     command = shlex.join([client.commands[0], *add])
-    if current is not None and _command_of(current) == _command_of(client.entry(cmd)):
+    if current is not None and _command_of(current) == _command_of(client.entry(cmd)) and not _legacy_named(client, env):
         return Result("done", f"{client.name} already has ShareMyMemo.")
     exe = find_command(client, env)
     if exe is None:
         return _cli_manual(vault, client, env, command, f"ShareMyMemo couldn't find the {client.commands[0]} "
                                                         "command. Run this in a terminal instead:")
     removed = False
-    if current is not None:  # an older entry: the app's own `add` refuses to overwrite it
-        gone = _run(exe, list(client.remove_args), env)
+    if current is not None:  # an older entry, or one under the pre-1.0.0 name: the app's own `add` refuses to overwrite it
+        remove = list(client.remove_args)
+        if _legacy_named(client, env):
+            remove = [LEGACY_ENTRY if a == ENTRY else a for a in remove]
+        gone = _run(exe, remove, env)
         removed = gone is not None and gone.returncode == 0
     proc = _run(exe, add, env)
     if proc is None or proc.returncode != 0:
@@ -934,6 +954,60 @@ def disconnect(vault: Vault, app_id: str, env: Env | None = None) -> Result:
     return result
 
 
+def _resync_codex_hook(vault: Vault, env: Env, client: Client) -> None:
+    """The Codex session hook is a command naming the vault too (codex.py): update it where it is already set."""
+    if env.windows or _plugin(client, vault, env):
+        return
+    path = env.codex_home / "hooks.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    groups = ((data.get("hooks") or {}).get("SessionStart") or []) if isinstance(data, dict) else []
+    handlers = [h for g in groups if isinstance(g, dict) for h in (g.get("hooks") or [])]
+    if not any(codex.is_ours(h) for h in handlers):
+        return  # the person took it out: don't put it back
+    cli = command_for(vault.root)
+    codex.install(codex.hook_command(cli), path, end_command=codex.end_command(cli))
+
+
+def resync(vault: Vault, env: Env | None = None) -> list[dict]:
+    """Point every app that already has our entry at `vault`, returning the apps that were changed.
+
+    Switching the memory folder used to leave each app's MCP config naming the old folder: the app's next
+    session then read the old memories (with a copy left behind), or couldn't start at all when the old folder
+    was gone. Only entries whose command differs from the one this vault needs are rewritten, so a second run
+    changes nothing. Apps added by hand (no config file we write) are left alone.
+    """
+    env = env or Env.current()
+    changed: list[dict] = []
+    for client in CLIENTS:
+        if client.method not in ("file", "cli") or client.config is None:
+            continue
+        try:
+            current = configured(client, env)
+            if current is None:
+                continue
+            cmd = _command(vault, client)
+            if _command_of(current) == _command_of(client.entry(cmd)) and not _legacy_named(client, env):
+                continue
+            if client.method == "file":
+                path = client.config(env)
+                ok = (write_toml_entry(path, client.entry(cmd)) if client.fmt == "toml"
+                      else write_json_entry(path, client.key, client.entry(cmd)))
+                if ok:
+                    changed.append({"id": client.id, "name": client.name, "path": str(path)})
+            else:
+                result = _cli_connect(vault, client, env, cmd)
+                if result.status == "done" and result.changed:
+                    changed.append({"id": client.id, "name": client.name, "path": str(client.config(env))})
+            if client.id == "codex" and not env.windows:
+                _resync_codex_hook(vault, env, client)
+        except (Refused, OSError, ValueError, VaultError):
+            continue  # another app's broken file must not stop the rest
+    return changed
+
+
 # ---- the catalog -----------------------------------------------------------------------------------------
 # Checked against each app's documentation on 2026-10-12 (the URL above each entry). How our plugins show up
 # on disk isn't documented anywhere; those checks were read from the apps themselves and fail closed.
@@ -953,8 +1027,8 @@ def _claude_extension(env: Env) -> str | None:
     exts = _json_file(env.appdata / "Claude/extensions-installations.json").get("extensions")
     for key, ext in (exts.items() if isinstance(exts, dict) else []):
         manifest = ext.get("manifest") if isinstance(ext, dict) else None
-        if key.endswith(".openmymemo") or (isinstance(manifest, dict) and manifest.get("name") == ENTRY):
-            return "the OpenMyMemo extension"
+        if key.endswith((".openmymemo", ".sharemymemo")) or (isinstance(manifest, dict) and manifest.get("name") in ENTRY_NAMES):
+            return "the ShareMyMemo extension"
     return None
 
 
@@ -965,28 +1039,31 @@ def _claude_code_plugin(env: Env) -> str | None:
     enabled = _json_file(env.home / ".claude/settings.json").get("enabledPlugins")
     enabled = enabled if isinstance(enabled, dict) else {}
     for key, installs in (plugins.items() if isinstance(plugins, dict) else []):
-        if key.split("@")[0] != ENTRY or enabled.get(key) is False:
+        if key.split("@")[0] not in ENTRY_NAMES or enabled.get(key) is False:
             continue
         rows = installs if isinstance(installs, list) else [installs]  # format 2: a list per scope; 1: one record
         if any(not isinstance(r, dict) or r.get("scope", "user") in ("user", "managed") for r in rows):
-            return "the OpenMyMemo plugin"
+            return "the ShareMyMemo plugin"
     return None
 
 
 def _codex_plugin(env: Env) -> str | None:
     cache = env.codex_home.joinpath(*codex.PLUGIN_CACHE)
     found = cache.is_dir() and any(p.is_dir() for p in cache.iterdir())
-    return "the OpenMyMemo plugin" if found else None
+    return "the ShareMyMemo plugin" if found else None
 
 
 def _gemini_extension(env: Env) -> str | None:
-    """The Gemini CLI extension: ~/.gemini/extensions/openmymemo/, unless `gemini extensions disable` turned it off
+    """The Gemini CLI extension: ~/.gemini/extensions/<our name>/ (sharemymemo, or openmymemo from an older
+    install), unless `gemini extensions disable` turned it off
     for the whole home folder. Each rule in extension-enablement.json is a folder (`!` to disable, `*` for its
     subfolders too) and the last one that matches wins (gemini-cli packages/cli/src/config/extensions/)."""
     extensions = env.home / ".gemini/extensions"
-    if _json_file(extensions / ENTRY / "gemini-extension.json").get("name") != ENTRY:
+    installed = next((n for n in ENTRY_NAMES
+                      if _json_file(extensions / n / "gemini-extension.json").get("name") in ENTRY_NAMES), None)
+    if installed is None:
         return None
-    rules = _json_file(extensions / "extension-enablement.json").get(ENTRY)
+    rules = _json_file(extensions / "extension-enablement.json").get(installed)
     rules = rules.get("overrides") if isinstance(rules, dict) else None
 
     def slashed(p: str) -> str:
@@ -1002,7 +1079,7 @@ def _gemini_extension(env: Env) -> str | None:
         base = slashed(base.removesuffix("*"))
         if home == base or (subdirs and home.startswith(base)):
             enabled = not rule.startswith("!")
-    return "the OpenMyMemo extension" if enabled else None
+    return "the ShareMyMemo extension" if enabled else None
 
 
 def _plugin(client: Client, vault: Vault, env: Env) -> str | None:
@@ -1116,7 +1193,7 @@ CLIENTS: list[Client] = [
            docs="https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md",
            site="https://github.com/google-gemini/gemini-cli", commands=("gemini",),
            config=lambda e: e.home / ".gemini/settings.json", fmt="jsonc", session=True,
-           plugin=_gemini_extension, plugin_where="`gemini extensions uninstall openmymemo`",
+           plugin=_gemini_extension, plugin_where=f"`gemini extensions uninstall {ENTRY}`",
            plugin_home_only=True),
     # https://zed.dev/docs/ai/mcp: `context_servers` with a plain command in settings.json (JSONC, usually
     # with comments, which OpenMyMemo never rewrites: then it's the snippet).

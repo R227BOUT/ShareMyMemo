@@ -26,6 +26,12 @@
 
 ## 国内适配说明（ShareMyMemo 新增）
 
+### 实际使用示例：一个 AI 写入，另一个 AI 读出来接着做
+
+![三个 Agent 共用同一个记忆库的实测拼图：左 WorkBuddy.AI 把一条记忆写进 SMM；中 豆包工作读出 WorkBuddy 刚写的记忆，并写下自己的会话接续结论；右 Antigravity 读出 WorkBuddy 和豆包两边写的内容](https://raw.githubusercontent.com/R227BOUT/ShareMyMemo/main/docs/images/cross-ai-example.jpg)
+
+左：**WorkBuddy** 写一条记忆进 SMM 并回读确认。中：**豆包工作** 说「读取 SMM 中 WorkBuddy 最新写入的一条记忆，并复述内容」，读出后自己又写了一条新记忆。右：**Antigravity** 一次读出 WorkBuddy 和豆包之前各写了什么。三个客户端之间没有互相配置，只是连到同一个本地记忆文件夹。
+
 ### 默认接入的国产 AI 客户端
 
 打开面板 **连接 AI 应用** 页，默认就能看到「国内常用」筛选标签，国产卡片排在前面；点 **连接** 即可写入配置（或按卡片提示一键安装 / 复制配置），无需手改 JSON。

@@ -194,6 +194,8 @@ struct Shared {
     check_result: Mutex<String>,
     /// Set while an update downloads and installs.
     installing: AtomicBool,
+    /// ShareMyMemo (2026): the old memory folder of a "move and switch", removed once the server runs on the new one.
+    pending_delete: Mutex<Option<PathBuf>>,
 }
 
 /// ShareMyMemo (2026): new installs use `~/ShareMyMemo`. A computer that only has the earlier default folder
@@ -251,6 +253,7 @@ impl Shared {
             check_now: AtomicBool::new(false),
             check_result: Mutex::new(String::new()),
             installing: AtomicBool::new(false),
+            pending_delete: Mutex::new(None),
         }
     }
 
@@ -511,34 +514,41 @@ async fn choose_vault(app: AppHandle) -> Result<(), String> {
     let Some(picked) = picked else { return Ok(()) };
     let picked = picked.into_path().map_err(|e| e.to_string())?;
     // ShareMyMemo (2026): a new or empty folder would start blank; offer to carry the current memories
-    // over, so changing the folder never strands them in the old one.
+    // over, so changing the folder never strands them in the old one. Moving removes the old contents once the
+    // new folder is serving, so the person decides whether the old folder keeps a copy.
+    let mut moving = false;
     if picked != current {
         core::check_folder(&picked)?;
         if needs_migration(&current, &picked) {
             let message = tr(
                 &format!(
-                    "新文件夹是空的。\n\n要把当前记忆文件夹的全部内容（记忆、文档、历史、设置和已连接的应用）复制过去吗？\n\n从：{}\n到：{}\n\n原文件夹保持不变。",
+                    "新文件夹是空的。\n\n要把当前记忆文件夹的全部内容（记忆、文档、历史、设置和已连接的应用）搬过去吗？\n\n从：{}\n到：{}\n\n· 复制并切换：原文件夹保留一份\n· 迁移并切换：搬完后删除原文件夹里的内容\n· 仅切换：不搬，直接用空文件夹",
                     current.display(),
                     picked.display()
                 ),
                 &format!(
-                    "The new folder is empty.\n\nCopy everything from your current memory folder (memories, documents, history, settings and connected apps) into it?\n\nFrom: {}\nTo: {}\n\nThe original folder is left as it is.",
+                    "The new folder is empty.\n\nCarry everything from your current memory folder (memories, documents, history, settings and connected apps) over to it?\n\nFrom: {}\nTo: {}\n\n· Copy and switch: the old folder keeps a copy\n· Move and switch: the old folder's contents are removed once the new one is serving\n· Switch without copying: start with the empty folder",
                     current.display(),
                     picked.display()
                 ),
             );
-            use tauri_plugin_dialog::MessageDialogButtons;
-            let yes = dialog_on_window(
+            use tauri_plugin_dialog::{MessageDialogButtons, MessageDialogResult};
+            let copy_label = tr("复制并切换", "Copy and switch");
+            let move_label = tr("迁移并切换", "Move and switch");
+            let choice = dialog_on_window(
                 &app,
-                &tr("把现有记忆复制到新文件夹？", "Copy your memories to the new folder?"),
+                &tr("如何处理现有记忆？", "What should happen to your memories?"),
                 &message,
             )
-            .buttons(MessageDialogButtons::OkCancelCustom(
-                tr("复制并切换", "Copy and switch"),
+            .buttons(MessageDialogButtons::YesNoCancelCustom(
+                copy_label.clone(),
+                move_label.clone(),
                 tr("仅切换（空文件夹）", "Switch without copying"),
             ))
-            .blocking_show();
-            if yes {
+            .blocking_show_with_result();
+            let copy = matches!(&choice, MessageDialogResult::Custom(s) if *s == copy_label);
+            moving = matches!(&choice, MessageDialogResult::Custom(s) if *s == move_label);
+            if copy || moving {
                 // C: a target that already holds state is refused before anything is shown or written:
                 // C: `is_empty_target` accepts a folder of hidden entries and the copy overwrites files, so a
                 // C: half-finished earlier copy (or a vault whose memories/ was moved away) had its meta.json /
@@ -592,6 +602,22 @@ async fn choose_vault(app: AppHandle) -> Result<(), String> {
                     restore_panel(&app, &shared);
                     return Ok(());
                 }
+                // ShareMyMemo (2026): the old folder's contents are only removed after the copy is shown to be
+                // complete: a move must never be able to lose what the copy missed.
+                if moving {
+                    let copied = count_files(&picked);
+                    if copied < total {
+                        remove_all(&created);
+                        shared.switching.store(false, Ordering::SeqCst);
+                        let message = tr(
+                            &format!("复制出来的内容不完整（{copied}/{total} 个文件），为安全起见没有删除原文件夹。\n\n仍然使用原来的文件夹，没有做任何更改。"),
+                            &format!("The copy is incomplete ({copied}/{total} files), so the old folder was kept.\n\nYour current folder is still in use; nothing was changed."),
+                        );
+                        dialog_on_window(&app, &tr("复制不完整", "Copy incomplete"), &message).blocking_show();
+                        restore_panel(&app, &shared);
+                        return Ok(());
+                    }
+                }
             }
         }
     }
@@ -599,7 +625,14 @@ async fn choose_vault(app: AppHandle) -> Result<(), String> {
     // C: written): the setup page then sat on "Copying… n/n" with no buttons, because the monitor only drives it
     // C: while port == 0 and the port was still the old one. Cleared and put back here, whatever happened.
     match use_vault(&shared, picked) {
-        Ok(_) => Ok(()),
+        Ok(_) => {
+            // The move finishes in the monitor once the server runs on the new folder: removing the old folder
+            // here would race the old server, which is still shutting down.
+            if moving {
+                *shared.pending_delete.lock().unwrap() = Some(current);
+            }
+            Ok(())
+        }
         Err(e) => {
             shared.switching.store(false, Ordering::SeqCst);
             restore_panel(&app, &shared);
@@ -668,6 +701,27 @@ fn remove_all(paths: &[PathBuf]) {
             Err(_) => {}
         }
     }
+}
+
+/// ShareMyMemo (2026): delete the old memory folder a "move and switch" left behind. A file the old server was
+/// writing can stay locked for a moment on Windows, so the removal is tried a few times before giving up.
+fn delete_folder_with_retries(path: &Path) -> std::io::Result<()> {
+    let mut last = Ok(());
+    for attempt in 0..6 {
+        if attempt > 0 {
+            std::thread::sleep(Duration::from_millis(300));
+        }
+        match std::fs::remove_dir_all(path) {
+            Ok(()) => return Ok(()),
+            Err(e) => {
+                if !path.exists() {
+                    return Ok(());
+                }
+                last = Err(e);
+            }
+        }
+    }
+    last
 }
 
 /// ShareMyMemo (2026): put the setup page in the window now, unless it is already showing (switching a folder
@@ -1156,6 +1210,19 @@ fn monitor(app: AppHandle, paths: Paths) {
                 if Instant::now() >= next_notices {
                     notify_due(&app, port);
                     next_notices = Instant::now() + NOTICES_EVERY;
+                }
+                // ShareMyMemo (2026): finish a "move and switch": the old folder can go now that the server runs
+                // on the new one (and the old server has been stopped).
+                if let Some(old) = shared.pending_delete.lock().unwrap().take() {
+                    if let Err(e) = delete_folder_with_retries(&old) {
+                        if old.exists() {
+                            let message = tr(
+                                &format!("已经切换到新文件夹，但旧文件夹没有完全删除：\n{}\n\n{e}\n\n剩下的文件可以手动删掉，不影响使用。"),
+                                &format!("Switched to the new folder, but the old one couldn't be fully removed:\n{}\n\n{e}\n\nWhat is left can be deleted by hand; it doesn't affect anything."),
+                            );
+                            dialog_on_window(&app, &tr("旧文件夹有残留", "Old folder left behind"), &message).blocking_show();
+                        }
+                    }
                 }
             }
             Err(problem) => {
@@ -1797,6 +1864,17 @@ mod tests {
         std::fs::write(root.join(PORTABLE_FLAG), "portable").unwrap();
         assert_eq!(portable_data_root(&root), Some(root.join(PORTABLE_DATA)));
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_moved_folders_old_copy_is_deleted_and_a_missing_one_is_fine() {
+        let root = std::env::temp_dir().join(format!("openmymemo-desktop-{}-delete", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("memories/nested")).unwrap();
+        std::fs::write(root.join("memories/identity.md"), "- me").unwrap();
+        assert!(delete_folder_with_retries(&root).is_ok());
+        assert!(!root.exists());
+        assert!(delete_folder_with_retries(&root).is_ok(), "already gone counts as deleted");
     }
 
     #[test]
