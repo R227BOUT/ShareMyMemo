@@ -47,6 +47,13 @@
 | DuMate（百度） | 手动添加指引（含 JSON 片段） | 沙箱能否访问 127.0.0.1 以 Phase 2 实测为准 |
 | Cherry Studio / Trae / Qwen Code | 上游已支持一键接入，本次提前并标「国内常用」 | 国内用户常用，已归入国内筛选 |
 
+### 用的时候需要开着 ShareMyMemo 吗？
+
+分两种接入方式，区别就在这里：
+
+- **stdio（本地进程）—— 不需要。** WorkBuddy、WorkBuddy.AI、ZCode、Qoder、Cursor、Claude Desktop、Codex 等绝大多数应用都走这种方式。AI 应用需要记忆时会自己启动本机的 `openmymemo.exe mcp …` 子进程（ShareMyMemo 的本地引擎），不弹 ShareMyMemo 窗口，也不需要桌面端正在运行；退出 AI 应用后子进程随之结束。这个子进程如果先于桌面端起来、8787 端口又空着，它会顺手把面板服务也挂上（等于顺带起了 review 面板的本地服务），但这不是必需条件。
+- **HTTP（本机地址 + 令牌）—— 需要。** 豆包工作等走 HTTP 连接器的应用，只会去请求 `http://127.0.0.1:<端口>/mcp`，**不会去启动 ShareMyMemo**。所以用这些应用时要开着 ShareMyMemo：关掉窗口没关系（应用留在系统托盘，服务还在跑），从托盘「退出」或重启后没再打开就连不上（连接被拒绝）。常用的话可以在 **设置 → 常规 →「开机自动启动」** 里让它随系统启动并常驻后台。
+
 ### 网络与安装包
 
 - **国内镜像默认开启**：首次安装 / 更新 Python 环境时默认走阿里云 PyPI 镜像与 npmmirror 的 Python 运行时镜像；若你已设置 `UV_DEFAULT_INDEX` / `UV_PYTHON_INSTALL_MIRROR` 环境变量，以你的环境变量为准。开关位置：**设置 → 常规 → 从国内镜像下载**。

@@ -539,7 +539,7 @@ const strings: Record<string, string> = {
   "con.namePlaceholder": "Claude Desktop",
   "con.kind": "Connection",
   "con.kind.stdio": "Local process (Claude Desktop / Claude Code / Cursor / Codex)",
-  "con.kind.http": "Local HTTP with a token (needs openmymemo serve running)",
+  "con.kind.http": "Local HTTP with a token (needs ShareMyMemo running; staying in the tray counts)",
   "con.write": "Writing",
   "con.write.none": "Read only",
   "con.write.propose": "Write",

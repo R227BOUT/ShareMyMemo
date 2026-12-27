@@ -570,7 +570,7 @@ const zhCN: Record<string, string> = {
   "con.namePlaceholder": "Claude Desktop",
   "con.kind": "连接方式",
   "con.kind.stdio": "本地进程（Claude Desktop / Claude Code / Cursor / Codex）",
-  "con.kind.http": "本地 HTTP + 令牌（需保持 openmymemo serve 运行）",
+  "con.kind.http": "本地 HTTP + 令牌（需保持 ShareMyMemo 运行，关窗口留在托盘也算）",
   "con.write": "写入权限",
   "con.write.none": "只读",
   "con.write.propose": "提议写入",

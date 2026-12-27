@@ -698,9 +698,12 @@ def _http_manual(vault: Vault, client: Client, env: Env, port: int | None = None
     where = _where(client, env)
     note = msg(
         "Doubao Work: use Local computer mode; in Cloud computer mode tell it \"use the local environment for "
-        "this\" and it switches for the task, then returns to the cloud computer.",
+        "this\" and it switches for the task, then returns to the cloud computer. An HTTP connector does not start "
+        "ShareMyMemo by itself: keep ShareMyMemo running while you use the app (closing its window is fine, it stays "
+        "in the tray; quitting from the tray stops the service).",
         "注意：豆包工作建议切到「本地电脑」模式；若当前在云电脑模式，请明确告诉它「用本机环境访问 127.0.0.1」，"
-        "它会临时切到本机环境执行（结束后回到云电脑）。",
+        "它会临时切到本机环境执行（结束后回到云电脑）。HTTP 连接器不会自己把 ShareMyMemo 启动起来："
+        "用这个应用时请保持 ShareMyMemo 开着（关掉窗口没关系，它留在系统托盘；从托盘退出才会停止服务）。",
     )
     if token:
         guide = msg(
