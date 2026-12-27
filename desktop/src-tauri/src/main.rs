@@ -189,6 +189,9 @@ struct Shared {
     update: Mutex<Option<tauri_plugin_updater::Update>>,
     /// Set by "Check for Updates…": the updates thread checks now and says what it found.
     check_now: AtomicBool,
+    /// ShareMyMemo (2026): the outcome of the check a person asked for, so the panel's button can stop its
+    /// spinner when the answer is in ("available" / "current" / "failed"). Cleared when the next check starts.
+    check_result: Mutex<String>,
     /// Set while an update downloads and installs.
     installing: AtomicBool,
 }
@@ -246,6 +249,7 @@ impl Shared {
             update_item: Mutex::new(None),
             update: Mutex::new(None),
             check_now: AtomicBool::new(false),
+            check_result: Mutex::new(String::new()),
             installing: AtomicBool::new(false),
         }
     }
@@ -455,10 +459,31 @@ fn set_china_mirrors(shared: tauri::State<Arc<Shared>>, enabled: bool) -> Result
 }
 
 /// "Check Now" in Settings, like "Check for Updates…" in the menus: the answer comes as a dialog.
+/// ShareMyMemo (2026): this used to return as soon as it set the flag, so the panel's spinner stopped before
+/// the check had even started. Now it waits for the updates thread to report back (at most ~45 s) and returns
+/// what it found: "available", "current" or "failed".
 #[tauri::command]
-fn check_for_updates(app: AppHandle, shared: tauri::State<Arc<Shared>>) {
+async fn check_for_updates(app: AppHandle, shared: tauri::State<'_, Arc<Shared>>) -> Result<String, String> {
     checking_updates(&app);
+    *shared.check_result.lock().unwrap() = String::new();
     shared.check_now.store(true, Ordering::SeqCst);
+    // The wait is blocking (and up to 45 s), so it runs on a worker thread rather than holding the async runtime.
+    let shared = Arc::clone(&shared);
+    tauri::async_runtime::spawn_blocking(move || {
+        let deadline = Instant::now() + Duration::from_secs(45);
+        loop {
+            let result = shared.check_result.lock().unwrap().clone();
+            if !result.is_empty() {
+                return result;
+            }
+            if Instant::now() >= deadline {
+                return "timeout".to_string();
+            }
+            std::thread::sleep(Duration::from_millis(120));
+        }
+    })
+    .await
+    .map_err(|e| e.to_string())
 }
 
 /// Retry on the setup page: start again now (the monitor otherwise backs off up to a minute).
@@ -1283,6 +1308,9 @@ fn check_updates_loop(app: AppHandle, automatic: bool) {
             use tauri_plugin_dialog::MessageDialogKind;
             match updates::check(&app) {
                 updates::Check::Available(update) => {
+                    if asked {
+                        *shared.check_result.lock().unwrap() = "available".into();
+                    }
                     let new = offered.insert(update.version.clone());
                     set_update_item(&app, &format!("安装 ShareMyMemo {}…", update.version), true);
                     let found = update.version.clone();
@@ -1306,6 +1334,9 @@ fn check_updates_loop(app: AppHandle, automatic: bool) {
                     }
                 }
                 updates::Check::Current => {
+                    if asked {
+                        *shared.check_result.lock().unwrap() = "current".into();
+                    }
                     updates_checked(&app);
                     if asked {
                         dialog_on_window(
@@ -1320,6 +1351,9 @@ fn check_updates_loop(app: AppHandle, automatic: bool) {
                     }
                 }
                 updates::Check::Failed(e) => {
+                    if asked {
+                        *shared.check_result.lock().unwrap() = "failed".into();
+                    }
                     updates_checked(&app);
                     eprintln!("OpenMyMemo: couldn't check for updates: {e}");
                     if asked {

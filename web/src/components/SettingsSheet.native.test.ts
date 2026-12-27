@@ -1,4 +1,5 @@
 import { flushPromises, mount } from "@vue/test-utils";
+import { nextTick } from "vue";
 import { describe, expect, it, vi } from "vitest";
 import SettingsSheet from "./SettingsSheet.vue";
 
@@ -90,6 +91,34 @@ describe("Settings in the app", () => {
     await time.setValue("07:30");
     await flushPromises();
     expect(shell.setBriefTime).toHaveBeenCalledWith("07:30");
+  });
+
+  it("keeps spinning until the check actually answers, not just until the click", async () => {
+    // The bug this pins: `check_for_updates` used to return as soon as it set a flag, so the spinner vanished
+    // within milliseconds. The command now resolves only when the check has an answer.
+    let answer: (v: string) => void = () => {};
+    shell.checkForUpdates.mockImplementationOnce(
+      () => new Promise<string>((resolve) => { answer = resolve; }),
+    );
+    const w = mount(SettingsSheet, {
+      global: { stubs: { ApprovalSwitch: true, AssistantSettings: true, CloudSettings: true, ModalDialog: { template: "<div><slot /></div>" } } },
+    });
+    await flushPromises();
+    const button = w.get('[data-test="check-now"]');
+    await button.trigger("click");
+    await flushPromises();
+
+    // the check is still running: the button stays busy through several frames
+    for (let i = 0; i < 3; i++) {
+      await nextTick();
+      expect(button.attributes("aria-busy")).toBe("true");
+      expect(button.find(".spinner").exists()).toBe(true);
+    }
+
+    answer("available"); // the app found an update
+    await flushPromises();
+    expect(button.attributes("aria-busy")).toBe("false");
+    expect(button.find(".spinner").exists()).toBe(false);
   });
 
   it("shows that a check is running instead of a button that looks dead", async () => {

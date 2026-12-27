@@ -52,8 +52,10 @@ export const shell = {
   setCheckUpdates: (enabled: boolean) => internals?.invoke("set_check_updates", { enabled }),
   /** ShareMyMemo: mainland China mirrors for uv; takes effect on the next install or update. */
   setChinaMirrors: (enabled: boolean) => internals?.invoke("set_china_mirrors", { enabled }),
-  /** Check now; the app answers in a dialog of its own (up to date, or install the new version?). */
-  checkForUpdates: () => internals?.invoke("check_for_updates"),
+  /** Check now; the app answers in a dialog of its own. Resolves when the check is *done* — "available",
+   *  "current", "failed" or "timeout" — so a caller can keep a spinner going until the answer is in.
+   *  (ShareMyMemo 2026: it used to resolve at once, which made every caller's spinner blink and vanish.) */
+  checkForUpdates: () => internals?.invoke("check_for_updates") as Promise<string | undefined> | undefined,
   /** Ask for another memory folder; the app restarts its server on it and reloads. */
   chooseVault: () => internals?.invoke("choose_vault"),
 };
