@@ -52,15 +52,14 @@ const ZH = {
       p: [
         "默认记忆只存在这台电脑里：不用注册账号、不上传，断网能用。只有你主动去开上游的可选云功能，数据才会离开本机。",
         "OpenMyMemo Cloud（让网页版 AI 也能用记忆，需 MyMemo 付费方案）：它是中转，不是托管，记忆仍在你的电脑上。登录并绑定这台电脑后，网页版 AI 读到的内容经它转发，私密主题默认不开放，AI 的修改都要你确认；退出登录即断开。",
-        "MyMemo Memory 同步（可选）：把非私密主题的记忆副本存到 MyMemo 云端，电脑关机时网页版 AI 也能用；私密主题不勾选就不上传，随时可关可删。云端怎么存，按 MyMemo 的隐私政策。这个中文版本身没有账号、没有统计，不收集你的记忆。",
+        "MyMemo Memory 同步（可选）：把非私密主题的记忆副本存到 MyMemo 云端，电脑关机时网页版 AI 也能用；私密主题不勾选就不上传，随时可关可删。云端怎么存，按 MyMemo 的隐私政策。ShareMyMemo 本身没有账号、没有统计，不收集你的记忆。",
       ],
     },
   ],
   credits: "致谢与署名",
   license: "Apache-2.0 协议",
   upstreamLabel: "上游项目",
-  authorLabel: "中文版改造",
-  authorNote: "R227BOUT，中文版是我照着国内习惯改的，ShareMyMemo 这名字也是我起的。",
+  authorLabel: "二次开发者",
   repo: "GitHub 仓库",
   releases: "下载更新",
   guide: "新手引导",
@@ -108,15 +107,14 @@ const EN = {
       p: [
         "By default memories stay on this computer: no account, no upload, works offline. Data leaves only if you turn on the upstream's optional cloud features yourself.",
         "OpenMyMemo Cloud (lets web AI apps use your memory; needs a paid MyMemo plan): a relay, not hosting — the memory still lives on your computer. Private topics are excluded by default and every change waits for your approval; sign out to disconnect.",
-        "MyMemo Memory sync (optional): keeps a copy of non-private topics in MyMemo's cloud so web apps work while your computer is off; private topics aren't uploaded unless you pick them, and you can turn it off and delete the copy any time. This edition itself has no accounts, no analytics, and never collects your memories.",
+        "MyMemo Memory sync (optional): keeps a copy of non-private topics in MyMemo's cloud so web apps work while your computer is off; private topics aren't uploaded unless you pick them, and you can turn it off and delete the copy any time. ShareMyMemo itself has no accounts, no analytics, and never collects your memories.",
       ],
     },
   ],
   credits: "Credits",
   license: "Apache-2.0",
   upstreamLabel: "Upstream",
-  authorLabel: "Chinese adaptation & rework",
-  authorNote: "R227BOUT — I reworked OpenMyMemo for Chinese users and gave this version its name, ShareMyMemo.",
+  authorLabel: "Fork developer",
   repo: "GitHub repository",
   releases: "Download updates",
   guide: "Get started",
@@ -161,10 +159,7 @@ const C = computed(() => (lang.value === "zh-CN" ? ZH : EN));
         </div>
         <div class="flex flex-wrap items-start gap-x-3 gap-y-1 py-2.5">
           <dt class="w-40 shrink-0 text-muted">{{ C.authorLabel }}</dt>
-          <dd class="flex-1">
-            <span class="font-medium">R227BOUT</span>
-            <p class="mt-1 text-xs leading-relaxed text-muted">{{ C.authorNote }}</p>
-          </dd>
+          <dd class="flex-1 font-medium">R227BOUT</dd>
         </div>
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
           <dt class="w-40 shrink-0 text-muted">{{ C.version }}</dt>

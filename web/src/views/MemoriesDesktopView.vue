@@ -8,10 +8,12 @@ import DropMenu from "../components/DropMenu.vue";
 import MemoryInspector from "../components/MemoryInspector.vue";
 import ModalDialog from "../components/ModalDialog.vue";
 import ProposalCard from "../components/ProposalCard.vue";
+import SelectionBar from "../components/SelectionBar.vue";
 import SortDialog from "../components/SortDialog.vue";
 import { ui } from "../desktop";
 import { relTime, t, tn } from "../i18n";
 import { banner, srcLabel, useMemoryList } from "../memoryList";
+import { useSelection } from "../selection";
 import { macKeys } from "../smm";
 import { act, freshMemories, store, topicsBySlug, topicTitle } from "../store";
 
@@ -19,7 +21,7 @@ import { act, freshMemories, store, topicsBySlug, topicTitle } from "../store";
 const props = defineProps<{ initialTopic: string | null }>();
 
 const topic = ref<string | null>(props.initialTopic);
-const { kind, source, status, query, counts, reviewDue, topicPending, visible, groups, filtered, clearFilters } =
+const { kind, source, status, query, counts, reviewDue, topicPending, visible, groups, filtered, clearFilters, showMore } =
   useMemoryList(topic);
 const draft = ref("");
 const sorting = ref(false);
@@ -51,6 +53,8 @@ const countLabel = computed(() =>
 // ---- selection: follows the list; when the selected memory leaves it, its neighbour takes over ----
 
 const selectedId = ref<string | null>(null);
+// ShareMyMemo (2026): several memories at once — a separate set from the inspector's one memory.
+const selection = useSelection(visible, [kind, source, status, topic, query]);
 const selected = computed<Memory | null>(() => visible.value.find((m) => m.id === selectedId.value) ?? null);
 const order = computed(() => groups.value.flatMap((g) => g.items.map((m) => m.id)));
 
@@ -129,6 +133,13 @@ const chip = "chip min-h-[18px] px-[7px] text-[11px]";
   <div class="flex h-full min-h-0 flex-col">
     <DesktopToolbar :title="title" :subtitle="countLabel">
       <button v-if="current?.group === 'imported'" type="button" class="btn btn-primary btn-sm mr-1" @click="sorting = true">{{ t("mem.sort") }}</button>
+      <button
+        v-if="!selection.selecting.value && visible.length"
+        type="button"
+        class="btn btn-ghost btn-sm mr-1 text-[13px] text-ink-2"
+        data-test="select-mode"
+        @click="selection.selecting.value = true"
+      ><AppIcon name="check" :size="15" />{{ t("mem.select") }}</button>
       <button
         type="button"
         class="btn btn-ghost btn-icon text-ink-2"
@@ -256,20 +267,44 @@ const chip = "chip min-h-[18px] px-[7px] text-[11px]";
           </a>
         </div>
 
+        <SelectionBar
+          v-if="selection.selecting.value"
+          :count="selection.count.value"
+          :all-picked="selection.allPicked.value"
+          :busy="selection.busy.value"
+          :shown="visible.length"
+          :archived="status === 'archived'"
+          @select-all="selection.selectAll"
+          @action="(a, x) => selection.run(a, x)"
+          @done="selection.clear()"
+        />
         <div v-for="g in groups" :key="g.key" class="flex flex-col gap-0.5">
           <div v-if="g.title" class="flex items-center justify-between px-3 pt-1.5 pb-0.5 text-[11px] font-semibold text-muted">
             <a v-if="!topic" :href="`#/memories/${encodeURIComponent(g.key)}`" class="hover:text-ink">{{ g.title }}</a>
             <span v-else>{{ g.title }}</span>
-            <span class="font-normal tabular-nums">{{ g.items.length }}</span>
+            <span class="font-normal tabular-nums">{{ g.total }}</span>
           </div>
-          <div v-for="m in g.items" :key="m.id" class="group relative">
+          <div v-for="m in g.items" :key="m.id" class="group relative flex items-start gap-1.5">
+            <!-- ShareMyMemo (2026): in selection mode a click picks the memory instead of opening it -->
+            <input
+              v-if="selection.selecting.value"
+              type="checkbox"
+              class="check mt-[11px] shrink-0"
+              :checked="selection.picked.value.has(m.id)"
+              :aria-label="t('mem.selectRow')"
+              data-test="row-select"
+              @change="selection.toggle(m.id, ($event.target as HTMLInputElement).checked)"
+            />
             <button
               type="button"
               :data-id="m.id"
-              class="flex w-full flex-col gap-1 rounded-lg px-3 py-[9px] text-left transition-colors"
-              :class="m.id === selectedId ? 'bg-selected text-white shadow-[0_1px_3px_rgb(0_0_0/0.18)]' : 'hover:bg-hover'"
-              :aria-pressed="m.id === selectedId"
-              @click="selectedId = m.id"
+              class="flex min-w-0 flex-1 flex-col gap-1 rounded-lg px-3 py-[9px] text-left transition-colors"
+              :class="[
+                m.id === selectedId && !selection.selecting.value ? 'bg-selected text-white shadow-[0_1px_3px_rgb(0_0_0/0.18)]' : 'hover:bg-hover',
+                selection.picked.value.has(m.id) ? 'bg-accent-soft/60 shadow-[inset_2px_0_0_var(--color-accent)]' : '',
+              ]"
+              :aria-pressed="selection.selecting.value ? selection.picked.value.has(m.id) : m.id === selectedId"
+              @click="selection.selecting.value ? selection.toggle(m.id, !selection.picked.value.has(m.id)) : (selectedId = m.id)"
             >
             <span class="block text-sm leading-[1.45] break-words">
               <AppIcon
@@ -312,6 +347,13 @@ const chip = "chip min-h-[18px] px-[7px] text-[11px]";
               </template>
             </div>
           </div>
+          <button
+            v-if="g.more > 0"
+            type="button"
+            class="rounded-lg px-3 py-2 text-left text-xs text-muted transition-colors hover:bg-hover hover:text-ink"
+            :data-test="`more-${g.key}`"
+            @click="showMore(g.key)"
+          >{{ t("mem.showMore", { n: g.more }) }}</button>
         </div>
 
         <div v-if="!visible.length && filtered" class="py-16 text-center text-muted">

@@ -9,18 +9,22 @@ import MemoryRow from "../components/MemoryRow.vue";
 import NewTopicDialog from "../components/NewTopicDialog.vue";
 import PageHeader from "../components/PageHeader.vue";
 import ProposalCard from "../components/ProposalCard.vue";
+import SelectionBar from "../components/SelectionBar.vue";
 import SortDialog from "../components/SortDialog.vue";
 import type { Memory } from "../api";
 import { groupTitle, t, topicDisplayDesc } from "../i18n";
 import { banner, srcLabel, useMemoryList } from "../memoryList";
+import { useSelection } from "../selection";
 import { act, freshMemories, freshTopics, pending, store, topicsBySlug, topicTitle, waitingTopics } from "../store";
 
 const props = defineProps<{ initialTopic: string | null }>();
 
 const topic = ref<string | null>(props.initialTopic);
-const { kind, source, status, query, counts, reviewDue, topicPending, visible, groups, filtered, clearFilters } =
+const { kind, source, status, query, counts, reviewDue, topicPending, visible, groups, filtered, clearFilters, showMore } =
   useMemoryList(topic);
 const historyFor = ref<Memory | null>(null);
+// ShareMyMemo (2026): pick several memories and act on them at once (selection.ts).
+const selection = useSelection(visible, [kind, source, status, topic, query]);
 const draft = ref("");
 const draftTopic = ref("");
 const newTopic = ref(false);
@@ -162,6 +166,15 @@ const filePath = computed(() => (current.value ? `${store.state?.vault}/memories
       :subtitle="current ? topicDisplayDesc(current.slug, current.description) : undefined"
     >
       <button v-if="current?.group === 'imported'" class="btn btn-primary" @click="sorting = true">{{ t("mem.sort") }}</button>
+      <button
+        v-if="!selection.selecting.value && visible.length"
+        type="button"
+        class="btn btn-sm"
+        data-test="select-mode"
+        @click="selection.selecting.value = true"
+      >
+        <AppIcon name="check" :size="14" />{{ t("mem.select") }}
+      </button>
       <label class="relative flex items-center">
         <AppIcon name="search" :size="15" class="pointer-events-none absolute left-2.5 text-muted" />
         <input v-model="query" class="input w-44 pl-8 sm:w-56" :placeholder="t('mem.search')" :aria-label="t('mem.search')" type="search" />
@@ -227,13 +240,25 @@ const filePath = computed(() => (current.value ? `${store.state?.vault}/memories
       </a>
     </div>
 
+    <SelectionBar
+      v-if="selection.selecting.value"
+      :count="selection.count.value"
+      :all-picked="selection.allPicked.value"
+      :busy="selection.busy.value"
+      :shown="visible.length"
+      :archived="status === 'archived'"
+      @select-all="selection.selectAll"
+      @action="(a, x) => selection.run(a, x)"
+      @done="selection.clear()"
+    />
+
     <!-- list -->
     <div v-if="visible.length" class="space-y-4">
       <section v-for="g in groups" :key="g.key" class="card">
         <div v-if="g.title" class="flex items-center justify-between px-4.5 pt-3 pb-1 text-[13px] font-semibold text-muted">
           <button v-if="!topic" class="hover:text-ink" @click="selectTopic(g.key)">{{ g.title }}</button>
           <span v-else>{{ g.title }}</span>
-          <span class="font-normal tabular-nums">{{ t("mem.count", { n: g.items.length }) }}</span>
+          <span class="font-normal tabular-nums">{{ t("mem.count", { n: g.total }) }}</span>
         </div>
         <!-- no overflow-hidden on the card, so row menus can extend past it; round the rows' hover instead -->
         <div class="divide-y divide-sep [&>*:last-child]:rounded-b-[14px]" :class="g.title ? '' : '[&>*:first-child]:rounded-t-[14px]'">
@@ -243,8 +268,19 @@ const filePath = computed(() => (current.value ? `${store.state?.vault}/memories
             :memory="m"
             :show-topic="status !== 'active' && !topic ? topicTitle(m.topic) : undefined"
             :fresh-from="m.status === 'active' ? freshMemories[m.id] : undefined"
+            :selectable="selection.selecting.value"
+            :selected="selection.picked.value.has(m.id)"
+            @select="(on: boolean) => selection.toggle(m.id, on)"
             @history="historyFor = $event"
           />
+          <!-- ShareMyMemo (2026): a big topic shows its first rows; the rest are one click away -->
+          <button
+            v-if="g.more > 0"
+            type="button"
+            class="flex w-full items-center justify-center gap-1.5 rounded-b-[14px] px-4.5 py-2.5 text-[13px] text-muted transition-colors hover:bg-hover hover:text-ink"
+            :data-test="`more-${g.key}`"
+            @click="showMore(g.key)"
+          >{{ t("mem.showMore", { n: g.more }) }}<AppIcon name="chevronDown" :size="13" /></button>
         </div>
       </section>
     </div>

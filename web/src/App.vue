@@ -13,6 +13,7 @@ import NewTopicDialog from "./components/NewTopicDialog.vue";
 import PageSkeleton from "./components/PageSkeleton.vue";
 import QuickNoteDialog from "./components/QuickNoteDialog.vue";
 import SettingsSheet from "./components/SettingsSheet.vue";
+import ErrorBoundary from "./components/ErrorBoundary.vue";
 import { desktop, onCommand, ui, type Command } from "./desktop";
 import type { IconName } from "./icons";
 import { t } from "./i18n";
@@ -163,6 +164,8 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
 </script>
 
 <template>
+  <!-- ShareMyMemo (2026): a render error inside a page shows this fallback instead of a blank window -->
+  <ErrorBoundary>
   <!-- the Mac app (desktop.ts): sidebar, then a toolbar and the page; the window's buttons sit top left -->
   <div v-if="desktop" class="flex h-screen overflow-hidden">
     <DesktopSidebar
@@ -366,4 +369,5 @@ const moreActive = computed(() => moreItems.value.some((n) => n.id === current.v
     </ModalDialog>
     <AppToast />
   </div>
+  </ErrorBoundary>
 </template>

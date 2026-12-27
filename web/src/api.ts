@@ -808,6 +808,9 @@ export const api = {
     req<Memory>("POST", `/api/memories/${enc(id)}/archive`, expectedVersion === undefined ? undefined : { expected_version: expectedVersion }),
   restore: (id: string) => req<Memory>("POST", `/api/memories/${enc(id)}/restore`),
   deleteMemory: (id: string) => req<{ deleted: boolean; id: string }>("DELETE", `/api/memories/${enc(id)}`),
+  /** ShareMyMemo (2026): several memories at once. Returns which went through and which did not. */
+  batchMemories: (body: { ids: string[]; action: "archive" | "restore" | "delete" | "move" | "kind"; topic?: string; kind?: Kind }) =>
+    req<{ done: string[]; failed: { id: string; error: string }[] }>("POST", "/api/memories/batch", body),
   rollback: (id: string, version: number) => req<Memory>("POST", `/api/memories/${enc(id)}/rollback`, { version }),
   history: (id: string) => req<HistoryRow[]>("GET", `/api/memories/${enc(id)}/history`),
   documents: (status: "active" | "archived" = "active") => req<DocumentInfo[]>("GET", `/api/documents?status=${status}`),
@@ -919,8 +922,10 @@ export const api = {
     req<TellApplied>("POST", "/api/tell/apply", { changes }),
   sortPlan: (topic?: string | null) => req<SortRow[]>("GET", `/api/sort${topic ? `?topic=${enc(topic)}` : ""}`),
   sortMove: (moves: { memory_id: string; topic: string }[]) => req<{ moved: number }>("POST", "/api/sort", { moves }),
-  async exportText(format: string, includePrivate: boolean): Promise<string> {
-    const res = await fetch(`/api/export?format=${format}&include_private=${includePrivate}`, { headers: headers() });
+  /** ShareMyMemo (2026): `topics` limits the export to those slugs (empty/undefined exports everything). */
+  async exportText(format: string, includePrivate: boolean, topics?: string[]): Promise<string> {
+    const only = topics?.length ? `&topics=${encodeURIComponent(topics.join(","))}` : "";
+    const res = await fetch(`/api/export?format=${format}&include_private=${includePrivate}${only}`, { headers: headers() });
     if (!res.ok) throw new Error(res.statusText);
     return res.text();
   },

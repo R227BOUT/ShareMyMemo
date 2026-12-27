@@ -370,3 +370,29 @@ def test_v1_token_api_for_browser_extension(vault, api):
     again = api.post("/v1/import", headers=auth, json={"source": "chatgpt", "text": paste}).json()
     assert again["duplicate"] == 3 and len([p for p in vault.proposals_dir.glob("*.json")]) == 4  # nothing new
     assert [a["action"] for a in vault.activity("chrome")][-1] == "context"
+
+
+def test_a_batch_archives_what_it_can_and_reports_what_it_cannot(vault, api):
+    """ShareMyMemo (2026): one request for several memories. A missing or already-deleted id is reported, and
+    the rest still go through — a batch never stops half-way without saying so."""
+    a = vault.add("identity", "Calls me Sam.")
+    b = vault.add("interests", "Drinks tea.")
+    res = api.post("/api/memories/batch", headers=H, json={"ids": [a.id, b.id, "gone-000"], "action": "archive"})
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert sorted(body["done"]) == sorted([a.id, b.id])
+    assert [f["id"] for f in body["failed"]] == ["gone-000"]
+    assert vault.get(a.id).status == "archived"
+
+    # restore takes them back, and a move puts them in one topic
+    res = api.post("/api/memories/batch", headers=H, json={"ids": [a.id, b.id], "action": "restore"})
+    assert sorted(res.json()["done"]) == sorted([a.id, b.id])
+    res = api.post("/api/memories/batch", headers=H, json={"ids": [a.id, b.id], "action": "move", "topic": "work"})
+    assert res.json()["failed"] == []
+    assert vault.get(a.id).topic == "work" and vault.get(b.id).topic == "work"
+
+
+def test_a_batch_refuses_an_unknown_action(vault, api):
+    m = vault.add("identity", "Calls me Sam.")
+    res = api.post("/api/memories/batch", headers=H, json={"ids": [m.id], "action": "explode"})
+    assert res.status_code in (400, 422) or res.json()["failed"]

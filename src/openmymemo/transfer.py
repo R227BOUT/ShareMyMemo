@@ -412,12 +412,20 @@ def is_full_export(vault: Vault, fmt: str, include_private: bool) -> bool:
     return include_private and (fmt in DOCUMENT_FORMATS or not vault.documents())
 
 
-def export(vault: Vault, fmt: str = "markdown", include_private: bool = False) -> str:
+def export(vault: Vault, fmt: str = "markdown", include_private: bool = False,
+           only_topics: list[str] | None = None) -> str:
+    """Everything in the vault, or — with ``only_topics`` — just those topics (ShareMyMemo 2026: a backup of one
+    topic, or a hand-off to a colleague, without exporting the rest). Documents are left out of a scoped export:
+    they have no topic."""
     if fmt not in EXPORT_FORMATS:
         raise ValueError(f"format must be one of {', '.join(EXPORT_FORMATS)}")
     topics = {t["slug"]: t for t in vault.topics()}
     mems = [m for m in vault.memories() if include_private or not vault.is_private(m)]
     docs = [d for d in vault.documents() if include_private or not d.private]  # not in the Claude or ChatGPT lists
+    if only_topics:
+        wanted = set(only_topics)
+        mems = [m for m in mems if m.topic in wanted]
+        docs = []
     if fmt == "json":
         return json.dumps({"format": "openmymemo/1", "exported_at": now_iso(),
                            "topics": list(topics.values()),

@@ -120,6 +120,19 @@
     color: var(--color-muted);
   }
   /* ShareMyMemo (2026): spin an icon in place while the action behind it runs (the sidebar's update check). */
+  /* ShareMyMemo (2026): the batch bar above the list — raised above the rows so it reads as a mode, not a row. */
+  .action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--color-surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 0 0 1px var(--color-line);
+  }
   .spin { animation: spin 0.9s linear infinite; }
   @media (prefers-reduced-motion: reduce) {
     .spin { animation-duration: 2.6s; }

@@ -9,7 +9,7 @@ import ImportPreview from "../components/ImportPreview.vue";
 import PageHeader from "../components/PageHeader.vue";
 import SortDialog from "../components/SortDialog.vue";
 import { t, tn } from "../i18n";
-import { copy, importTopicTitle, topicsBySlug, topicTitle, toast } from "../store";
+import { copy, importTopicTitle, store, topicsBySlug, topicTitle, toast } from "../store";
 
 const SOURCES = ["chatgpt", "claude", "gemini", "files", "markdown", "json", "chats"] as const;
 const source = ref<(typeof SOURCES)[number]>("chatgpt");
@@ -89,8 +89,10 @@ function onDroppedImported(res: { slug: string; n: number; named: number }) {
   done.value = { source: src, ...res };
 }
 
+// ShareMyMemo (2026): a topic picker next to the format. Empty means everything, as before.
+const exportTopics = ref<string[]>([]);
 async function runExport() {
-  exported.value = await api.exportText(exportFormat.value, includePrivate.value);
+  exported.value = await api.exportText(exportFormat.value, includePrivate.value, exportTopics.value);
 }
 
 function download() {
@@ -189,6 +191,27 @@ function download() {
           <input v-model="includePrivate" type="checkbox" class="check" /> {{ t("exp.includePrivate") }}
         </label>
         <button class="btn" @click="runExport">{{ t("imp.preview") }}</button>
+      </div>
+      <div class="space-y-2" data-test="export-topics">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[13px] text-muted">{{ t("exp.onlyTopics") }}</span>
+          <button type="button" class="btn btn-link btn-sm" @click="exportTopics = []">{{ t("exp.allTopics") }}</button>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button
+            v-for="tp in store.state?.topics ?? []"
+            :key="tp.slug"
+            type="button"
+            class="pill"
+            :class="exportTopics.includes(tp.slug) ? 'pill-on' : 'pill-off'"
+            :aria-pressed="exportTopics.includes(tp.slug)"
+            :data-test="`export-topic-${tp.slug}`"
+            @click="exportTopics = exportTopics.includes(tp.slug) ? exportTopics.filter((x) => x !== tp.slug) : [...exportTopics, tp.slug]"
+          >
+            <AppIcon v-if="tp.private" name="lock" :size="12" />{{ topicTitle(tp.slug) }}
+          </button>
+        </div>
+        <p v-if="exportTopics.length" class="text-xs text-muted">{{ t("exp.scopedCount", { n: exportTopics.length }) }}</p>
       </div>
       <div v-if="exported" class="space-y-2">
         <pre class="card max-h-80 overflow-auto p-4.5 font-mono text-xs leading-relaxed whitespace-pre-wrap">{{ exported }}</pre>

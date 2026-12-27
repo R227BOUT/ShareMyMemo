@@ -22,7 +22,9 @@ const STALL_TIMEOUT: Duration = Duration::from_secs(60);
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(30 * 60);
 
 /// The release page, for when an update can't be installed from the app.
-pub const RELEASES: &str = "https://github.com/MyMemoAI/openmymemo/releases/latest";
+// ShareMyMemo (2026): was upstream's release page — a user whose update failed was sent to download a different
+// product. The fork's own releases, like the updater endpoint in tauri.conf.json.
+pub const RELEASES: &str = "https://github.com/R227BOUT/ShareMyMemo/releases/latest";
 
 pub enum Check {
     Current,
@@ -60,8 +62,32 @@ pub fn install(app: &AppHandle, update: &Update) -> String {
             crate::core::stop_child();
             app.restart()
         }
-        Err(e) => e.to_string(),
+        Err(e) => install_error(&e.to_string()),
     }
+}
+
+/// ShareMyMemo (2026): the updater's error as a sentence a person can act on. The raw text ("error sending
+/// request", "permission denied (os error 5)") says what broke to a developer, not what to do about it.
+pub fn install_error(raw: &str) -> String {
+    let low = raw.to_lowercase();
+    if low.contains("too many redirects") || low.contains("redirect") {
+        return "下载链接跳转异常（可能是网络或镜像问题）。请检查网络后重试，或到 Release 页面手动下载安装包。".into();
+    }
+    if low.contains("timed out") || low.contains("timeout") || low.contains("error sending request")
+        || low.contains("connection") || low.contains("dns") || low.contains("resolve")
+    {
+        return "下载更新时网络中断。请检查网络连接后重试，或到 Release 页面手动下载安装包。".into();
+    }
+    if low.contains("permission") || low.contains("access is denied") || low.contains("os error 5") {
+        return "没有写入权限，无法替换程序文件。请关闭正在占用程序的应用，或以管理员身份重试，也可到 Release 页面手动下载安装包。".into();
+    }
+    if low.contains("no space") || low.contains("disk full") || low.contains("os error 28") {
+        return "磁盘空间不足，更新包放不下。清理磁盘后重试，或到 Release 页面手动下载安装包。".into();
+    }
+    if low.contains("signature") || low.contains("verify") {
+        return "更新包的签名校验没有通过，可能下载时被改动。请到 Release 页面手动下载安装包。".into();
+    }
+    format!("更新没能完成：{raw}\n\n请重试一次；仍失败的话，到 Release 页面手动下载安装包。")
 }
 
 /// What's new, for the dialog: the release notes as plain lines (the changelog's Markdown without its
@@ -121,6 +147,25 @@ mod tests {
         assert_eq!(summary(notes, 12), "• The app o…");
         assert_eq!(summary("", 100), "");
         assert_eq!(unlink("[a](b) and [c] (d) [e](f"), "a and [c] (d) [e](f");
+    }
+
+    #[test]
+    fn an_install_failure_says_what_to_do() {
+        // ShareMyMemo (2026): the raw updater error went to the dialog; these are the ones a user can act on.
+        assert!(install_error("error sending request for url (https://...)").contains("网络"));
+        assert!(install_error("operation timed out").contains("网络"));
+        assert!(install_error("Permission denied (os error 5)").contains("权限"));
+        assert!(install_error("No space left on device (os error 28)").contains("磁盘"));
+        assert!(install_error("signature verification failed").contains("签名"));
+        // anything else keeps the raw text and still tells where to go
+        let other = install_error("something odd");
+        assert!(other.contains("something odd") && other.contains("Release"));
+    }
+
+    #[test]
+    fn the_release_page_is_this_project_s_not_upstream_s() {
+        assert!(RELEASES.contains("R227BOUT/ShareMyMemo"));
+        assert!(!RELEASES.contains("MyMemoAI"));
     }
 
     #[test]

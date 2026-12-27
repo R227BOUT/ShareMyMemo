@@ -23,7 +23,7 @@ import threading
 import urllib.request
 from importlib.resources import files
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
@@ -114,6 +114,15 @@ class ArchiveIn(BaseModel):
 
 class RollbackIn(BaseModel):
     version: int
+
+
+class BatchIn(BaseModel):
+    """ShareMyMemo (2026): a batch action on a few memories at once (archive, restore, delete, move, kind)."""
+
+    ids: list[str]
+    action: Literal["archive", "restore", "delete", "move", "kind"] | None = None
+    topic: str | None = None
+    kind: str | None = None
 
 
 class AcceptIn(BaseModel):
@@ -470,6 +479,36 @@ def create_api(vault: Vault, port: int, cloud: Cloud | None = None) -> FastAPI:
         """ShareMyMemo (2026): permanently delete a memory, active or archived (metadata, history, topic line)."""
         vault.delete_archived(memory_id)
         return {"deleted": True, "id": memory_id}
+
+    @api.post("/api/memories/batch")
+    def batch_memories(body: BatchIn) -> dict:
+        """ShareMyMemo (2026): archive, restore, delete, move or re-kind several memories in one request.
+        Each memory is handled on its own: one that failed (deleted meanwhile, an unknown id) is reported and
+        the rest still go through, so a batch never half-fails silently."""
+        done: list[str] = []
+        failed: list[dict] = []
+        for mid in body.ids:
+            try:
+                if body.action == "archive":
+                    vault.archive(mid)
+                elif body.action == "restore":
+                    vault.restore(mid)
+                elif body.action == "delete":
+                    vault.delete_archived(mid)
+                elif body.action == "move":
+                    if not body.topic:
+                        raise ValueError("no topic given")
+                    vault.update(mid, topic=body.topic)
+                elif body.action == "kind":
+                    if not body.kind:
+                        raise ValueError("no kind given")
+                    vault.update(mid, kind=body.kind)
+                else:
+                    raise ValueError("unknown action")
+                done.append(mid)
+            except Exception as e:  # noqa: BLE001 - one memory failing must not stop the batch
+                failed.append({"id": mid, "error": str(e)})
+        return {"done": done, "failed": failed}
 
     @api.post("/api/memories/{memory_id}/rollback")
     def rollback_memory(memory_id: str, body: RollbackIn) -> dict:
@@ -1085,12 +1124,15 @@ def create_api(vault: Vault, port: int, cloud: Cloud | None = None) -> FastAPI:
         return {"moved": transfer.sort_commit(vault, [(m.memory_id, m.topic) for m in body.moves])}
 
     @api.get("/api/export")
-    def export(format: str = "markdown", include_private: bool = False) -> PlainTextResponse:
+    def export(format: str = "markdown", include_private: bool = False, topics: str | None = None) -> PlainTextResponse:
+        """ShareMyMemo (2026): ``topics`` limits the export to those slugs (comma separated). A partial export
+        is not counted as the full backup the safety score looks for."""
+        only = [t.strip() for t in topics.split(",") if t.strip()] if topics else None
         try:
-            text = transfer.export(vault, format, include_private=include_private)
+            text = transfer.export(vault, format, include_private=include_private, only_topics=only)
         except ValueError as e:
             raise HTTPException(400, str(e)) from None
-        score.note_export(vault, full=transfer.is_full_export(vault, format, include_private))
+        score.note_export(vault, full=not only and transfer.is_full_export(vault, format, include_private))
         ext = {"json": "json", "markdown": "md"}.get(format, "txt")
         return PlainTextResponse(text, headers={
             "Content-Disposition": f'attachment; filename="openmymemo-{format}.{ext}"'})

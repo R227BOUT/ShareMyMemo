@@ -235,6 +235,21 @@ def test_exports(vault):
     assert data["format"] == "openmymemo/1" and len(data["memories"]) == 1
 
 
+def test_an_export_can_be_limited_to_some_topics(vault):
+    """ShareMyMemo (2026): back up one topic, or hand it to a colleague, without exporting the rest."""
+    vault.add("work", "在 Acme 做 CTO")
+    vault.add("interests", "周末钓鱼")
+    only_work = transfer.export(vault, "markdown", only_topics=["work"])
+    assert "在 Acme 做 CTO" in only_work
+    assert "周末钓鱼" not in only_work
+    # the same limit holds for the list formats
+    assert "周末钓鱼" not in transfer.export(vault, "claude", only_topics=["work"])
+    data = json.loads(transfer.export(vault, "json", only_topics=["interests"]))
+    assert [m["content"] for m in data["memories"]] == ["周末钓鱼"]
+    # an unknown slug exports nothing rather than everything
+    assert "Acme" not in transfer.export(vault, "markdown", only_topics=["nope"])
+
+
 def test_context_respects_scope_order_and_budget(vault):
     cons = Connectors(vault)
     vault.add("work", "在 Acme 做 CTO")

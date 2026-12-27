@@ -10,8 +10,15 @@ import { SUPERSEDED, saveText, saving } from "../memorySaves";
 import { act, connectorName, store, toast, topicTitle } from "../store";
 
 /** `freshFrom`: the app whose change to this memory is still in the digest (shows a "New" chip). */
-const props = defineProps<{ memory: Memory; showTopic?: string; freshFrom?: string }>();
-const emit = defineEmits<{ history: [Memory] }>();
+const props = defineProps<{
+  memory: Memory;
+  showTopic?: string;
+  freshFrom?: string;
+  /** ShareMyMemo (2026): batch selection. `selectable` draws the checkbox; `selected` marks this row. */
+  selectable?: boolean;
+  selected?: boolean;
+}>();
+const emit = defineEmits<{ history: [Memory]; select: [boolean] }>();
 
 const editing = ref(false);
 const draft = ref("");
@@ -69,7 +76,21 @@ async function deleteForever() {
 </script>
 
 <template>
-  <div class="group relative flex gap-3 px-4.5 py-3 transition-colors hover:bg-hover">
+  <div
+    class="group relative flex gap-3 px-4.5 py-3 transition-colors hover:bg-hover"
+    :class="selected ? 'bg-accent-soft/60 shadow-[inset_2px_0_0_var(--color-accent)]' : ''"
+    :data-selected="selected ? 'true' : undefined"
+  >
+    <!-- ShareMyMemo (2026): picking several memories at once, without opening each one -->
+    <input
+      v-if="selectable"
+      type="checkbox"
+      class="check mt-[3px] shrink-0"
+      :checked="selected"
+      :aria-label="t('mem.selectRow')"
+      data-test="row-select"
+      @change="emit('select', ($event.target as HTMLInputElement).checked)"
+    />
     <div class="min-w-0 flex-1">
       <textarea
         v-if="editing"

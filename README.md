@@ -133,10 +133,10 @@ openmymemo review                            # AI 自你上次查看后改了什
 | **LobsterAI（网易有道）** | 面板 → 连接 AI 应用 → **连接**，复制 JSON 到 LobsterAI → 设置 → MCP 服务 → 添加（粘贴后点「测试」）。 |
 | **DuMate（百度）** | 面板 → 连接 AI 应用 → **连接**，复制 JSON 到 DuMate → 插件·技能 → + 添加 → 自定义连接器 → JSON 导入。 |
 | **Trae / Cherry Studio / Qwen Code** | 面板 → 连接 AI 应用 → **连接**（一键添加链接，或复制 JSON 手动粘贴）。 |
-| **Claude Desktop** | 从 [最新 Release](https://github.com/MyMemoAI/openmymemo/releases/latest) 下载 `openmymemo-<version>.mcpb`（或用 `uv run python scripts/build_mcpb.py` 自行构建），双击安装（或 设置 → 扩展）。什么都不用填：记忆文件夹留空即用 `~/ShareMyMemo`。装完完全退出 Claude Desktop 再打开。它自带 Python 与依赖安装，不需要 uv。 |
+| **Claude Desktop** | 用 `uv run python scripts/build_mcpb.py` 从本仓库构建 `openmymemo-<version>.mcpb`（ShareMyMemo 不发布 mcpb 到上游的 Release，装上游的包是英文版），双击安装（或 设置 → 扩展）。什么都不用填：记忆文件夹留空即用 `~/ShareMyMemo`。装完完全退出 Claude Desktop 再打开。它自带 Python 与依赖安装，不需要 uv。 |
 | **Claude Code** | `/plugin marketplace add MyMemoAI/openmymemo`，然后 `/plugin install openmymemo@openmymemo`，重启 Claude Code。会添加 `/openmymemo:memory` 和 `/openmymemo:remember`。 |
 | **Codex** | 三步，见下文 [Codex](#codex)。 |
-| **Gemini CLI** | `gemini extensions install https://github.com/MyMemoAI/openmymemo`，重启 Gemini CLI。默认用 `~/ShareMyMemo`；换其他文件夹请改用 `openmymemo connect gemini-cli`。 |
+| **Gemini CLI** | `gemini extensions install https://github.com/R227BOUT/ShareMyMemo`（装本仓库的版本；上游那条装的是英文版），重启 Gemini CLI。默认用 `~/ShareMyMemo`；换其他文件夹请改用 `openmymemo connect gemini-cli`。 |
 | **Cursor** | 面板 → 连接 AI 应用 → **连接**，或 `openmymemo connect cursor`。 |
 | **VS Code** | 面板 → 连接 AI 应用 → **连接**，或 `openmymemo connect vscode`。 |
 

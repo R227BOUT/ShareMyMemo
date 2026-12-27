@@ -23,6 +23,50 @@ export const banner = computed(() => {
 /** How long the search box waits after typing before asking the server (search by meaning, §17.4). */
 export const SEARCH_DELAY = 250;
 
+/** ShareMyMemo (2026): how many rows a list shows before "Show more". A vault that has been in use for a
+ *  year holds thousands of memories, and every row is a component with its own dropdowns: rendering them all
+ *  at once made the first paint slow and scrolling stutter. Groups keep their members together, so a topic
+ *  with 900 memories shows its first `visiblePerGroup` rows and one button for the rest. */
+export const ROWS_PER_GROUP = 120;
+
+/**
+ * ShareMyMemo (2026): a few Chinese word pairs a plain substring search misses — 沪 / 上海, 咖啡因 / 咖啡,
+ * 手机 / 电话. Only words that are genuinely interchangeable for *finding* a memory; nothing here rewrites
+ * a memory, it only widens what the search box matches. Each group matches the whole group.
+ */
+const SYNONYMS: string[][] = [
+  ["上海", "沪", "申城"], ["北京", "京", "帝都"], ["广州", "羊城", "穗"], ["深圳", "鹏城"],
+  ["杭州", "杭"], ["成都", "蓉城"], ["重庆", "渝"], ["南京", "宁"], ["武汉", "汉"],
+  ["西安", "长安"], ["香港", "港"], ["台湾", "台"], ["澳门", "澳"],
+  ["咖啡因", "咖啡"], ["茶", "喝茶"], ["失眠", "睡不着", "睡眠"], ["早睡", "作息", "睡眠"],
+  ["手机", "电话", "号码"], ["邮箱", "邮件", "email", "mail"], ["生日", "出生"],
+  ["公司", "单位", "工作"], ["老板", "领导", "上级"], ["同事", "队友"],
+  ["老婆", "妻子", "太太"], ["老公", "丈夫", "先生"], ["孩子", "小孩", "娃"],
+  ["爸爸", "父亲", "老爸"], ["妈妈", "母亲", "老妈"],
+  ["过敏", "忌口", "不能吃"], ["素食", "吃素", "不吃肉"], ["健身", "锻炼", "运动"],
+  ["过敏源", "过敏"], ["猫", "猫咪", "喵"], ["狗", "狗狗", "汪"],
+  ["写字", "写作", "码字"], ["小说", "网文"], ["客户", "甲方", "客户方"],
+];
+
+/** The query expanded by the words it shares a group with, so "沪" also finds "上海". */
+export function searchTerms(query: string): string[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  const out = new Set<string>([q]);
+  for (const group of SYNONYMS) {
+    if (group.some((w) => w === q || q.includes(w) || w.includes(q))) {
+      for (const w of group) out.add(w);
+    }
+  }
+  return [...out];
+}
+
+/** Whether a memory's text matches the query as typed or through one of its synonyms. */
+export function textMatch(content: string, query: string): boolean {
+  const text = content.toLowerCase();
+  return searchTerms(query).some((term) => text.includes(term));
+}
+
 export function useMemoryList(topic: Ref<string | null>) {
   const kind = ref<Kind | null>(null);
   const source = ref<string | null>(null);
@@ -77,8 +121,8 @@ export function useMemoryList(topic: Ref<string | null>) {
     if (topic.value && m.topic !== topic.value) return false;
     if (kind.value && m.kind !== kind.value) return false;
     if (source.value && sourceKey(m.source) !== source.value) return false;
-    const q = query.value.trim().toLowerCase();
-    return !q || m.content.toLowerCase().includes(q) || !!ranked.value?.has(m.id);
+    const q = query.value.trim();
+    return !q || textMatch(m.content, q) || !!ranked.value?.has(m.id);
   }
 
   const visible = computed(() => {
@@ -91,18 +135,27 @@ export function useMemoryList(topic: Ref<string | null>) {
     return [...rows].sort((a, b) => at(a) - at(b));
   });
 
+  /** Groups whose "Show more" was clicked: a big topic is cut off at ROWS_PER_GROUP until the reader asks
+   *  for the rest. Cleared whenever the filters change, so a new search starts from the top again. */
+  const expanded = ref<Set<string>>(new Set());
+  const showMore = (key: string) => {
+    expanded.value = new Set(expanded.value).add(key);
+  };
+
   /** Group rows by topic (all topics view) or by section (single topic view). */
   const groups = computed(() => {
-    const out: { key: string; title: string; items: Memory[] }[] = [];
+    const out: { key: string; title: string; items: Memory[]; total: number; more: number }[] = [];
     for (const m of visible.value) {
       const key = topic.value ? m.section ?? "" : m.topic;
       let g = out.find((x) => x.key === key);
       if (!g) {
-        g = { key, title: topic.value ? m.section ?? "" : topicTitle(m.topic), items: [] };
+        g = { key, title: topic.value ? m.section ?? "" : topicTitle(m.topic), items: [], total: 0, more: 0 };
         out.push(g);
       }
-      g.items.push(m);
+      g.total += 1;
+      if (expanded.value.has(key) || g.items.length < ROWS_PER_GROUP) g.items.push(m);
     }
+    for (const g of out) g.more = g.total - g.items.length;
     return out;
   });
 
@@ -116,5 +169,13 @@ export function useMemoryList(topic: Ref<string | null>) {
     status.value = "active";
   }
 
-  return { kind, source, status, query, archived, counts, reviewDue, topicPending, visible, groups, filtered, clearFilters };
+  // A filter change starts every group from the top again; the rows it was showing are no longer the rows.
+  watch([kind, source, status, topic], () => {
+    expanded.value = new Set();
+  });
+
+  return {
+    kind, source, status, query, archived, counts, reviewDue, topicPending, visible, groups, filtered, clearFilters,
+    showMore,
+  };
 }
